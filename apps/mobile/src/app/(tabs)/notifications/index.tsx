@@ -2,10 +2,12 @@ import React, { useMemo } from "react";
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   ScrollView,
   ActivityIndicator,
+  StyleSheet,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Bell, Target, ArrowLeftRight, Loader } from "lucide-react-native";
 import { useNotifications, Notification } from "@/hooks/useNotifications";
@@ -89,14 +91,7 @@ function categoryConfig(category: string) {
 }
 
 const SkeletonRow = () => (
-  <View
-    style={{
-      height: 64,
-      backgroundColor: "#f1f5f9",
-      borderRadius: 12,
-      marginBottom: 8,
-    }}
-  />
+  <View style={styles.skeletonRow} />
 );
 
 const Page = () => {
@@ -114,55 +109,36 @@ const Page = () => {
   const groups = useMemo(() => groupByDate(notifications), [notifications]);
 
   return (
-    <View
-      style={{ flex: 1, backgroundColor: "#f8fafc", paddingTop: insets.top }}
-    >
+    <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
+      <StatusBar style="dark" backgroundColor="#ffffff" />
       <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-        }}
+        style={[styles.pageHeader, { height: insets.top + 73, paddingTop: insets.top }]}
       >
-        <View>
-          <Text style={{ fontSize: 20, fontWeight: "800", color: "#0f172a" }}>
+        <View style={styles.titleWrap}>
+          <Text style={styles.pageTitle}>
             Notifications
           </Text>
-          <Text style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+          <Text style={styles.pageSubtitle}>
             Stay updated on your activity
           </Text>
         </View>
         {unreadCount > 0 && !markingAll && (
-          <TouchableOpacity
+          <Pressable
             onPress={markAllAsRead}
-            style={{
-              backgroundColor: "#4f46e5",
-              paddingHorizontal: 16,
-              paddingVertical: 8,
-              borderRadius: 12,
-            }}
+            accessibilityLabel="Mark all notifications as read"
+            style={({ pressed }) => [styles.headerAction, pressed && styles.pressed]}
           >
-            <Text style={{ fontSize: 13, fontWeight: "600", color: "#fff" }}>
+            <Text style={styles.headerActionText}>
               Mark all as read
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         )}
         {markingAll && (
           <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 6,
-              backgroundColor: "#4f46e5",
-              paddingHorizontal: 16,
-              paddingVertical: 8,
-              borderRadius: 12,
-            }}
+            style={styles.headerAction}
           >
             <ActivityIndicator color="#fff" size="small" />
-            <Text style={{ fontSize: 13, fontWeight: "600", color: "#fff" }}>
+            <Text style={styles.headerActionText}>
               Marking...
             </Text>
           </View>
@@ -170,138 +146,72 @@ const Page = () => {
       </View>
 
       {loading ? (
-        <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+        <View style={styles.loadingList}>
           {[1, 2, 3, 4].map((i) => (
             <SkeletonRow key={i} />
           ))}
         </View>
       ) : notifications.length === 0 ? (
-        <View
-          style={{
-            flex: 1,
-            alignItems: "center",
-            justifyContent: "center",
-            paddingHorizontal: 32,
-          }}
-        >
-          <Bell size={48} color="#cbd5e1" />
-          <Text
-            style={{
-              fontSize: 15,
-              fontWeight: "500",
-              color: "#64748b",
-              marginTop: 16,
-              marginBottom: 4,
-            }}
-          >
+        <View style={styles.emptyState}>
+          <View style={styles.emptyIconWrap}>
+            <Bell size={28} color="#4f46e5" />
+          </View>
+          <Text style={styles.emptyTitle}>
             No notifications yet
           </Text>
-          <Text
-            style={{
-              fontSize: 13,
-              color: "#94a3b8",
-              textAlign: "center",
-              maxWidth: 280,
-            }}
-          >
+          <Text style={styles.emptySubtitle}>
             We'll notify you about transfers, goal progress, and more
           </Text>
         </View>
       ) : (
         <ScrollView
-          contentContainerStyle={{
-            paddingHorizontal: 16,
-            paddingBottom: 100,
-            gap: 20,
-          }}
+          contentContainerStyle={styles.listContent}
         >
           {groups.map(([label, notifs]) => (
-            <View key={label}>
-              <Text
-                style={{
-                  fontSize: 11,
-                  fontWeight: "600",
-                  color: "#94a3b8",
-                  textTransform: "uppercase",
-                  letterSpacing: 0.5,
-                  marginBottom: 8,
-                }}
-              >
-                {label}
-              </Text>
-              <View style={{ gap: 8 }}>
+            <View key={label} style={styles.dateGroup}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionLabel}>{label}</Text>
+                <View style={styles.countPill}>
+                  <Text style={styles.countText}>{notifs.length}</Text>
+                </View>
+              </View>
+              <View style={styles.notificationStack}>
                 {notifs.map((n) => {
                   const cfg = categoryConfig(n.category);
                   const Icon = cfg.icon;
                   return (
-                    <TouchableOpacity
+                    <Pressable
                       key={n.id}
                       onPress={() => {
                         if (!n.isRead) markAsRead(n.id);
                       }}
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 12,
-                        padding: 16,
-                        borderRadius: 12,
-                        borderWidth: 1,
-                        borderColor: "#f1f5f9",
-                        backgroundColor: n.isRead ? "#f8fafc" : "#fff",
-                        borderLeftWidth: 4,
-                        borderLeftColor: n.isRead ? "transparent" : "#4f46e5",
-                      }}
+                      accessibilityLabel={`${n.title}. ${n.isRead ? "Read" : "Unread"}`}
+                      style={({ pressed }) => [
+                        styles.notificationCard,
+                        !n.isRead && styles.unreadCard,
+                        pressed && styles.pressed,
+                      ]}
                     >
-                      <View
-                        style={{
-                          width: 40,
-                          height: 40,
-                          borderRadius: 20,
-                          backgroundColor: cfg.bg,
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
+                      <View style={[styles.iconWrap, { backgroundColor: cfg.bg }]}>
                         <Icon size={20} color={cfg.color} />
                       </View>
-                      <View style={{ flex: 1 }}>
-                        <Text
-                          style={{
-                            fontSize: 13,
-                            fontWeight: "600",
-                            color: "#0f172a",
-                          }}
-                          numberOfLines={1}
-                        >
+                      <View style={styles.notificationText}>
+                        <Text style={[styles.notificationTitle, !n.isRead && styles.unreadTitle]} numberOfLines={1}>
                           {n.title}
                         </Text>
-                        <Text
-                          style={{
-                            fontSize: 11,
-                            color: "#64748b",
-                            marginTop: 2,
-                          }}
-                          numberOfLines={2}
-                        >
+                        <Text style={styles.notificationMessage} numberOfLines={2}>
                           {n.message}
                         </Text>
                       </View>
-                      <View style={{ alignItems: "flex-end", gap: 4 }}>
-                        <Text style={{ fontSize: 11, color: "#94a3b8" }}>
+                      <View style={styles.notificationMeta}>
+                        <Text style={styles.timeText}>
                           {formatTimeAgo(n.createdAt)}
                         </Text>
                         {!n.isRead && (
-                          <View
-                            style={{
-                              width: 8,
-                              height: 8,
-                              borderRadius: 4,
-                              backgroundColor: "#4f46e5",
-                            }}
-                          />
+                          <View style={styles.unreadDot} />
                         )}
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   );
                 })}
               </View>
@@ -312,5 +222,122 @@ const Page = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  loadingList: { paddingHorizontal: 20, paddingTop: 16 },
+  skeletonRow: {
+    height: 76,
+    backgroundColor: "#e9eef5",
+    borderRadius: 16,
+    marginBottom: 10,
+  },
+  listContent: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 100, gap: 22 },
+  dateGroup: { gap: 10 },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  sectionLabel: {
+    fontSize: 12,
+    fontWeight: "800",
+    color: "#64748b",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  countPill: {
+    minWidth: 24,
+    height: 22,
+    paddingHorizontal: 7,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#eef2ff",
+  },
+  countText: { fontSize: 11, fontWeight: "800", color: "#4f46e5" },
+  notificationStack: { gap: 10 },
+  notificationCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 78,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    backgroundColor: "#ffffff",
+  },
+  unreadCard: {
+    borderColor: "#c7d2fe",
+    borderLeftWidth: 4,
+    borderLeftColor: "#4f46e5",
+    paddingLeft: 11,
+    shadowColor: "#4f46e5",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  iconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  notificationText: { flex: 1, minWidth: 0 },
+  notificationTitle: { fontSize: 14, lineHeight: 19, fontWeight: "600", color: "#334155" },
+  unreadTitle: { fontWeight: "800", color: "#0f172a" },
+  notificationMessage: { fontSize: 12, lineHeight: 17, color: "#64748b", marginTop: 3 },
+  notificationMeta: { alignItems: "flex-end", justifyContent: "space-between", minHeight: 42 },
+  timeText: { fontSize: 11, color: "#94a3b8" },
+  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#4f46e5" },
+  emptyState: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 32,
+  },
+  emptyIconWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#eef2ff",
+    marginBottom: 16,
+  },
+  emptyTitle: { fontSize: 16, lineHeight: 21, fontWeight: "800", color: "#0f172a" },
+  emptySubtitle: { fontSize: 13, lineHeight: 19, color: "#94a3b8", textAlign: "center", maxWidth: 280, marginTop: 5 },
+  pageHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    backgroundColor: "#ffffff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#e2e8f0",
+  },
+  titleWrap: { flex: 1, paddingRight: 12 },
+  pageTitle: { fontSize: 26, lineHeight: 32, fontWeight: "800", color: "#0f172a" },
+  pageSubtitle: { fontSize: 13, lineHeight: 19, color: "#64748b", marginTop: 4 },
+  headerAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: "#4f46e5",
+    paddingHorizontal: 14,
+    minHeight: 38,
+    borderRadius: 19,
+    shadowColor: "#4f46e5",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 2,
+  },
+  headerActionText: { fontSize: 13, fontWeight: "700", color: "#ffffff" },
+  pressed: { opacity: 0.75 },
+});
 
 export default Page;

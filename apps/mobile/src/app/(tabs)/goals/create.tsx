@@ -25,7 +25,27 @@ const Page = () => {
   const [autoContribute, setAutoContribute] = useState(false);
   const [weeklyAmount, setWeeklyAmount] = useState("");
 
-  const targetAmountNum = Number(targetAmount) || 0;
+  const formatAmount = (value: string, includeDecimals = false) => {
+    const digits = value.replace(/\D/g, "").slice(0, 12);
+    if (!digits) return "";
+    const formatted = Number(digits).toLocaleString("en-NG");
+    return includeDecimals ? `${formatted}.00` : formatted;
+  };
+
+  const formatDeadline = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, 8);
+    const year = digits.slice(0, 4);
+    const month = digits.slice(4, 6);
+    const day = digits.slice(6, 8);
+    return [year, month, day].filter(Boolean).join("-");
+  };
+
+  const targetAmountDigits = targetAmount
+    .split(".")[0]
+    .replace(/\D/g, "")
+    .slice(0, 12);
+
+  const targetAmountNum = Number(targetAmountDigits) || 0;
   const weeklyAmountNum = Number(weeklyAmount) || 0;
   const weeklyExceedsTarget =
     autoContribute && weeklyAmountNum > targetAmountNum && targetAmountNum > 0;
@@ -34,7 +54,7 @@ const Page = () => {
   const canSubmit =
     title.trim().length > 0 &&
     targetAmountNum >= 1000 &&
-    deadline !== "" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(deadline) &&
     weeklyAmountValid;
 
   const minDate = new Date(Date.now() + 7 * 86400000)
@@ -159,10 +179,17 @@ const Page = () => {
                     color: "#0f172a",
                   }}
                   value={targetAmount}
-                  onChangeText={setTargetAmount}
+                  onFocus={() => {
+                    setTargetAmount(targetAmountDigits);
+                  }}
+                  onBlur={() => {
+                    setTargetAmount(formatAmount(targetAmount, true));
+                  }}
+                  onChangeText={(value) => setTargetAmount(formatAmount(value))}
                   placeholder="0.00"
                   placeholderTextColor="#94a3b8"
                   keyboardType="numeric"
+                  maxLength={15}
                 />
               </View>
             </View>
@@ -185,9 +212,11 @@ const Page = () => {
                   color: "#0f172a",
                 }}
                 value={deadline}
-                onChangeText={setDeadline}
+                onChangeText={(value) => setDeadline(formatDeadline(value))}
                 placeholder="YYYY-MM-DD"
                 placeholderTextColor="#94a3b8"
+                keyboardType="number-pad"
+                maxLength={10}
               />
               <Text style={{ fontSize: 11, color: "#94a3b8" }}>
                 Min: {minDate} — Max: {maxDate}

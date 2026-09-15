@@ -8,7 +8,10 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
+  Pressable,
+  StyleSheet,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import {
@@ -142,16 +145,29 @@ const Page = () => {
     pw.currentPassword && pw.newPassword && pw.confirmNewPassword;
 
   return (
-    <View
-      style={{ flex: 1, backgroundColor: "#f8fafc", paddingTop: insets.top }}
-    >
-      <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 20, paddingBottom: 100 }}
+    <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
+      <StatusBar style="dark" backgroundColor="#ffffff" />
+      <View
+        style={{
+          justifyContent: "center",
+          paddingHorizontal: 20,
+          paddingTop: insets.top,
+          height: insets.top + 73,
+          backgroundColor: "#ffffff",
+          borderBottomWidth: 1,
+          borderBottomColor: "#e2e8f0",
+        }}
       >
-        <Text style={{ fontSize: 22, fontWeight: "800", color: "#0f172a" }}>
+        <Text style={{ fontSize: 26, lineHeight: 32, fontWeight: "800", color: "#0f172a" }}>
           My Profile
         </Text>
-
+        <Text style={{ fontSize: 13, lineHeight: 19, color: "#64748b", marginTop: 4 }}>
+          Manage your account and preferences
+        </Text>
+      </View>
+      <ScrollView
+        contentContainerStyle={styles.screenContent}
+      >
         {/* Avatar Section */}
         <View
           style={{
@@ -159,7 +175,7 @@ const Page = () => {
             borderRadius: 16,
             borderWidth: 1,
             borderColor: "#e2e8f0",
-            padding: 24,
+            padding: 20,
             alignItems: "center",
           }}
         >
@@ -243,16 +259,16 @@ const Page = () => {
         <View
           style={{
             backgroundColor: "#fff",
-            borderRadius: 16,
+            borderRadius: 18,
             borderWidth: 1,
             borderColor: "#e2e8f0",
-            padding: 20,
+            padding: 18,
           }}
         >
           <Text
             style={{
-              fontSize: 16,
-              fontWeight: "700",
+              fontSize: 15,
+              fontWeight: "800",
               color: "#0f172a",
               marginBottom: 16,
             }}
@@ -350,24 +366,20 @@ const Page = () => {
                 onChangeText={(t) => setProfile((p) => ({ ...p, userName: t }))}
               />
             </View>
-            <TouchableOpacity
+            <Pressable
               onPress={handleProfileSubmit}
               disabled={!isProfileDirty || savingProfile}
-              style={{
-                backgroundColor: isProfileDirty ? "#4f46e5" : "#94a3b8",
-                borderRadius: 12,
-                paddingVertical: 10,
-                alignItems: "center",
-                flexDirection: "row",
-                justifyContent: "center",
-                gap: 6,
-              }}
+              style={({ pressed }) => [
+                styles.primaryButton,
+                !isProfileDirty && styles.disabledButton,
+                pressed && styles.pressed,
+              ]}
             >
               {savingProfile && <ActivityIndicator color="#fff" size="small" />}
               <Text style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}>
                 {savingProfile ? "Saving..." : "Save Changes"}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
 
@@ -378,13 +390,13 @@ const Page = () => {
             borderRadius: 16,
             borderWidth: 1,
             borderColor: "#e2e8f0",
-            padding: 20,
+            padding: 18,
           }}
         >
           <Text
             style={{
-              fontSize: 16,
-              fontWeight: "700",
+              fontSize: 15,
+              fontWeight: "800",
               color: "#0f172a",
               marginBottom: 16,
             }}
@@ -462,24 +474,20 @@ const Page = () => {
                 </View>
               );
             })}
-            <TouchableOpacity
+            <Pressable
               onPress={handlePasswordSubmit}
               disabled={!pwAllFilled || savingPw}
-              style={{
-                backgroundColor: pwAllFilled ? "#4f46e5" : "#94a3b8",
-                borderRadius: 12,
-                paddingVertical: 10,
-                alignItems: "center",
-                flexDirection: "row",
-                justifyContent: "center",
-                gap: 6,
-              }}
+              style={({ pressed }) => [
+                styles.primaryButton,
+                !pwAllFilled && styles.disabledButton,
+                pressed && styles.pressed,
+              ]}
             >
               {savingPw && <ActivityIndicator color="#fff" size="small" />}
               <Text style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}>
                 {savingPw ? "Updating..." : "Update Password"}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
 
@@ -490,13 +498,13 @@ const Page = () => {
             borderRadius: 16,
             borderWidth: 1,
             borderColor: "#e2e8f0",
-            padding: 20,
+            padding: 18,
           }}
         >
           <Text
             style={{
-              fontSize: 16,
-              fontWeight: "700",
+              fontSize: 15,
+              fontWeight: "800",
               color: "#0f172a",
               marginBottom: 8,
             }}
@@ -557,13 +565,13 @@ const Page = () => {
             borderRadius: 16,
             borderWidth: 1,
             borderColor: "#e2e8f0",
-            padding: 20,
+            padding: 18,
           }}
         >
           <Text
             style={{
-              fontSize: 16,
-              fontWeight: "700",
+              fontSize: 15,
+              fontWeight: "800",
               color: "#0f172a",
               marginBottom: 16,
             }}
@@ -727,23 +735,21 @@ const Page = () => {
                 </Text>
               )}
 
-              <TouchableOpacity
+              <Pressable
                 onPress={saveSplit}
                 disabled={splitTotal !== 100 || !splitDirty}
-                style={{
-                  backgroundColor:
-                    splitTotal === 100 && splitDirty ? "#4f46e5" : "#94a3b8",
-                  borderRadius: 12,
-                  paddingVertical: 10,
-                  alignItems: "center",
-                }}
+                style={({ pressed }) => [
+                  styles.primaryButton,
+                  (splitTotal !== 100 || !splitDirty) && styles.disabledButton,
+                  pressed && styles.pressed,
+                ]}
               >
                 <Text
                   style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}
                 >
                   Save Split
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           )}
         </View>
@@ -753,3 +759,33 @@ const Page = () => {
 };
 
 export default Page;
+
+const styles = StyleSheet.create({
+  screenContent: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 100,
+    gap: 16,
+  },
+  primaryButton: {
+    minHeight: 44,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: "#4f46e5",
+    shadowColor: "#4f46e5",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.16,
+    shadowRadius: 5,
+    elevation: 2,
+  },
+  disabledButton: {
+    backgroundColor: "#cbd5e1",
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  pressed: { opacity: 0.75 },
+});
