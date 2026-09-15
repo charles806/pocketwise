@@ -24,29 +24,6 @@ interface RecentRecipient {
   lastSentAt: string;
 }
 
-const HARDCODED_BANKS: Bank[] = [
-  { bankCode: "058", bankName: "Guaranty Trust Bank" },
-  { bankCode: "011", bankName: "First Bank of Nigeria" },
-  { bankCode: "044", bankName: "Access Bank" },
-  { bankCode: "057", bankName: "Zenith Bank" },
-  { bankCode: "033", bankName: "United Bank for Africa" },
-  { bankCode: "232", bankName: "Sterling Bank" },
-  { bankCode: "215", bankName: "Unity Bank" },
-  { bankCode: "035", bankName: "Wema Bank" },
-  { bankCode: "070", bankName: "Fidelity Bank" },
-  { bankCode: "301", bankName: "Jaiz Bank" },
-  { bankCode: "076", bankName: "Polaris Bank" },
-  { bankCode: "221", bankName: "Stanbic IBTC Bank" },
-  { bankCode: "068", bankName: "Standard Chartered Bank" },
-  { bankCode: "023", bankName: "Citibank Nigeria" },
-  { bankCode: "063", bankName: "Diamond Bank" },
-  { bankCode: "100", bankName: "Suntrust Bank" },
-  { bankCode: "050", bankName: "EcoBank Nigeria" },
-  { bankCode: "999992", bankName: "OPay" },
-  { bankCode: "999991", bankName: "PalmPay" },
-  { bankCode: "999993", bankName: "Kuda Bank" },
-];
-
 const calculateFee = (amount: number): number => {
   if (amount <= 0) return 0;
   if (amount <= 10000) return 0;
@@ -81,11 +58,13 @@ const Page = () => {
   const router = useRouter();
 
   const [step, setStep] = useState<Step>("select-bank");
-  const [banks] = useState<Bank[]>(HARDCODED_BANKS);
+  const [banks, setBanks] = useState<Bank[]>([]);
+  const [banksLoading, setBanksLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBank, setSelectedBank] = useState<Bank | null>(null);
   const [accountNumber, setAccountNumber] = useState("");
   const [verifiedName, setVerifiedName] = useState("");
+  const [verifyError, setVerifyError] = useState("");
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
   const [reason, setReason] = useState("");
@@ -99,6 +78,27 @@ const Page = () => {
   );
   const [recentLoading, setRecentLoading] = useState(true);
   const verifyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    setBanksLoading(true);
+    fetch(`${API_BASE}/api/v1/transfers/bank/banks`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      credentials: "include",
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.data)) {
+          setBanks(data.data);
+        } else {
+          toast(data.message || "Couldn't load banks", { type: "warning" });
+        }
+      })
+      .catch(() => {
+        toast("Couldn't load banks. Please try again.", { type: "warning" });
+      })
+      .finally(() => setBanksLoading(false));
+  }, [accessToken, API_BASE]);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -122,13 +122,39 @@ const Page = () => {
       if (verifyTimeoutRef.current) clearTimeout(verifyTimeoutRef.current);
       setVerifying(true);
       setVerifiedName("");
+      setVerifyError("");
 
-      verifyTimeoutRef.current = setTimeout(() => {
-        setVerifiedName("VERIFIED ACCOUNT");
-        setVerifying(false);
+      verifyTimeoutRef.current = setTimeout(async () => {
+        try {
+          const res = await fetch(
+            `${API_BASE}/api/v1/transfers/bank/verify-account?bankCode=${encodeURIComponent(selectedBank.bankCode)}&accountNumber=${encodeURIComponent(accountNumber)}`,
+            {
+              headers: { Authorization: `Bearer ${accessToken}` },
+              credentials: "include",
+            },
+          );
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            setVerifyError(
+              data.message || "We couldn't verify this account.",
+            );
+            return;
+          }
+          const d = data.data || data;
+          if (d.accountName) {
+            setVerifiedName(d.accountName);
+          } else {
+            setVerifyError("We couldn't verify this account.");
+          }
+        } catch {
+          setVerifyError("Network error. Please try again.");
+        } finally {
+          setVerifying(false);
+        }
       }, 500);
     } else {
       setVerifiedName("");
+      setVerifyError("");
       if (verifyTimeoutRef.current) {
         clearTimeout(verifyTimeoutRef.current);
         verifyTimeoutRef.current = null;
@@ -140,7 +166,7 @@ const Page = () => {
         clearTimeout(verifyTimeoutRef.current);
       }
     };
-  }, [accountNumber, selectedBank]);
+  }, [accountNumber, selectedBank, accessToken, API_BASE]);
 
   const filteredBanks = banks.filter((b) =>
     b.bankName.toLowerCase().includes(searchQuery.toLowerCase()),
@@ -228,6 +254,7 @@ const Page = () => {
     setSelectedBank(bank);
     setAccountNumber("");
     setVerifiedName("");
+    setVerifyError("");
     setStep("verify-account");
   };
 
@@ -307,7 +334,11 @@ const Page = () => {
                   </div>
 
                   <div className="scrollbar-hide mt-2 flex max-h-80 flex-col gap-2 overflow-y-auto">
-                    {filteredBanks.length === 0 ? (
+                    {banksLoading ? (
+                      <div className="flex items-center justify-center py-10">
+                        <Loader2 className="h-5 w-5 animate-spin text-[#4f46e5]" />
+                      </div>
+                    ) : filteredBanks.length === 0 ? (
                       <p className="py-8 text-center text-sm text-slate-400">
                         No banks found
                       </p>
@@ -375,6 +406,17 @@ const Page = () => {
                       <div className="flex items-center justify-center gap-2 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-600">
                         <Loader2 className="h-4 w-4 animate-spin" />
                         Verifying account...
+                      </div>
+                    )}
+
+                    {verifyError && !verifying && (
+                      <div className="rounded-xl bg-rose-50 border-2 border-rose-300 px-4 py-3">
+                        <span className="block text-xs font-semibold text-rose-600 tracking-wide uppercase">
+                          Couldn't verify account
+                        </span>
+                        <h5 className="mt-1 text-sm font-semibold text-slate-700">
+                          {verifyError}
+                        </h5>
                       </div>
                     )}
 

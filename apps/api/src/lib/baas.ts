@@ -279,12 +279,68 @@ export async function createCounterParty(bankCode: string, accountNumber: string
 
     const res = await baasRequest("POST", "/api/v1/counterparties", payload)
 
-    return { id: res.data.id as string, type: res.data.type as string }
+    return {
+        id: res.data.id as string,
+        type: res.data.type as string,
+        accountName: (res.data?.attributes?.accountName as string) || accountName,
+    }
 }
 
 export async function getCounterParty(counterPartyId: string) {
     const res = await baasRequest("GET", `/api/v1/counterparties/${counterPartyId}`)
     return res
+}
+
+export interface VerifiedBankAccount {
+    accountName: string;
+    accountNumber: string;
+    bankName?: string;
+}
+
+export async function verifyBankAccount(bankCode: string, accountNumber: string): Promise<VerifiedBankAccount> {
+    const res = await baasRequest(
+        "GET",
+        `/api/v1/payments/verify-account/${encodeURIComponent(bankCode)}/${encodeURIComponent(accountNumber)}`,
+    );
+
+    const attributes = res?.data?.attributes ?? {};
+    return {
+        accountName: attributes.accountName || "",
+        accountNumber: attributes.accountNumber || accountNumber,
+        bankName: attributes.bank?.name,
+    };
+}
+
+export interface BankItem {
+    bankCode: string;
+    bankName: string;
+}
+
+interface AnchorBankAttributes {
+    name?: string;
+    cbnCode?: string;
+    nipCode?: string;
+}
+
+interface AnchorBank {
+    attributes?: AnchorBankAttributes;
+}
+
+export async function fetchBanks(): Promise<BankItem[]> {
+    const res = await baasRequest("GET", "/api/v1/banks");
+
+    const rawBanks: AnchorBank[] = Array.isArray(res?.data) ? res.data : [];
+
+    const banks: BankItem[] = rawBanks
+        .filter((bank) => bank.attributes?.name)
+        .map((bank) => ({
+            bankCode: bank.attributes!.cbnCode || bank.attributes!.nipCode || "",
+            bankName: bank.attributes!.name!,
+        }))
+        .filter((bank) => bank.bankCode)
+        .sort((a, b) => a.bankName.localeCompare(b.bankName));
+
+    return banks;
 }
 
 export async function initiateNIPTransfer(sourceAccountId: string, counterPartyId: string, amountInKobo: number, reason: string, reference: string) {

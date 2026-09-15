@@ -615,7 +615,13 @@ export const bankTransferService = {
     const fee = feeCalculator(data.amount) ?? 0;
     const totalDeduction = data.amount + fee;
 
-    const bankName = BANK_CODES[data.bankCode] ?? "Unknown Bank";
+    const cachedBanks = await cache.get<
+      Array<{ bankCode: string; bankName: string }>
+    >(CACHE_KEYS.banks);
+    const bankName =
+      cachedBanks?.find((b) => b.bankCode === data.bankCode)?.bankName ??
+      BANK_CODES[data.bankCode] ??
+      "Unknown Bank";
     const reference = crypto.randomUUID();
     const anchorReference = reference.replace(/-/g, "");
     const amountInKobo = Math.round(data.amount * 100);
@@ -623,6 +629,7 @@ export const bankTransferService = {
     // 1. Counterparty resolution: reuse a persisted one if it exists, otherwise
     // create it at Anchor and persist the id onto the recipient record.
     let counterPartyId: string;
+    let recipientAccountName = data.accountName;
     const existingRecipient = await bankRecipientService.getByAccount(
       userId,
       data.accountNumber,
@@ -637,6 +644,7 @@ export const bankTransferService = {
         data.accountName,
       );
       counterPartyId = counterParty.id;
+      recipientAccountName = counterParty.accountName || data.accountName;
     }
 
     // 2. Single DB transaction: lock the Spend wallet, verify balance, deduct
@@ -756,7 +764,7 @@ export const bankTransferService = {
       bankCode: data.bankCode,
       bankName,
       accountNumber: data.accountNumber,
-      accountName: data.accountName,
+      accountName: recipientAccountName,
       counterPartyId,
       userId: userId,
     });
@@ -770,7 +778,7 @@ export const bankTransferService = {
       totalDeduction,
       newBalance: result.newBalance,
       bankName,
-      accountName: data.accountName,
+      accountName: recipientAccountName,
       accountNumber: data.accountNumber,
     };
   },

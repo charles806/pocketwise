@@ -11,6 +11,8 @@
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.5",
     "patch-package": "^8.0.1",
     "prettier": "^3.7.4",
     "turbo": "^2.8.20"
@@ -20,7 +22,9 @@
       "tailwindcss": "4.3.1"
     },
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "@types/react": "$@types/react",
+    "@types/react-dom": "$@types/react-dom"
   },
   "engines": {
     "node": ">=18"
