@@ -14,6 +14,8 @@ import {
   ChevronDown,
   Receipt,
 } from "lucide-react-native";
+import { StatusBar } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TransactionDetailModal } from "@/components/TransactionDetailModal";
 import { useTransactions } from "@/hooks/useTransactions";
 
@@ -125,11 +127,16 @@ const FilterTabs = ({
       {filters.map((f) => {
         const isActive = active === f.key;
         return (
-          <TouchableOpacity
+          <Pressable
             key={f.key}
             onPress={() => onChange(f.key)}
-            activeOpacity={0.85}
-            style={[styles.filterChip, isActive && styles.filterChipActive]}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isActive }}
+            style={({ pressed }) => [
+              styles.filterChip,
+              isActive && styles.filterChipActive,
+              pressed && styles.pressed,
+            ]}
           >
             <Text
               style={[
@@ -139,7 +146,7 @@ const FilterTabs = ({
             >
               {f.label}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         );
       })}
     </ScrollView>
@@ -159,7 +166,8 @@ const TransactionRow = ({
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.txnRow, pressed && { opacity: 0.7 }]}
+      accessibilityLabel={`${tx.counterpartyName || getFallbackLabel(tx.direction, tx.type)} transaction`}
+      style={({ pressed }) => [styles.txnRow, pressed && styles.pressed]}
     >
       <View style={[styles.txnIconWrap, { backgroundColor: cfg.bg }]}>
         <Icon size={19} color={cfg.color} />
@@ -191,13 +199,19 @@ const MonthGroupCard = ({
 }) => {
   return (
     <View style={styles.monthCard}>
-      <TouchableOpacity
+      <Pressable
         onPress={onToggle}
-        activeOpacity={0.8}
-        style={styles.monthHeader}
+        accessibilityRole="button"
+        accessibilityLabel={`${group.label} transactions`}
+        style={({ pressed }) => [styles.monthHeader, pressed && styles.pressed]}
       >
         <View style={styles.monthHeaderLeft}>
-          <Text style={styles.monthLabel}>{group.label}</Text>
+          <View style={styles.monthTitleRow}>
+            <Text style={styles.monthLabel}>{group.label}</Text>
+            <View style={styles.countPill}>
+              <Text style={styles.countText}>{group.transactions.length}</Text>
+            </View>
+          </View>
           <Text style={styles.monthTotals}>
             +{formatNaira(group.totalIn)} / -{formatNaira(group.totalOut)}
           </Text>
@@ -207,7 +221,7 @@ const MonthGroupCard = ({
           color="#94a3b8"
           style={{ transform: [{ rotate: expanded ? "180deg" : "0deg" }] }}
         />
-      </TouchableOpacity>
+      </Pressable>
 
       {expanded && (
         <View style={styles.monthBody}>
@@ -225,6 +239,7 @@ const MonthGroupCard = ({
 };
 
 const Page = () => {
+  const insets = useSafeAreaInsets();
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
   const [expandedMonths, setExpandedMonths] = useState<Set<string>>(new Set());
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
@@ -272,17 +287,19 @@ const Page = () => {
 
   return (
     <View style={styles.root}>
+      <StatusBar style="dark" backgroundColor="#ffffff" />
+      <View
+        style={[styles.pageHeader, { height: insets.top + 73, paddingTop: insets.top }]}
+      >
+        <View style={styles.titleWrap}>
+          <Text style={styles.title}>Transaction History</Text>
+          <Text style={styles.subtitle}>View and manage all your transactions</Text>
+        </View>
+      </View>
       <ScrollView
         style={styles.screen}
         contentContainerStyle={styles.screenContent}
       >
-        <View style={styles.titleWrap}>
-          <Text style={styles.title}>Transaction History</Text>
-          <Text style={styles.subtitle}>
-            View and manage all your transactions
-          </Text>
-        </View>
-
         <FilterTabs
           active={activeFilter}
           onChange={(filter) => {
@@ -312,7 +329,7 @@ const Page = () => {
             </Text>
           </View>
         ) : (
-          <View style={{ gap: 12 }}>
+          <View style={styles.monthStack}>
             {monthGroups.map((group) => (
               <MonthGroupCard
                 key={group.key}
@@ -340,41 +357,56 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#f8fafc" },
 
   screen: { flex: 1 },
-  screenContent: { padding: 20, paddingTop: 24, paddingBottom: 48, gap: 18 },
+  screenContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 44, gap: 16 },
 
-  titleWrap: { alignItems: "flex-start", marginBottom: 2 },
-  title: { fontSize: 27, fontWeight: "800", color: "#0f172a" },
-  subtitle: { fontSize: 14, color: "#64748b", marginTop: 6 },
+  pageHeader: {
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    backgroundColor: "#ffffff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#e2e8f0",
+  },
+
+  titleWrap: { alignItems: "flex-start" },
+  title: { fontSize: 26, lineHeight: 32, fontWeight: "800", color: "#0f172a" },
+  subtitle: { fontSize: 13, lineHeight: 19, color: "#64748b", marginTop: 4 },
 
   filterRow: {
     gap: 8,
-    paddingVertical: 2,
+    paddingVertical: 3,
     flexGrow: 1,
-    justifyContent: "flex-start",
+    justifyContent: "center",
   },
   filterChip: {
-    height: 36,
-    paddingHorizontal: 16,
-    borderRadius: 12,
+    height: 38,
+    paddingHorizontal: 15,
+    borderRadius: 19,
     borderWidth: 1,
     borderColor: "#e2e8f0",
-    backgroundColor: "#fff",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
   filterChipActive: {
-    backgroundColor: "#312e81",
-    borderColor: "#312e81",
+    backgroundColor: "#4f46e5",
+    borderColor: "#4f46e5",
+    shadowColor: "#4f46e5",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.18,
+    shadowRadius: 5,
+    elevation: 2,
   },
   filterChipText: { fontSize: 13, fontWeight: "600", color: "#475569" },
   filterChipTextActive: { color: "#fff" },
+  pressed: { opacity: 0.72 },
+  monthStack: { gap: 10 },
 
   emptyState: {
     alignItems: "center",
-    paddingVertical: 56,
+    paddingVertical: 48,
     paddingHorizontal: 20,
     backgroundColor: "#fff",
-    borderRadius: 24,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: "#f1f5f9",
   },
@@ -408,11 +440,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingVertical: 15,
+    backgroundColor: "#ffffff",
   },
-  monthHeaderLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
+  monthHeaderLeft: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
+  monthTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   monthLabel: { fontSize: 15, fontWeight: "800", color: "#1e293b" },
   monthTotals: { fontSize: 11, color: "#94a3b8" },
+  countPill: {
+    minWidth: 23,
+    height: 21,
+    paddingHorizontal: 6,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#eef2ff",
+  },
+  countText: { fontSize: 11, fontWeight: "800", color: "#4f46e5" },
   monthBody: {
     borderTopWidth: 1,
     borderTopColor: "#f1f5f9",
@@ -423,7 +467,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingVertical: 14,
+    paddingVertical: 13,
     paddingHorizontal: 8,
     borderBottomWidth: 1,
     borderBottomColor: "#f1f5f9",

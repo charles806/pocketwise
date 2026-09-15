@@ -1,4 +1,5 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Bell, Settings } from "lucide-react-native";
@@ -37,76 +38,36 @@ export const WalletHeader = () => {
   const initial = user?.firstName?.charAt(0)?.toUpperCase() || "?";
 
   return (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: 16,
-        paddingBottom: 15,
-        backgroundColor: "#fff",
-        borderBottomWidth: 1,
-        borderBottomColor: "#e2e8f0",
-        paddingTop: insets.top * 1.5,
-      }}
-    >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <View
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            backgroundColor: "#4f46e5",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Text style={{ color: "#fff", fontSize: 15, fontWeight: "700" }}>
+    <View style={[styles.header, { height: insets.top + 73, paddingTop: insets.top }]}> 
+      <StatusBar style="dark" backgroundColor="#ffffff" />
+      <View style={styles.headerLeft}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>
             {initial}
           </Text>
         </View>
-        <View>
-          <Text style={{ fontSize: 18, color: "#6b7280" }}>{greeting}</Text>
-          <Text style={{ fontSize: 22.5, fontWeight: "700", color: "#111827" }}>
+        <View style={styles.greetingBlock}>
+          <Text style={styles.greetingText}>{greeting}</Text>
+          <Text style={styles.greetingName}>
             {user?.firstName || "User"} 👋
           </Text>
         </View>
       </View>
 
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <View style={styles.headerActions}>
         <View>
           <TouchableOpacity
             onPress={() => router.push("/notifications" as any)}
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              backgroundColor: "#fff",
-              borderWidth: 1,
-              borderColor: "#e2e8f0",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
+            style={styles.actionButton}
             activeOpacity={0.8}
           >
             <Bell size={19} color="#475569" />
           </TouchableOpacity>
           {unreadCount > 0 && (
             <View
-              style={{
-                position: "absolute",
-                top: -2,
-                right: -2,
-                minWidth: 18,
-                height: 18,
-                borderRadius: 9,
-                backgroundColor: "#ef4444",
-                alignItems: "center",
-                justifyContent: "center",
-                paddingHorizontal: 3,
-              }}
+              style={styles.headerBadge}
             >
-              <Text style={{ color: "#fff", fontSize: 9, fontWeight: "700" }}>
+              <Text style={styles.headerBadgeText}>
                 {unreadCount > 9 ? "9+" : unreadCount}
               </Text>
             </View>
@@ -114,16 +75,7 @@ export const WalletHeader = () => {
         </View>
         <TouchableOpacity
           onPress={() => router.push("/profile" as any)}
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            backgroundColor: "#fff",
-            borderWidth: 1,
-            borderColor: "#e2e8f0",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
+          style={styles.actionButton}
           activeOpacity={0.8}
         >
           <Settings size={19} color="#475569" />
@@ -132,5 +84,54 @@ export const WalletHeader = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    backgroundColor: "#ffffff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#e2e8f0",
+  },
+  headerLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#4f46e5",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: { color: "#ffffff", fontSize: 15, fontWeight: "700" },
+  greetingBlock: { gap: 1 },
+  greetingText: { fontSize: 13, lineHeight: 18, color: "#64748b" },
+  greetingName: { fontSize: 20, lineHeight: 25, fontWeight: "800", color: "#111827" },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
+  actionButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerBadge: {
+    position: "absolute",
+    top: -2,
+    right: -2,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: "#ef4444",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 3,
+  },
+  headerBadgeText: { color: "#ffffff", fontSize: 9, fontWeight: "700" },
+});
 
 export default WalletHeader;

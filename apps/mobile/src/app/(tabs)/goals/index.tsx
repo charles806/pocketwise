@@ -5,7 +5,10 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
+  Pressable,
+  StyleSheet,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import {
@@ -50,18 +53,10 @@ function GoalBadge({ goal }: { goal: Goal }) {
   if (goal.isCompleted) {
     return (
       <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 4,
-          backgroundColor: "#d1fae5",
-          paddingHorizontal: 10,
-          paddingVertical: 4,
-          borderRadius: 999,
-        }}
+        style={styles.badgeSuccess}
       >
         <CheckCircle size={12} color="#047857" />
-        <Text style={{ fontSize: 11, fontWeight: "600", color: "#047857" }}>
+        <Text style={styles.badgeSuccessText}>
           Completed
         </Text>
       </View>
@@ -71,14 +66,9 @@ function GoalBadge({ goal }: { goal: Goal }) {
   if (goal.daysRemaining > 7) {
     return (
       <View
-        style={{
-          backgroundColor: "#f1f5f9",
-          paddingHorizontal: 10,
-          paddingVertical: 4,
-          borderRadius: 999,
-        }}
+        style={styles.badgeNeutral}
       >
-        <Text style={{ fontSize: 11, fontWeight: "600", color: "#475569" }}>
+        <Text style={styles.badgeNeutralText}>
           {goal.daysRemaining} days left
         </Text>
       </View>
@@ -87,14 +77,9 @@ function GoalBadge({ goal }: { goal: Goal }) {
   if (goal.daysRemaining > 0) {
     return (
       <View
-        style={{
-          backgroundColor: "#fef3c7",
-          paddingHorizontal: 10,
-          paddingVertical: 4,
-          borderRadius: 999,
-        }}
+        style={styles.badgeWarning}
       >
-        <Text style={{ fontSize: 11, fontWeight: "600", color: "#b45309" }}>
+        <Text style={styles.badgeWarningText}>
           {goal.daysRemaining} days left
         </Text>
       </View>
@@ -102,14 +87,9 @@ function GoalBadge({ goal }: { goal: Goal }) {
   }
   return (
     <View
-      style={{
-        backgroundColor: "#ffe4e6",
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-        borderRadius: 999,
-      }}
+      style={styles.badgeDanger}
     >
-      <Text style={{ fontSize: 11, fontWeight: "600", color: "#be123c" }}>
+      <Text style={styles.badgeDangerText}>
         Overdue
       </Text>
     </View>
@@ -137,185 +117,95 @@ function GoalCard({
   const isPaused = goal.status === "paused";
 
   return (
-    <View
-      style={{
-        backgroundColor: "#fff",
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: "#e2e8f0",
-        padding: 20,
-        position: "relative",
-      }}
-    >
+    <View style={styles.goalCard}>
       {isPaused && (
-        <View
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 10,
-            backgroundColor: "rgba(255,255,255,0.7)",
-            borderRadius: 16,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <View
-            style={{
-              backgroundColor: "rgba(15,23,42,0.8)",
-              paddingHorizontal: 16,
-              paddingVertical: 12,
-              borderRadius: 12,
-              alignItems: "center",
-              gap: 6,
-            }}
-          >
+        <View style={styles.pausedOverlay}>
+          <View style={styles.pausedPill}>
             <PauseIcon size={20} color="#fff" />
-            <Text style={{ fontSize: 12, fontWeight: "600", color: "#fff" }}>
-              Paused
-            </Text>
+            <Text style={styles.pausedText}>Paused</Text>
           </View>
         </View>
       )}
 
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-        }}
-      >
-        <Text
-          style={{ fontSize: 16, fontWeight: "700", color: "#0f172a", flex: 1 }}
-          numberOfLines={1}
-        >
+      <View style={styles.goalTopRow}>
+        <Text style={styles.goalTitle} numberOfLines={1}>
           {goal.title}
         </Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+        <View style={styles.goalActions}>
           {!goal.isCompleted && (
             <>
-              <TouchableOpacity
+              <Pressable
                 onPress={onAutoContribute}
-                style={{ padding: 6 }}
+                accessibilityLabel="Configure automatic contributions"
+                style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
               >
                 <Repeat
                   size={14}
                   color={goal.autoContribute ? "#4f46e5" : "#94a3b8"}
                 />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={onPause} style={{ padding: 6 }}>
+              </Pressable>
+              <Pressable
+                onPress={onPause}
+                accessibilityLabel={goal.status === "paused" ? "Resume goal" : "Pause goal"}
+                style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+              >
                 <PauseIcon
                   size={14}
                   color={goal.status === "paused" ? "#d97706" : "#94a3b8"}
                 />
-              </TouchableOpacity>
+              </Pressable>
             </>
           )}
           <GoalBadge goal={goal} />
         </View>
       </View>
 
-      <View style={{ marginTop: 16 }}>
-        <View
-          style={{
-            height: 8,
-            backgroundColor: "#f1f5f9",
-            borderRadius: 999,
-            overflow: "hidden",
-          }}
-        >
-          <View
-            style={{
-              height: "100%",
-              backgroundColor: "#4f46e5",
-              borderRadius: 999,
-              width: `${Math.min(progress, 100)}%`,
-            }}
-          />
+      <View style={styles.progressSection}>
+        <View style={styles.progressTrack}>
+          <View style={[styles.progressFill, { width: `${Math.min(progress, 100)}%` }]} />
         </View>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            marginTop: 6,
-          }}
-        >
-          <Text style={{ fontSize: 11, color: "#64748b" }}>
+        <View style={styles.progressMeta}>
+          <Text style={styles.progressText}>
             {formatNaira(current)} of {formatNaira(target)}
           </Text>
-          <Text style={{ fontSize: 11, color: "#64748b" }}>
+          <Text style={styles.progressText}>
             {Math.round(progress)}%
           </Text>
         </View>
       </View>
 
       {!goal.isCompleted && (
-        <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
-          <TouchableOpacity
+        <View style={styles.buttonRow}>
+          <Pressable
             onPress={onAddMoney}
-            style={{
-              flex: 1,
-              borderWidth: 1,
-              borderColor: "#e2e8f0",
-              borderRadius: 12,
-              paddingVertical: 10,
-              alignItems: "center",
-            }}
+            style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
           >
-            <Text style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}>
-              Add Money
-            </Text>
-          </TouchableOpacity>
+            <Plus size={15} color="#475569" />
+            <Text style={styles.secondaryButtonText}>Add Money</Text>
+          </Pressable>
           {current > 0 && progress >= 80 ? (
-            <TouchableOpacity
+            <Pressable
               onPress={onComplete}
               disabled={completing}
-              style={{
-                flex: 1,
-                borderWidth: 1,
-                borderColor: "#a7f3d0",
-                borderRadius: 12,
-                paddingVertical: 10,
-                alignItems: "center",
-                backgroundColor: completing ? "#f1f5f9" : "transparent",
-              }}
+              style={({ pressed }) => [styles.completeButton, completing && styles.disabledButton, pressed && styles.pressed]}
             >
-              <Text
-                style={{
-                  fontSize: 12,
-                  fontWeight: "600",
-                  color: completing ? "#94a3b8" : "#059669",
-                }}
-              >
+              <CheckCircle size={15} color={completing ? "#94a3b8" : "#059669"} />
+              <Text style={[styles.completeButtonText, completing && styles.disabledButtonText]}>
                 {completing ? "Completing..." : "Complete"}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           ) : current > 0 && progress < 80 ? (
-            <View style={{ flex: 1 }}>
-              <TouchableOpacity
+            <View style={styles.disabledButtonWrap}>
+              <Pressable
                 disabled
-                style={{
-                  borderRadius: 12,
-                  borderWidth: 1,
-                  borderColor: "#e2e8f0",
-                  paddingVertical: 10,
-                  alignItems: "center",
-                  opacity: 0.6,
-                }}
+                style={styles.disabledButton}
               >
-                <Text
-                  style={{ fontSize: 12, fontWeight: "600", color: "#94a3b8" }}
-                >
+                <CheckCircle size={15} color="#94a3b8" />
+                <Text style={styles.disabledButtonText}>
                   Complete
                 </Text>
-              </TouchableOpacity>
-              <Text
-                style={{
-                  fontSize: 10,
-                  color: "#94a3b8",
-                  textAlign: "center",
-                  marginTop: 4,
-                }}
-              >
+              </Pressable>
+              <Text style={styles.helperText}>
                 Reach 80% to complete (currently {Math.floor(progress)}%)
               </Text>
             </View>
@@ -347,58 +237,29 @@ const Page = () => {
   const pausedGoals = goals.filter((g: Goal) => g.status === "paused");
 
   return (
-    <View
-      style={{ flex: 1, backgroundColor: "#f8fafc", paddingTop: insets.top }}
-    >
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-        }}
-      >
-        <View>
-          <Text style={{ fontSize: 20, fontWeight: "800", color: "#0f172a" }}>
-            Savings Goals
-          </Text>
-          <Text style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>
-            Track what you're saving toward
-          </Text>
+    <View style={styles.root}>
+      <StatusBar style="dark" backgroundColor="#ffffff" />
+      <View style={[styles.pageHeader, { height: insets.top + 73, paddingTop: insets.top }]}>
+        <View style={styles.titleWrap}>
+          <Text style={styles.pageTitle}>Savings Goals</Text>
+          <Text style={styles.pageSubtitle}>Track what you're saving toward</Text>
         </View>
-        <TouchableOpacity
+        <Pressable
           onPress={() => router.push("/goals/create" as any)}
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 6,
-            backgroundColor: "#4f46e5",
-            paddingHorizontal: 16,
-            paddingVertical: 10,
-            borderRadius: 12,
-          }}
+          accessibilityLabel="Create a new savings goal"
+          style={({ pressed }) => [styles.newGoalButton, pressed && styles.pressed]}
         >
           <Plus size={16} color="#fff" />
-          <Text style={{ fontSize: 13, fontWeight: "600", color: "#fff" }}>
+          <Text style={styles.newGoalButtonText}>
             New Goal
           </Text>
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {!loading && (
-        <View
-          style={{
-            marginHorizontal: 16,
-            marginBottom: 12,
-            backgroundColor: "#eef2ff",
-            borderWidth: 1,
-            borderColor: "#c7d2fe",
-            borderRadius: 12,
-            padding: 12,
-          }}
-        >
-          <Text style={{ fontSize: 13, color: "#334155" }}>
+        <View style={styles.allocationBanner}>
+          <Target size={17} color="#4f46e5" />
+          <Text style={styles.allocationText}>
             {unallocatedSavings > 0
               ? `${formatNaira(unallocatedSavings)} available to allocate to your goals`
               : "No unallocated savings available"}
@@ -407,77 +268,38 @@ const Page = () => {
       )}
 
       {loading ? (
-        <View
-          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
-        >
+        <View style={styles.centerState}>
           <ActivityIndicator color="#4f46e5" size="large" />
         </View>
       ) : goals.length === 0 ? (
-        <View
-          style={{
-            flex: 1,
-            alignItems: "center",
-            justifyContent: "center",
-            paddingHorizontal: 32,
-          }}
-        >
-          <View
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: 16,
-              backgroundColor: "#f1f5f9",
-              borderWidth: 1,
-              borderColor: "#e2e8f0",
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 16,
-            }}
-          >
+        <View style={styles.emptyState}>
+          <View style={styles.emptyIconWrap}>
             <Target size={28} color="#94a3b8" />
           </View>
-          <Text
-            style={{
-              fontSize: 16,
-              fontWeight: "600",
-              color: "#0f172a",
-              marginBottom: 4,
-            }}
-          >
+          <Text style={styles.emptyTitle}>
             No savings goals yet
           </Text>
-          <Text
-            style={{
-              fontSize: 13,
-              color: "#94a3b8",
-              textAlign: "center",
-              marginBottom: 24,
-            }}
-          >
+          <Text style={styles.emptySubtitle}>
             Create your first goal and start tracking your progress
           </Text>
-          <TouchableOpacity
+          <Pressable
             onPress={() => router.push("/goals/create" as any)}
-            style={{
-              backgroundColor: "#4f46e5",
-              paddingHorizontal: 20,
-              paddingVertical: 12,
-              borderRadius: 12,
-            }}
+            style={({ pressed }) => [styles.emptyButton, pressed && styles.pressed]}
           >
-            <Text style={{ fontSize: 13, fontWeight: "600", color: "#fff" }}>
+            <Plus size={16} color="#fff" />
+            <Text style={styles.emptyButtonText}>
               Create Goal
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       ) : (
-        <ScrollView
-          contentContainerStyle={{
-            paddingHorizontal: 16,
-            paddingBottom: 100,
-            gap: 12,
-          }}
-        >
+        <ScrollView contentContainerStyle={styles.goalList}>
+          <View style={styles.goalListHeader}>
+            <Text style={styles.goalListTitle}>Active goals</Text>
+            <View style={styles.countPill}>
+              <Text style={styles.countText}>{activeGoals.length}</Text>
+            </View>
+          </View>
           {activeGoals.map((goal: Goal) => (
             <GoalCard
               key={goal.id}
@@ -492,17 +314,12 @@ const Page = () => {
 
           {pausedGoals.length > 0 && (
             <>
-              <Text
-                style={{
-                  fontSize: 13,
-                  fontWeight: "700",
-                  color: "#64748b",
-                  marginTop: 16,
-                  marginBottom: 8,
-                }}
-              >
-                Paused
-              </Text>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionLabel}>Paused</Text>
+                <View style={styles.countPill}>
+                  <Text style={styles.countText}>{pausedGoals.length}</Text>
+                </View>
+              </View>
               {pausedGoals.map((goal: Goal) => (
                 <GoalCard
                   key={goal.id}
@@ -581,3 +398,210 @@ const Page = () => {
 };
 
 export default Page;
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#f8fafc" },
+  pageHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    backgroundColor: "#ffffff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#e2e8f0",
+  },
+  titleWrap: { flex: 1, paddingRight: 12 },
+  pageTitle: { fontSize: 26, lineHeight: 32, fontWeight: "800", color: "#0f172a" },
+  pageSubtitle: { fontSize: 13, lineHeight: 19, color: "#64748b", marginTop: 4 },
+  newGoalButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#4f46e5",
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 19,
+    shadowColor: "#4f46e5",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 2,
+  },
+  newGoalButtonText: { fontSize: 13, fontWeight: "700", color: "#ffffff" },
+  allocationBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    marginHorizontal: 20,
+    marginTop: 16,
+    marginBottom: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    backgroundColor: "#eef2ff",
+    borderWidth: 1,
+    borderColor: "#c7d2fe",
+    borderRadius: 14,
+  },
+  allocationText: { flex: 1, fontSize: 13, lineHeight: 18, color: "#334155" },
+  bannerLabel: {
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: "#ffffff",
+  },
+  bannerLabelText: { fontSize: 9, fontWeight: "800", color: "#4f46e5" },
+  goalList: { paddingHorizontal: 20, paddingTop: 2, paddingBottom: 100, gap: 12 },
+  goalListHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 1 },
+  goalListTitle: { fontSize: 13, lineHeight: 18, fontWeight: "800", color: "#64748b" },
+  sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12, marginBottom: 2 },
+  countPill: {
+    minWidth: 23,
+    height: 21,
+    paddingHorizontal: 6,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#eef2ff",
+  },
+  countText: { fontSize: 11, fontWeight: "800", color: "#4f46e5" },
+  goalCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    padding: 16,
+    position: "relative",
+  },
+  pausedOverlay: {
+    position: "absolute",
+    inset: 0,
+    zIndex: 10,
+    backgroundColor: "rgba(255,255,255,0.7)",
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pausedPill: {
+    backgroundColor: "rgba(15,23,42,0.8)",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: "center",
+    gap: 6,
+  },
+  pausedText: { fontSize: 12, fontWeight: "700", color: "#ffffff" },
+  goalTopRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+  goalTitle: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: "800", color: "#0f172a" },
+  goalActions: { flexDirection: "row", alignItems: "center", gap: 2, marginLeft: 8 },
+  iconButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#f8fafc",
+  },
+  progressSection: { marginTop: 14 },
+  progressTrack: {
+    height: 8,
+    backgroundColor: "#eef2f7",
+    borderRadius: 999,
+    overflow: "hidden",
+  },
+  progressFill: { height: "100%", backgroundColor: "#4f46e5", borderRadius: 999 },
+  progressMeta: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 6,
+  },
+  progressText: { fontSize: 12, lineHeight: 17, color: "#64748b" },
+  buttonRow: { flexDirection: "row", gap: 8, marginTop: 14 },
+  secondaryButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    minHeight: 42,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    borderRadius: 12,
+    backgroundColor: "#ffffff",
+  },
+  secondaryButtonText: { fontSize: 12, fontWeight: "700", color: "#334155" },
+  completeButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    minHeight: 42,
+    borderWidth: 1,
+    borderColor: "#a7f3d0",
+    borderRadius: 12,
+    backgroundColor: "#ecfdf5",
+  },
+  completeButtonText: { fontSize: 12, fontWeight: "700", color: "#059669" },
+  disabledButtonWrap: { flex: 1 },
+  disabledButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    minHeight: 42,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    backgroundColor: "#f8fafc",
+    opacity: 0.7,
+  },
+  disabledButtonText: { fontSize: 12, fontWeight: "700", color: "#94a3b8" },
+  helperText: { fontSize: 10, lineHeight: 14, color: "#94a3b8", textAlign: "center", marginTop: 4 },
+  badgeSuccess: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "#d1fae5",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  badgeSuccessText: { fontSize: 11, fontWeight: "700", color: "#047857" },
+  badgeNeutral: { backgroundColor: "#f1f5f9", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  badgeNeutralText: { fontSize: 11, fontWeight: "700", color: "#475569" },
+  badgeWarning: { backgroundColor: "#fef3c7", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  badgeWarningText: { fontSize: 11, fontWeight: "700", color: "#b45309" },
+  badgeDanger: { backgroundColor: "#ffe4e6", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  badgeDangerText: { fontSize: 11, fontWeight: "700", color: "#be123c" },
+  centerState: { flex: 1, alignItems: "center", justifyContent: "center" },
+  emptyState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
+  emptyIconWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 18,
+    backgroundColor: "#f1f5f9",
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
+  },
+  emptyTitle: { fontSize: 16, lineHeight: 21, fontWeight: "700", color: "#0f172a", marginBottom: 4 },
+  emptySubtitle: { fontSize: 13, lineHeight: 19, color: "#94a3b8", textAlign: "center", marginBottom: 22 },
+  emptyButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    backgroundColor: "#4f46e5",
+    paddingHorizontal: 18,
+    minHeight: 44,
+    borderRadius: 14,
+  },
+  emptyButtonText: { fontSize: 13, fontWeight: "700", color: "#ffffff" },
+  sectionLabel: { fontSize: 13, lineHeight: 18, fontWeight: "800", color: "#64748b" },
+  pressed: { opacity: 0.75 },
+});
