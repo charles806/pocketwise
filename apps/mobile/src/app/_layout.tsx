@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import Toast from "react-native-toast-message";
 import { Text, TextInput, View } from "react-native";
+import { useEffect } from "react";
 import { useFonts } from "expo-font";
 import {
   DMSans_400Regular,
@@ -23,8 +24,49 @@ import "../global.css";
 
 const queryClient = new QueryClient();
 
+const TextWithDefaults = Text as typeof Text & {
+  defaultProps?: { style?: unknown };
+};
+const TextInputWithDefaults = TextInput as typeof TextInput & {
+  defaultProps?: { style?: unknown };
+};
+
+TextWithDefaults.defaultProps = {
+  ...TextWithDefaults.defaultProps,
+  style: [
+    { fontFamily: "DMSans_400Regular" },
+    TextWithDefaults.defaultProps?.style,
+  ],
+};
+TextInputWithDefaults.defaultProps = {
+  ...TextInputWithDefaults.defaultProps,
+  style: [
+    { fontFamily: "DMSans_400Regular" },
+    TextInputWithDefaults.defaultProps?.style,
+  ],
+};
+
+const applyTextDefaults = () => {
+  TextWithDefaults.defaultProps = {
+    ...TextWithDefaults.defaultProps,
+    style: [
+      { fontFamily: "DMSans_400Regular" },
+      TextWithDefaults.defaultProps?.style,
+    ],
+  };
+  TextInputWithDefaults.defaultProps = {
+    ...TextInputWithDefaults.defaultProps,
+    style: [
+      { fontFamily: "DMSans_400Regular" },
+      TextInputWithDefaults.defaultProps?.style,
+    ],
+  };
+};
+
+applyTextDefaults();
+
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     DMSans_400Regular,
     DMSans_500Medium,
     DMSans_600SemiBold,
@@ -36,18 +78,16 @@ export default function RootLayout() {
     PlusJakartaSans_800ExtraBold,
   });
 
+  useEffect(() => {
+    console.log("FONT_LOAD_STATUS", {
+      fontsLoaded,
+      fontError: fontError ? String(fontError) : null,
+    });
+  }, [fontsLoaded, fontError]);
+
   if (!fontsLoaded) {
     return <View style={{ flex: 1, backgroundColor: "#f8fafc" }} />;
   }
-
-  Text.defaultProps = {
-    ...Text.defaultProps,
-    style: [{ fontFamily: "DMSans_400Regular" }, Text.defaultProps?.style],
-  };
-  TextInput.defaultProps = {
-    ...TextInput.defaultProps,
-    style: [{ fontFamily: "DMSans_400Regular" }, TextInput.defaultProps?.style],
-  };
 
   return (
     <QueryClientProvider client={queryClient}>
