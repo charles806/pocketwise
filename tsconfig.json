@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "files": [],
+  "exclude": ["apps", "packages", "node_modules"]
+}

@@ -3,6 +3,8 @@ import type { Request, Response } from "express";
 import { bankTransferService, transferService, walletService } from "../services/wallet.service.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { externalTransferSchema } from "../validators/transfer.validator.js";
+import { fetchBanks, verifyBankAccount } from "../lib/baas.js";
+import { cache, CACHE_KEYS, TTL } from "../lib/cache.js";
 
 export const getWallets = async (req: Request, res: Response) => {
   try {
@@ -80,3 +82,51 @@ export const bankTransfer = async (req: Request, res: Response) => {
 
   }
 }
+
+export const getBanks = async (req: Request, res: Response) => {
+  try {
+    const cached = await cache.get<Array<{ bankCode: string; bankName: string }>>(CACHE_KEYS.banks);
+    if (cached) {
+      return sendSuccess(res, "Banks fetched successfully", cached, 200);
+    }
+
+    const banks = await fetchBanks();
+
+    await cache.set(CACHE_KEYS.banks, banks, TTL.BANKS);
+
+    sendSuccess(res, "Banks fetched successfully", banks, 200);
+  } catch (error) {
+    const message =
+      getErrorMessage(error, "Error fetching banks");
+
+    const status = (error as any)?.statusCode || 500;
+
+    sendError(res, message, status);
+  }
+};
+
+export const verifyAccount = async (req: Request, res: Response) => {
+  try {
+    const bankCode = (req.query.bankCode as string)?.trim() ?? "";
+    const accountNumber = (req.query.accountNumber as string)?.trim() ?? "";
+
+    if (!bankCode) {
+      return sendError(res, "Bank code is required", 400);
+    }
+
+    if (!/^\d{10}$/.test(accountNumber)) {
+      return sendError(res, "Account number must be exactly 10 digits", 400);
+    }
+
+    const result = await verifyBankAccount(bankCode, accountNumber);
+
+    sendSuccess(res, "Account verified successfully", result, 200);
+  } catch (error) {
+    const message =
+      getErrorMessage(error, "Could not verify account");
+
+    const status = (error as any)?.statusCode || 400;
+
+    sendError(res, message, status);
+  }
+};

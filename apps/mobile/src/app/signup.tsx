@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   View,
   Text,
@@ -13,12 +13,53 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { Eye, EyeOff, ChevronLeft, Check, ArrowRight } from "lucide-react-native";
 import { useRouter } from "expo-router";
+import Toast from "react-native-toast-message";
+import { authApi, ApiError } from "@/services/api";
+import { useAuth } from "@/context/AuthContext";
+import { ErrorModal } from "@/components/ui/ErrorModal";
+
+const SIGNUP_COOLDOWN_SECONDS = 30;
 
 const Signup = () => {
   const router = useRouter();
+  const { setAuth } = useAuth();
   const [step, setStep] = useState<1 | 2>(1);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [apiError, setApiError] = useState<string | null>(null);
+
+  const [submitted, setSubmitted] = useState(false);
+  const cooldownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const cooldownRemainingRef = useRef(0);
+
+  const startCooldown = () => {
+    setSubmitted(true);
+    cooldownRemainingRef.current = SIGNUP_COOLDOWN_SECONDS;
+    setCooldown(SIGNUP_COOLDOWN_SECONDS);
+    if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current);
+    cooldownTimerRef.current = setInterval(() => {
+      cooldownRemainingRef.current -= 1;
+      setCooldown(cooldownRemainingRef.current);
+      if (cooldownRemainingRef.current <= 0) {
+        if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current);
+        cooldownTimerRef.current = null;
+        setSubmitted(false);
+      }
+    }, 1000);
+  };
+
+  const stopCooldown = () => {
+    if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current);
+    cooldownTimerRef.current = null;
+    cooldownRemainingRef.current = 0;
+    setCooldown(0);
+    setSubmitted(false);
+  };
+
+  useEffect(() => () => {
+    if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current);
+  }, []);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,9 +95,51 @@ const Signup = () => {
   };
 
   const handleStep2Submit = async () => {
+    if (!termsAccepted) {
+      Toast.show({ type: "error", text1: "Please accept the terms" });
+      return;
+    }
+    if (loading || submitted || cooldown > 0) return;
+
+    startCooldown();
     setLoading(true);
     try {
-      // Add signup logic here
+      const result = await authApi.signup({
+        firstName,
+        lastName,
+        userName,
+        email: email.trim().toLowerCase(),
+        phoneNumber: phoneNumber.replace(/\D/g, ""),
+        dateOfBirth,
+        password,
+        confirmPassword,
+      });
+
+      const userData = result.user;
+      const accessToken = userData?.accessToken;
+      const refreshToken = result.refreshToken;
+
+      if (!accessToken) {
+        throw new Error("Signup failed — no access token returned");
+      }
+
+      await setAuth(accessToken, refreshToken || "", userData);
+
+      stopCooldown();
+
+      Toast.show({
+        type: "success",
+        text1: "Account created!",
+        text2: "Welcome to PocketWise.",
+      });
+
+      router.replace("/");
+    } catch (err: any) {
+      setApiError(
+        err instanceof ApiError
+          ? err.message
+          : "We couldn't connect to the server. Check your internet connection and try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -117,7 +200,8 @@ const Signup = () => {
     termsAccepted;
 
   const step1Disabled = loading || !isStep1Complete;
-  const step2Disabled = loading || !isStep2Complete;
+  const step2Disabled =
+    loading || !isStep2Complete || cooldown > 0 || submitted;
 
   return (
     <KeyboardAvoidingView
@@ -234,7 +318,7 @@ const Signup = () => {
                   </View>
                   <Text style={styles.strengthHint}>
                     Use 8+ characters with uppercase, numbers & symbols —
-                    reach "Strong" to continue
+                    reach &quot;Strong&quot; to continue
                   </Text>
                 </View>
               )}
@@ -404,6 +488,10 @@ const Signup = () => {
               >
                 {loading ? (
                   <ActivityIndicator color="#fff" />
+                ) : cooldown > 0 ? (
+                  <Text style={styles.buttonText}>
+                    Please wait {cooldown}s
+                  </Text>
                 ) : (
                   <Text style={styles.buttonText}>Create Account</Text>
                 )}
@@ -419,6 +507,17 @@ const Signup = () => {
           </View>
         )}
       </ScrollView>
+      <ErrorModal
+        visible={!!apiError}
+        title="Signup failed"
+        message={apiError ?? ""}
+        onRetry={() => {
+          setApiError(null);
+          stopCooldown();
+          handleStep2Submit();
+        }}
+        onClose={() => {}}
+      />
     </KeyboardAvoidingView>
   );
 };

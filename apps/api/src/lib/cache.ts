@@ -60,6 +60,7 @@ export const CACHE_KEYS = {
   p2pRecipients: (userId: string) => `p2p:recipients:${userId}`,
   waitlistCount: () => `waitlist:count`,
   waitlistAll: () => `waitlist:all`,
+  banks: "banks:list",
 };
 
 // TTLs in seconds
@@ -77,4 +78,5 @@ export const TTL = {
   NOTIFICATIONS: 60, // 1 minute
   WAITLIST: 600, // 10 minutes
   WALLETS_NO_BALANCE: 600, // 10 minutes (wallet structure without balance)
+  BANKS: 86400, // 24 hours (bank directory rarely changes)
 };

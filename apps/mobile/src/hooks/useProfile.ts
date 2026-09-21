@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { getApiUrl } from "../services/api";
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL;
+const API_BASE = getApiUrl();
 
 interface SplitConfig {
   spendPercent: number;
@@ -31,6 +32,7 @@ export const useProfile = () => {
 
   useEffect(() => {
     if (!accessToken) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch-on-token-change
     setSplitLoading(true);
     fetch(`${API_BASE}/api/v1/wallet-split`, {
       headers: { Authorization: `Bearer ${accessToken}` },

@@ -7,6 +7,7 @@ import { sendError, sendSuccess } from "../../../utils/response.js";
 import {
   failureCallbackUrl,
   getWeekStart,
+  handleDispatchError,
   jobBaseUrl,
   publishBatch,
   toIsoDateStamp,
@@ -44,7 +45,7 @@ export async function dispatchAutoContribute(
           userId: goal.userId,
           weekStart: weekStamp,
         },
-        deduplicationId: `auto-contribute:${goal.id}:${weekStamp}`,
+        deduplicationId: `auto-contribute-${goal.id}-${weekStamp}`,
         retries: 3,
         callback: failureCallbackUrl(),
       })),
@@ -55,7 +56,7 @@ export async function dispatchAutoContribute(
       dispatched: goals.length,
     });
   } catch (error) {
-    sendError(res, "Failed to dispatch auto-contribute jobs", 500, error);
+    handleDispatchError(res, error, "Failed to dispatch auto-contribute jobs");
   }
 }
 

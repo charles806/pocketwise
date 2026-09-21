@@ -1,5 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
+import { getApiUrl } from "../services/api";
+
+const API_BASE = getApiUrl();
 
 type Direction = "sent" | "received" | "deposit";
 type FilterTab = "all" | "sent" | "received" | "deposit";
@@ -29,7 +32,7 @@ const fetchTransactions = async (
   if (filter !== "all") params.set("type", filter);
 
   const res = await fetch(
-    `${process.env.EXPO_PUBLIC_API_URL}/api/v1/transactions?${params}`,
+    `${API_BASE}/api/v1/transactions?${params}`,
     {
       headers: { Authorization: `Bearer ${token}` },
     },

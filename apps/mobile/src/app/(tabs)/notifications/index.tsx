@@ -110,7 +110,7 @@ const Page = () => {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
-      <StatusBar style="dark" backgroundColor="#ffffff" />
+      <StatusBar style="dark" />
       <View
         style={[styles.pageHeader, { height: insets.top + 73, paddingTop: insets.top }]}
       >
@@ -160,7 +160,7 @@ const Page = () => {
             No notifications yet
           </Text>
           <Text style={styles.emptySubtitle}>
-            We'll notify you about transfers, goal progress, and more
+            We’ll notify you about transfers, goal progress, and more
           </Text>
         </View>
       ) : (

@@ -15,6 +15,10 @@ import {
   dispatchAutoContribute,
   runAutoContribute,
 } from "../features/queue/jobs/auto-contribute.js";
+import {
+  dispatchReconciliation,
+  runReconciliation,
+} from "../features/queue/jobs/reconciliation.js";
 import { sendSuccess } from "../utils/response.js";
 
 export const jobsRouter = Router();
@@ -39,6 +43,12 @@ jobsRouter.get(
   rateLimitMiddleware,
   dispatchAutoContribute,
 );
+jobsRouter.get(
+  "/reconciliation/dispatch",
+  keepAliveAuthMiddleware,
+  rateLimitMiddleware,
+  dispatchReconciliation,
+);
 
 // Runners process exactly ONE unit each and only trust QStash-signed
 // requests. express.raw() preserves the raw body for signature verification.
@@ -59,6 +69,12 @@ jobsRouter.post(
   express.raw({ type: "application/json" }),
   qstashAuthMiddleware,
   runAutoContribute,
+);
+jobsRouter.post(
+  "/reconciliation/run",
+  express.raw({ type: "application/json" }),
+  qstashAuthMiddleware,
+  runReconciliation,
 );
 
 // QStash calls this when a message exhausts its retries. We log loudly so the

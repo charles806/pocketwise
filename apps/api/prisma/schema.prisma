@@ -5,13 +5,19 @@ generator client {
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
-  directUrl = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Waitlist {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email     String   @unique
-  createdAt DateTime @default(now()) @map("created_at")
+  // Precomputed once (one-time script, after the waitlist closes) to lock in
+  // the "first 100 by signup order" rule. A flag frozen at a single point in
+  // time is immune to the drift a live "count rows created before mine" query
+  // would suffer (concurrent inserts, clock/timezone skew) — see
+  // scripts/flag-waitlist-eligible.ts.
+  isEligibleForBonus Boolean  @default(false) @map("is_eligible_for_bonus")
+  createdAt          DateTime @default(now()) @map("created_at")
 
   @@map("waitlist")
 }
@@ -22,7 +28,7 @@ model User {
   phone                   String?                  @unique
   passwordHash            String                   @map("password_hash")
   dateOfBirth             DateTime                 @map("date_of_birth")
-  kycTier                 Int                      @default(1) @map("kyc_tier")
+  kycTier                 Int                      @default(0) @map("kyc_tier")
   isSimulationMode        Boolean                  @default(false) @map("is_simulation_mode")
   onboardingComplete      Boolean                  @default(false) @map("onboarding_complete")
   createdAt               DateTime                 @default(now()) @map("created_at")
@@ -32,9 +38,16 @@ model User {
   lastName                String                   
   userName                String                   @unique
   accountNumber           String?                  @unique
+  bankName                String?                  @map("bank_name")
+  accountName             String?                  @map("account_name")
+  showAccountModal        Boolean                  @default(false) @map("show_account_modal")
   transferPin             String?                  @map("transfer_pin")
-  baasAccountId         String?                  @map("baas_account_id")
-  baasCustomerId        String?                  @map("baas_customer_id")
+baasAccountId   String?  @unique @map("baas_account_id")
+  baasCustomerId  String?  @unique @map("baas_customer_id")
+  // Set atomically at claim time (first successful deposit) to guarantee the
+  // one-time-per-user waitlist bonus can never be paid twice, even if Anchor
+  // re-delivers the same webhook or two deposits race. NULL = not yet claimed.
+  waitlistBonusCreditedAt DateTime? @map("waitlist_bonus_credited_at")
   fcmToken                String?                  @map("fcm_token")
   profilePicture          String?                  @map("profile_picture")
   addressLine1            String?                  @map("address_line_1")
@@ -43,6 +56,7 @@ model User {
   state                   String?
   postalCode              String?                  @map("postal_code")
   country                 String?                  @default("NG")
+  isFrozen                Boolean                  @default(false) @map("is_frozen")
   aiInsights              AIInsight[]
   bankRecipients          BankRecipient[]
   emergencyUnlockRequests EmergencyUnlockRequest[]
@@ -94,6 +108,8 @@ model Transaction {
   amount           Decimal           @db.Decimal(12, 2)
   reason           String?
   baasRef        String?           @unique @map("baas_ref")
+  feeRef         String?           @map("fee_ref")
+  feeSettledAt   DateTime?         @map("fee_settled_at")
   splitGroupId     String?           @map("split_group_id") @db.Uuid
   status           TransactionStatus @default(pending)
   createdAt        DateTime          @default(now()) @map("created_at")
@@ -190,6 +206,7 @@ model BankRecipient {
   bankName      String   @map("bank_name")
   accountNumber String   @map("account_number")
   accountName   String   @map("account_name")
+  counterPartyId String?  @map("counter_party_id")
   lastSentAt    DateTime @default(now()) @map("last_sent_at")
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -250,6 +267,10 @@ enum TransactionType {
   referral_credit
   goal_completion
   internal_transfer
+  // One-time waitlist signup bonus (first 100 eligible users). Kept distinct
+  // from `deposit`/`transfer` so the bonus can never be confused with, or
+  // routed through, the standard wallet split.
+  promo_credit
 }
 
 enum TransactionStatus {

@@ -12,8 +12,9 @@ import { useRouter } from "expo-router";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
+import { getApiUrl } from "@/services/api";
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL;
+const API_BASE = getApiUrl();
 
 const Page = () => {
   const insets = useSafeAreaInsets();
@@ -84,7 +85,7 @@ const Page = () => {
             Forgot PIN
           </Text>
           <Text style={{ fontSize: 13, color: "#64748b", marginBottom: 24 }}>
-            Enter your email address and we'll send you instructions to reset
+            Enter your email address and we’ll send you instructions to reset
             your transfer PIN.
           </Text>
 

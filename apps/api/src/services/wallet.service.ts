@@ -1,11 +1,6 @@
 import type { TransactionType, WalletType } from "@prisma/client";
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
-import { Prisma } from "@prisma/client";
-import {
-  calculateWalletSplits,
-  DEFAULT_WALLET_SPLIT_CONFIG,
-} from "../services/split.service.js";
 import { notificationService } from "../features/notifications/notification.service.js";
 import { p2pRecipientService } from "./p2p-recipient.service.js";
 import { cache, CACHE_KEYS, TTL } from "../lib/cache.js";
@@ -13,12 +8,22 @@ import { EmergencyUnlockService } from "./emergency-unlock.service.js";
 import { walletHelper } from "../helper/wallet-helpers.js";
 import { feeCalculator } from "../helper/fee-calculator.js";
 import { bankRecipientService } from "./bank-recipient.service.js";
+import { createCounterParty, initiateNIPTransfer, initiateBookTransfer, createCustomFee } from "../lib/baas.js";
+import { Sentry } from "../lib/sentry.js";
+import { isVerifiedUser, requireVerifiedError } from "../utils/verification.js";
 
 interface TransferInterface {
   userId: string;
   receiverUserId: string;
   amount: number;
   reason?: string;
+}
+
+interface BookTransferInterface {
+  userId: string;
+  receiverUserId: string;
+  amount: number;
+  reason?: string | undefined;
 }
 
 interface internalWalletTransferInterface {
@@ -139,168 +144,51 @@ const transferService = {
       throw error;
     }
 
-    const senderWalletCheck = await prisma.wallet.findUnique({
-      where: { userId_type: { userId, type: "spend" } },
-      select: { id: true },
-    });
+    const [user, receiver] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, kycTier: true, baasAccountId: true },
+      }),
+      prisma.user.findUnique({
+        where: { id: receiverUserId },
+        select: { id: true, kycTier: true, baasAccountId: true },
+      }),
+    ]);
 
-    if (!senderWalletCheck) {
-      const error = new Error("Sender spend wallet not found") as any;
+    if (!user) {
+      const error = new Error("User not found") as any;
       error.statusCode = 404;
       throw error;
     }
 
-    const receiverCheck = await prisma.user.findUnique({
-      where: { id: receiverUserId },
-      select: { id: true, firstName: true, lastName: true, userName: true },
-    });
-
-    if (!receiverCheck) {
+    if (!receiver) {
       const error = new Error("Receiver not found") as any;
       error.statusCode = 404;
       throw error;
     }
 
-    const transferReference = crypto.randomUUID();
+    // Transfers require both parties to be verified (KYC + Anchor account). An
+    // unverified user has no real-money path, so there is no ledger-only
+    // fallback — this is always an Anchor book transfer.
+    if (!isVerifiedUser(user)) {
+      throw requireVerifiedError;
+    }
 
-    const result = await prisma.$transaction(
-      async (tx) => {
-        await tx.$queryRawUnsafe(
-          `SELECT id FROM wallets WHERE user_id = $1::uuid AND type = 'spend' FOR UPDATE`,
-          userId,
-        );
+    if (!isVerifiedUser(receiver)) {
+      throw Object.assign(
+        new Error(
+          "The recipient must complete identity verification (KYC) before receiving transfers.",
+        ),
+        { statusCode: 400 },
+      );
+    }
 
-        const senderWallet = await tx.wallet.findUnique({
-          where: { userId_type: { userId, type: "spend" } },
-        });
-
-        if (!senderWallet) {
-          const error = new Error("Sender spend wallet not found") as any;
-          error.statusCode = 404;
-          throw error;
-        }
-
-        if (senderWallet.balance.toNumber() < amount) {
-          const error = new Error("Insufficient funds") as any;
-          error.statusCode = 400;
-          throw error;
-        }
-
-        // Debit sender
-        const updatedSenderWallet = await tx.wallet.update({
-          where: { id: senderWallet.id },
-          data: { balance: { decrement: amount } },
-        });
-
-        // Fetch receiver split config or fall back to default
-        const receiverSplitConfig = await tx.walletSplitConfig.findUnique({
-          where: { userId: receiverUserId },
-        });
-
-        const config = receiverSplitConfig ?? {
-          spendPercent: new Prisma.Decimal(
-            DEFAULT_WALLET_SPLIT_CONFIG.spendPercent,
-          ),
-          savingsPercent: new Prisma.Decimal(
-            DEFAULT_WALLET_SPLIT_CONFIG.savingsPercent,
-          ),
-          emergencyPercent: new Prisma.Decimal(
-            DEFAULT_WALLET_SPLIT_CONFIG.emergencyPercent,
-          ),
-          flexPercent: new Prisma.Decimal(
-            DEFAULT_WALLET_SPLIT_CONFIG.flexPercent,
-          ),
-        };
-
-        // Calculate allocations
-        const allocations = calculateWalletSplits(
-          new Prisma.Decimal(amount),
-          config,
-        );
-
-        // Fetch all receiver wallets and map by type
-        const receiverWallets = await tx.wallet.findMany({
-          where: { userId: receiverUserId },
-        });
-
-        const receiverWalletMap = new Map(
-          receiverWallets.map((w) => [w.type, w]),
-        );
-
-        // Credit each receiver wallet and create credit records
-        for (const allocation of allocations) {
-          const receiverWallet = receiverWalletMap.get(allocation.walletType);
-
-          if (!receiverWallet) {
-            throw new Error(
-              `Receiver ${allocation.walletType} wallet not found`,
-            );
-          }
-
-          await tx.wallet.update({
-            where: { id: receiverWallet.id },
-            data: { balance: { increment: allocation.amount } },
-          });
-
-          await tx.transaction.create({
-            data: {
-              userId: receiverUserId,
-              walletId: receiverWallet.id,
-              type: "split_credit",
-              amount: allocation.amount,
-              status: "success",
-              reference: `${transferReference}-${allocation.walletType}`,
-              senderWalletId: senderWallet.id,
-              receiverWalletId: receiverWallet.id,
-            },
-          });
-        }
-
-        // Create single debit record for sender
-        await tx.transaction.create({
-          data: {
-            userId,
-            walletId: senderWallet.id,
-            type: "transfer",
-            amount: -amount,
-            reason: reason || null,
-            status: "success",
-            reference: transferReference,
-            senderWalletId: senderWallet.id,
-            receiverWalletId: null,
-          },
-        });
-
-        return {
-          reference: transferReference,
-          senderBalance: updatedSenderWallet.balance,
-          allocations,
-        };
-      },
-      { timeout: 15000 },
-    );
-
-    notificationService
-      .notifyTransferReceived(receiverUserId, amount, "A PocketWise user")
-      .catch(() => {});
-    notificationService
-      .notifyWalletSplit(receiverUserId, amount, result.allocations)
-      .catch(() => {});
-
-    cache.del(CACHE_KEYS.userWallets(userId)).catch(() => {});
-    cache.del(CACHE_KEYS.userWallets(receiverUserId)).catch(() => {});
-
-    p2pRecipientService
-      .upsertRecipient({
-        userId,
-        recipientUserId: receiverUserId,
-        recipientFirstName: receiverCheck.firstName,
-        recipientLastName: receiverCheck.lastName,
-        recipientUserName: receiverCheck.userName,
-      })
-      .catch(() => {});
-
-    return result;
+    return bookTransferService.sendToUser({
+      userId,
+      receiverUserId,
+      amount,
+      reason,
+    });
   },
 };
 
@@ -465,11 +353,237 @@ const internalWalletTransferService = {
   },
 };
 
+export const bookTransferService = {
+  async sendToUser(data: BookTransferInterface) {
+    const { userId, receiverUserId, amount, reason } = data;
+
+    if (!amount || Number.isNaN(amount) || amount <= 0) {
+      throw Object.assign(new Error("Enter a valid amount"), {
+        statusCode: 400,
+      });
+    }
+
+    if (!reason || !reason.trim()) {
+      throw Object.assign(
+        new Error("Please provide a reason for this transfer"),
+        { statusCode: 400 },
+      );
+    }
+
+    if (!receiverUserId) {
+      throw Object.assign(new Error("Receiver not provided"), {
+        statusCode: 400,
+      });
+    }
+
+    if (userId === receiverUserId) {
+      throw Object.assign(new Error("Self transfer not supported"), {
+        statusCode: 400,
+      });
+    }
+
+    const [sender, receiver] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+          id: true,
+          baasAccountId: true,
+          firstName: true,
+          lastName: true,
+          userName: true,
+        },
+      }),
+      prisma.user.findUnique({
+        where: { id: receiverUserId },
+        select: {
+          id: true,
+          baasAccountId: true,
+          firstName: true,
+          lastName: true,
+          userName: true,
+        },
+      }),
+    ]);
+
+    if (!sender) {
+      throw Object.assign(new Error("User not found"), { statusCode: 404 });
+    }
+    if (!receiver) {
+      throw Object.assign(new Error("Receiver not found"), {
+        statusCode: 404,
+      });
+    }
+    if (!sender.baasAccountId || !receiver.baasAccountId) {
+      throw Object.assign(
+        new Error(
+          "Real-money transfers require both users to have completed account setup.",
+        ),
+        { statusCode: 400 },
+      );
+    }
+    const totalDeduction = amount;
+    const reference = crypto.randomUUID();
+    const anchorReference = reference.replace(/-/g, "");
+    const amountInKobo = Math.round(amount * 100);
+    const transferReason = reason ?? "";
+
+    // 1. Single DB transaction: lock the sender's Spend wallet, verify balance,
+    // deduct, and record a PENDING transaction. The receiver gets credited when
+    // the book.transfer.successful webhook lands.
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.$queryRawUnsafe(
+        `SELECT id FROM wallets WHERE user_id = $1::uuid AND type = 'spend' FOR UPDATE`,
+        userId,
+      );
+
+      const spendWallet = await tx.wallet.findUnique({
+        where: { userId_type: { userId, type: "spend" } },
+      });
+
+      if (!spendWallet) {
+        throw Object.assign(new Error("Sender spend wallet not found"), {
+          statusCode: 404,
+        });
+      }
+
+      if (spendWallet.balance.toNumber() < totalDeduction) {
+        throw Object.assign(new Error("Insufficient funds"), {
+          statusCode: 400,
+        });
+      }
+
+      // Persist the receiver's spend wallet id on the debit record so the
+      // webhook knows exactly where to credit when the book transfer settles.
+      const receiverSpendWallet = await tx.wallet.findUnique({
+        where: { userId_type: { userId: receiverUserId, type: "spend" } },
+        select: { id: true },
+      });
+
+      if (!receiverSpendWallet) {
+        throw Object.assign(new Error("Receiver spend wallet not found"), {
+          statusCode: 404,
+        });
+      }
+
+      const deductedWallet = await tx.wallet.update({
+        where: { id: spendWallet.id },
+        data: { balance: { decrement: totalDeduction } },
+      });
+
+      const transaction = await tx.transaction.create({
+        data: {
+          userId,
+          walletId: spendWallet.id,
+          type: "transfer",
+          amount: -totalDeduction,
+          status: "pending",
+          reason: reason || null,
+          reference,
+          senderWalletId: spendWallet.id,
+          receiverWalletId: receiverSpendWallet.id,
+        },
+      });
+
+      return {
+        transaction,
+        newBalance: deductedWallet.balance,
+      };
+    });
+
+    // 2. After commit, move the real money at Anchor.
+    let transferId: string | undefined;
+    try {
+      transferId = await initiateBookTransfer(
+        sender.baasAccountId,
+        receiver.baasAccountId,
+        amountInKobo,
+        transferReason,
+        anchorReference,
+      );
+    } catch (error) {
+      // The Anchor call itself failed → re-credit and mark the transaction failed.
+      await prisma.$transaction(async (tx) => {
+        await tx.$queryRawUnsafe(
+          `SELECT id FROM wallets WHERE user_id = $1::uuid AND type = 'spend' FOR UPDATE`,
+          userId,
+        );
+
+        await tx.wallet.updateMany({
+          where: { userId, type: "spend" },
+          data: { balance: { increment: totalDeduction } },
+        });
+
+        await tx.transaction.update({
+          where: { id: result.transaction.id },
+          data: { status: "failed" },
+        });
+      });
+
+      notificationService
+        .notifyTransferFailed(
+          userId,
+          amount,
+          `${receiver.firstName} ${receiver.lastName}`,
+        )
+        .catch(() => {});
+
+      cache.del(CACHE_KEYS.userWallets(userId));
+
+      throw Object.assign(
+        new Error(
+          "We couldn't complete this transfer. Your money has been returned to your Spend wallet. Please try again.",
+        ),
+        { statusCode: (error as any)?.statusCode || 502 },
+      );
+    }
+
+    // 3. Anchor accepted it — persist the reference. Deliberately outside the
+    // refund path: if this write fails, money has still moved and the transfer
+    // webhook will reconcile by baasRef.
+    await prisma.transaction
+      .update({
+        where: { id: result.transaction.id },
+        data: { baasRef: transferId },
+      })
+      .catch((error) => {
+        console.error(
+          "[sendToUser] Transfer initiated but failed to persist baasRef:",
+          error,
+        );
+      });
+
+    // 4. Upsert the P2P recipient + invalidate caches.
+    p2pRecipientService
+      .upsertRecipient({
+        userId,
+        recipientUserId: receiverUserId,
+        recipientFirstName: receiver.firstName,
+        recipientLastName: receiver.lastName,
+        recipientUserName: receiver.userName,
+      })
+      .catch(() => {});
+
+    cache.del(CACHE_KEYS.userWallets(userId));
+
+    return {
+      reference,
+      amount,
+      status: "pending",
+      receiverUserId,
+      newBalance: result.newBalance,
+    };
+  },
+};
+
 export const bankTransferService = {
   async sendToBank(userId: string, data: BankTransferInterface) {
     const getUser = await prisma.user.findFirst({
       where: { id: userId },
-      select: { id: true, transferPin: true },
+      select: {
+        id: true,
+        transferPin: true,
+        baasAccountId: true,
+      },
     });
 
     if (!getUser) {
@@ -487,12 +601,53 @@ export const bankTransferService = {
       throw Object.assign(new Error("Invalid PIN"), { statusCode: 401 });
     }
 
+    if (!getUser.baasAccountId) {
+      throw Object.assign(
+        new Error(
+          "Bank transfers are not available yet. Please complete your KYC to enable them.",
+        ),
+        { statusCode: 400 },
+      );
+    }
+
     const fee = feeCalculator(data.amount) ?? 0;
     const totalDeduction = data.amount + fee;
 
-    const bankName = BANK_CODES[data.bankCode] ?? "Unknown Bank";
+    const cachedBanks = await cache.get<
+      Array<{ bankCode: string; bankName: string }>
+    >(CACHE_KEYS.banks);
+    const bankName =
+      cachedBanks?.find((b) => b.bankCode === data.bankCode)?.bankName ??
+      BANK_CODES[data.bankCode] ??
+      "Unknown Bank";
     const reference = crypto.randomUUID();
+    const anchorReference = reference.replace(/-/g, "");
+    const amountInKobo = Math.round(data.amount * 100);
 
+    // 1. Counterparty resolution: reuse a persisted one if it exists, otherwise
+    // create it at Anchor and persist the id onto the recipient record.
+    let counterPartyId: string;
+    let recipientAccountName = data.accountName;
+    const existingRecipient = await bankRecipientService.getByAccount(
+      userId,
+      data.accountNumber,
+    );
+
+    if (existingRecipient?.counterPartyId) {
+      counterPartyId = existingRecipient.counterPartyId;
+    } else {
+      const counterParty = await createCounterParty(
+        data.bankCode,
+        data.accountNumber,
+        data.accountName,
+      );
+      counterPartyId = counterParty.id;
+      recipientAccountName = counterParty.accountName || data.accountName;
+    }
+
+    // 2. Single DB transaction: lock the Spend wallet, verify balance, deduct
+    // the amount + fee, and record a PENDING transaction. Nothing is credited
+    // or marked successful here — the Anchor call happens after commit.
     const result = await prisma.$transaction(async (tx) => {
       await tx.$queryRawUnsafe(
         `SELECT id FROM wallets WHERE user_id = $1::uuid AND type = 'spend' FOR UPDATE`,
@@ -520,48 +675,168 @@ export const bankTransferService = {
         data: { balance: { decrement: totalDeduction } },
       });
 
-      // TODO: Replace this comment with real Anchor NIP Transfer API call
-      // when CAC registration is complete and Anchor sandbox is funded.
-      // Example:
-      // await anchor.nipTransfer({ bankCode, accountNumber, amount, reference });
-      // If Anchor call fails, re-credit wallet and throw error.
-
-      await tx.transaction.create({
+      const transaction = await tx.transaction.create({
         data: {
           userId,
           walletId: spendWallet.id,
           type: "transfer",
           amount: -totalDeduction,
-          status: "success",
+          status: "pending",
           reason: data.reason,
           reference,
         },
       });
 
       return {
-        reference,
-        amount: data.amount,
-        fee,
-        totalDeduction,
+        transaction,
         newBalance: deductedWallet.balance,
       };
     });
 
-    //  Upsert recipient for recent recipients list
+    // 3. After commit, initiate the actual NIP transfer at Anchor.
+    let transferId: string | undefined;
+    try {
+      transferId = await initiateNIPTransfer(
+        getUser.baasAccountId,
+        counterPartyId,
+        amountInKobo,
+        data.reason,
+        anchorReference,
+      );
+    } catch (error) {
+      // 4. If the Anchor call itself fails, re-credit amount + fee and mark the
+      // transaction failed, then notify the user.
+      await prisma.$transaction(async (tx) => {
+        await tx.$queryRawUnsafe(
+          `SELECT id FROM wallets WHERE user_id = $1::uuid AND type = 'spend' FOR UPDATE`,
+          userId,
+        );
+
+        await tx.wallet.updateMany({
+          where: { userId, type: "spend" },
+          data: { balance: { increment: totalDeduction } },
+        });
+
+        await tx.transaction.update({
+          where: { id: result.transaction.id },
+          data: { status: "failed" },
+        });
+      });
+
+      notificationService
+        .notifyTransferFailed(
+          userId,
+          data.amount,
+          `${data.accountName} at ${bankName}`,
+        )
+        .catch(() => {});
+
+      cache.del(CACHE_KEYS.userWallets(userId));
+
+      throw Object.assign(
+        new Error(
+          "We couldn't complete this transfer. Your money has been returned to your Spend wallet. Please try again.",
+        ),
+        { statusCode: (error as any)?.statusCode || 502 },
+      );
+    }
+
+    // Anchor already accepted the transfer — persist its reference. This is
+    // deliberately OUTSIDE the refund path: if this update ever fails, the
+    // money has still moved, and the transfer webhook will reconcile the
+    // transaction by baasRef instead.
+    await prisma.transaction
+      .update({
+        where: { id: result.transaction.id },
+        data: { baasRef: transferId },
+      })
+      .catch((error) => {
+        console.error(
+          "[sendToBank] Transfer initiated but failed to persist baasRef:",
+          error,
+        );
+      });
+
+    // 5. Charge the real-world transfer fee ONLY after Anchor accepted the
+    // transfer — never before. If we charged first and initiateNIPTransfer then
+    // failed, we'd have collected a fee for a transfer that never happened (the
+    // catch block above re-credits amount + fee and marks the transaction
+    // failed, so reaching this point means real money already left the user's
+    // account and the fee is legitimately earned).
+    //
+    // feeRef doubles as the anti-double-charge guard: the UPDATE is scoped to
+    // `fee_ref IS NULL`, so a concurrent retry can never charge the fee twice —
+    // the first update claims the fee id, every subsequent one matches zero rows.
+    //
+    // Failure here does NOT reverse or retry the NIP transfer: the transfer
+    // already succeeded and the money left to an external bank, which isn't
+    // cleanly undoable (and Anchor has no fee-failure webhook — the synchronous
+    // error below is the only failure signal). The user's ledger keeps the fee
+    // as collected-at-initiation; alert Sentry so ops can confirm/collect
+    // manually via getCustomFee. feeRef stays null, so a future reconcile pass
+    // could safely retry.
+    if (fee > 0) {
+      try {
+        const feeInKobo = fee * 100;
+        const feeRefId = await createCustomFee(
+          getUser.baasAccountId,
+          feeInKobo,
+          "PocketWise transfer fee",
+        );
+        const charged = await prisma.transaction.updateMany({
+          where: { id: result.transaction.id, feeRef: null },
+          data: { feeRef: feeRefId },
+        });
+        if (charged.count === 0) {
+          console.error(
+            "[sendToBank] Fee already charged for transaction, skipping:",
+            result.transaction.id,
+          );
+        }
+      } catch (error) {
+        // See comment above: nothing to reverse. The transfer is complete and
+        // the fee is a real-money collection problem for ops, not a reason to
+        // touch the completed transfer.
+        Sentry.captureMessage(
+          "Custom fee charge FAILED after successful NIP transfer",
+          {
+            extra: {
+              transactionId: result.transaction.id,
+              userId,
+              feeInNaira: fee,
+              baasRef: transferId,
+              error: String(error),
+            },
+            level: "error",
+          },
+        );
+        console.error(
+          "[sendToBank] Failed to charge transfer fee:",
+          error,
+        );
+      }
+    }
+
+    //  Upsert recipient for recent recipients list (with counterparty id)
     await bankRecipientService.upsertRecipient(userId, {
       bankCode: data.bankCode,
       bankName,
       accountNumber: data.accountNumber,
-      accountName: data.accountName,
+      accountName: recipientAccountName,
+      counterPartyId,
       userId: userId,
     });
 
     cache.del(CACHE_KEYS.userWallets(userId));
 
     return {
-      ...result,
+      reference,
+      amount: data.amount,
+      fee,
+      totalDeduction,
+      newBalance: result.newBalance,
       bankName,
-      accountName: data.accountName,
+      accountName: recipientAccountName,
       accountNumber: data.accountNumber,
     };
   },
