@@ -9,26 +9,18 @@ import {
 } from "react";
 import { useRouter } from "expo-router";
 import { AppState, type AppStateStatus } from "react-native";
-import { secureStorage } from "../utils/secureStorage";
-import { getApiUrl } from "../services/api";
+import { configureAuth, authApi } from "@/services/api";
+import {
+  getAccessToken,
+  getRefreshToken,
+  setTokens,
+  clearTokens,
+  secureStorage,
+} from "@/utils/secureStorage";
+import type { User } from "@/types";
 
-const API_BASE = getApiUrl();
-const INACTIVITY_LIMIT = 45 * 60 * 1000; // 45 minutes
-
-const REFRESH_TOKEN_KEY = "pocketwise_refresh_token";
+const INACTIVITY_LIMIT = 45 * 60 * 1000;
 const LAST_ACTIVE_KEY = "pocketwise_last_active";
-
-interface User {
-  id: string;
-  email: string;
-  firstName?: string;
-  lastName?: string;
-  userName?: string;
-  isSimulationMode?: boolean;
-  onboardingComplete?: boolean;
-  primaryGoal?: string | null;
-  requiresPinSetup?: boolean;
-}
 
 interface AuthContextType {
   user: User | null;
@@ -41,6 +33,7 @@ interface AuthContextType {
   ) => Promise<void>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -50,69 +43,77 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const justAuthenticatedRef = useRef(false);
 
-  const logout = useCallback(async () => {
+  const getToken = useCallback(async () => accessToken, [accessToken]);
+
+  const onRefreshFailed = useCallback(async () => {
     setUser(null);
     setAccessToken(null);
-    const refreshToken = await secureStorage.getItemAsync(REFRESH_TOKEN_KEY);
-    await secureStorage.deleteItemAsync(REFRESH_TOKEN_KEY);
+    await clearTokens();
     await secureStorage.deleteItemAsync(LAST_ACTIVE_KEY);
-
-    fetch(`${API_BASE}/api/v1/auth/logout`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Client-Type": "mobile",
-      },
-      body: JSON.stringify({ refreshToken }),
-    }).catch(() => {});
     router.replace("/login");
   }, [router]);
 
+  const logout = useCallback(async () => {
+    let refreshToken: string | null = null;
+    try {
+      refreshToken = await getRefreshToken();
+      await authApi.logout(refreshToken || undefined);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Logout failed";
+      console.warn(`[logout] server-side logout error: ${message}`);
+    } finally {
+      setUser(null);
+      setAccessToken(null);
+      await clearTokens();
+      await secureStorage.deleteItemAsync(LAST_ACTIVE_KEY);
+      router.replace("/login");
+    }
+  }, [router]);
+
+  useEffect(() => {
+    configureAuth({
+      getToken,
+      refresh: async () => {
+        const refreshToken = await getRefreshToken();
+        if (!refreshToken) throw new Error("No refresh token");
+        const res = await authApi.refresh(refreshToken);
+        if (res.accessToken) {
+          await setTokens(res.accessToken, res.refreshToken);
+          return res.accessToken;
+        }
+        throw new Error("Refresh failed");
+      },
+      onRefreshed: (token) => setAccessToken(token),
+      onRefreshFailed,
+    });
+  }, [getToken, onRefreshFailed]);
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const me = await authApi.getProfile();
+      if (me) setUser(me);
+    } catch {}
+  }, []);
+
   const refreshSession = useCallback(async () => {
     try {
-      const refreshToken = await secureStorage.getItemAsync(REFRESH_TOKEN_KEY);
+      const refreshToken = await getRefreshToken();
       if (!refreshToken) {
         setIsLoading(false);
         return;
       }
-
-      const response = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Client-Type": "mobile",
-        },
-        body: JSON.stringify({ refreshToken }),
-      });
-
-      if (!response.ok) {
-        await logout();
-        return;
-      }
-
-      const data = await response.json();
-
-      if (data.success && data.data?.accessToken) {
-        setAccessToken(data.data.accessToken);
-
-        if (data.data?.refreshToken) {
-          await secureStorage.setItemAsync(
-            REFRESH_TOKEN_KEY,
-            data.data.refreshToken,
-          );
+      try {
+        const res = await authApi.refresh(refreshToken);
+        if (res.accessToken) {
+          setAccessToken(res.accessToken);
+          await setTokens(res.accessToken, res.refreshToken);
+          const me = await authApi.getProfile();
+          if (me) setUser(me);
+        } else {
+          await logout();
         }
-
-        const meResponse = await fetch(`${API_BASE}/api/v1/auth/me`, {
-          headers: { Authorization: `Bearer ${data.data.accessToken}` },
-        });
-
-        if (meResponse.ok) {
-          const meData = await meResponse.json();
-          if (meData.data) setUser(meData.data);
-        }
-      } else {
+      } catch {
         await logout();
       }
     } catch {
@@ -122,15 +123,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [logout]);
 
-  // Try to restore the session on app launch
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async auth bootstrap
     refreshSession();
   }, [refreshSession]);
 
-  // Inactivity handling — phones don't have a "mouse stopped moving" signal,
-  // so instead we timestamp when the app backgrounds, then check elapsed
-  // time when it comes back to the foreground.
   useEffect(() => {
     const handleAppStateChange = async (state: AppStateStatus) => {
       if (state === "background") {
@@ -148,7 +145,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
     };
-
     const subscription = AppState.addEventListener(
       "change",
       handleAppStateChange,
@@ -158,17 +154,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setAuth = useCallback(
     async (newAccessToken: string, refreshToken: string, userData: User) => {
-      justAuthenticatedRef.current = true;
       setAccessToken(newAccessToken);
       setUser(userData);
-      await secureStorage.setItemAsync(REFRESH_TOKEN_KEY, refreshToken);
+      await setTokens(newAccessToken, refreshToken);
     },
     [],
   );
 
   return (
     <AuthContext.Provider
-      value={{ user, accessToken, isLoading, setAuth, logout, refreshSession }}
+      value={{
+        user,
+        accessToken,
+        isLoading,
+        setAuth,
+        logout,
+        refreshSession,
+        refreshUser,
+      }}
     >
       {children}
     </AuthContext.Provider>

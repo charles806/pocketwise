@@ -14,6 +14,7 @@ import {
   EyeOff,
   Loader2,
   ArrowRight,
+  LogOut,
 } from "lucide-react";
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
@@ -41,7 +42,7 @@ const DEFAULT_SPLIT = {
 
 function Page() {
   const router = useRouter();
-  const { user, accessToken, refreshUser } = useAuth();
+  const { user, accessToken, refreshUser, logout } = useAuth();
   const { toast } = useToast();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -644,6 +645,23 @@ function Page() {
               </button>
             </div>
           )}
+        </section>
+
+        {/* ─── Section 6: Account / Log out ─── */}
+        <section className="bg-white rounded-2xl border border-slate-200/70 shadow-[0_4px_24px_rgba(15,23,42,0.06)] p-6">
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">
+            Account
+          </h3>
+          <p className="text-sm text-slate-500 mb-4">
+            Log out of your financial hub.
+          </p>
+          <button
+            onClick={logout}
+            className="flex items-center justify-center gap-2 w-full rounded-xl bg-rose-600 text-white font-semibold px-6 py-2.5 text-sm hover:bg-rose-700 transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            Log out
+          </button>
         </section>
       </main>
     </div>

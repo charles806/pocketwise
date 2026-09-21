@@ -57,12 +57,12 @@ const Page = () => {
     /^\d{4}-\d{2}-\d{2}$/.test(deadline) &&
     weeklyAmountValid;
 
-  const minDate = new Date(Date.now() + 7 * 86400000)
-    .toISOString()
-    .split("T")[0];
-  const maxDate = new Date(Date.now() + 365 * 86400000)
-    .toISOString()
-    .split("T")[0];
+  const [minDate] = useState(() =>
+    new Date(Date.now() + 7 * 86400000).toISOString().split("T")[0],
+  );
+  const [maxDate] = useState(() =>
+    new Date(Date.now() + 365 * 86400000).toISOString().split("T")[0],
+  );
 
   const handleSubmit = async () => {
     if (!canSubmit) return;

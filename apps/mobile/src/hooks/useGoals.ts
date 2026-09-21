@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { getApiUrl } from "../services/api";
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL;
+const API_BASE = getApiUrl();
 
 export interface Goal {
   id: string;

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { getApiUrl } from "../services/api";
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL;
+const API_BASE = getApiUrl();
 
 const fetchWallet = async (accessToken: string) => {
   const response = await fetch(`${API_BASE}/api/v1/wallets`, {

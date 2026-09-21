@@ -42,17 +42,19 @@ const Login = () => {
 
     setLoading(true);
     try {
-      const res = await api.post<{
-        data: {
-          accessToken: string;
-          refreshToken: string;
-          user: any;
-        };
+      const d = await api.post<{
+        accessToken: string;
+        refreshToken: string;
+        requiresPinSetup: boolean;
+        user: any;
       }>("/api/v1/auth/login", { email: email.trim(), password });
 
-      const d = res.data;
+      if (!d.accessToken || !d.refreshToken) {
+        throw new ApiError("Invalid login response", 500);
+      }
+
       await setAuth(d.accessToken, d.refreshToken, d.user);
-      router.replace("/(tabs)/wallet");
+      router.replace("/");
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -124,8 +126,7 @@ const Login = () => {
               </TouchableOpacity>
             </View>
             <TouchableOpacity
-              // create a forgot password page and link it here
-              // onPress={() => router.push("/forgot-password")}
+              onPress={() => router.push("/profile/forgot-pin")}
               style={styles.forgotLink}
             >
               <Text style={styles.linkText}>Forgot password?</Text>

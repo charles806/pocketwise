@@ -68,6 +68,12 @@ const extractSettlementAccountId = (payload: any): string | undefined =>
   payload?.relationships?.settlementAccount?.data?.id ??
   payload?.data?.relationships?.settlementAccount?.data?.id;
 
+// Fee events expose the CustomerFee id via the `fee` relationship. Defensive
+// across both envelopes, like the other extract* helpers above.
+const extractFeeId = (payload: any): string | undefined =>
+  payload?.relationships?.fee?.data?.id ??
+  payload?.data?.relationships?.fee?.data?.id;
+
 // Outbound transfer events expose the Anchor transfer id via the `transfer`
 // relationship, or (with "support included") inside the included NIPTransfer
 // resource. This id is what we persist in Transaction.baasRef, so it is the
@@ -237,6 +243,39 @@ export const webhook = async (req: Request, res: Response) => {
         console.error(`[Webhook] Failed to process ${eventType}:`, error);
       }
       triggerSweep();
+      return sendSuccess(res, "Webhook acknowledged", null, 200);
+    }
+
+    // fee.created: Anchor has recorded the custom fee, but settlement into the
+    // org's REVENUE account isn't confirmed yet — log for visibility only.
+    if (eventType === "fee.created") {
+      console.log("[Webhook] fee.created received:", payload.data || payload.attributes);
+      return sendSuccess(res, "Webhook acknowledged", null, 200);
+    }
+
+    // fee.completed: the fee settled into the org's REVENUE account. Correlate
+    // back to the originating transfer by feeRef and stamp feeSettledAt so we
+    // have proof of collection. Anchor retries are made idempotent by scoping
+    // the update to `fee_settled_at IS NULL` — a replay can never double-stamp.
+    if (eventType === "fee.completed") {
+      try {
+        const feeId = extractFeeId(payload);
+        if (feeId) {
+          const updated = await prisma.transaction.updateMany({
+            where: { feeRef: feeId, feeSettledAt: null },
+            data: { feeSettledAt: new Date() },
+          });
+          if (updated.count === 0) {
+            console.log(
+              `[Webhook] fee.completed for unknown or already-settled fee: ${feeId}`,
+            );
+          }
+        } else {
+          console.error("[Webhook] fee.completed missing fee id");
+        }
+      } catch (error) {
+        console.error("[Webhook] Failed to process fee.completed:", error);
+      }
       return sendSuccess(res, "Webhook acknowledged", null, 200);
     }
 

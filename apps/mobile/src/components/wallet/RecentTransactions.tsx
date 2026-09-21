@@ -8,8 +8,9 @@ import {
   ArrowRight,
 } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
+import { getApiUrl } from "@/services/api";
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL;
+const API_BASE = getApiUrl();
 
 function formatNaira(amount: number) {
   return `₦${(amount ?? 0).toLocaleString("en-NG", {

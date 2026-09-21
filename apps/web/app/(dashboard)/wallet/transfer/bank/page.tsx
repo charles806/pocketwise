@@ -64,6 +64,7 @@ const Page = () => {
   const [selectedBank, setSelectedBank] = useState<Bank | null>(null);
   const [accountNumber, setAccountNumber] = useState("");
   const [verifiedName, setVerifiedName] = useState("");
+  const [verifiedBankName, setVerifiedBankName] = useState("");
   const [verifyError, setVerifyError] = useState("");
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
@@ -122,6 +123,7 @@ const Page = () => {
       if (verifyTimeoutRef.current) clearTimeout(verifyTimeoutRef.current);
       setVerifying(true);
       setVerifiedName("");
+      setVerifiedBankName("");
       setVerifyError("");
 
       verifyTimeoutRef.current = setTimeout(async () => {
@@ -143,6 +145,7 @@ const Page = () => {
           const d = data.data || data;
           if (d.accountName) {
             setVerifiedName(d.accountName);
+            setVerifiedBankName(d.bankName || "");
           } else {
             setVerifyError("We couldn't verify this account.");
           }
@@ -154,6 +157,7 @@ const Page = () => {
       }, 500);
     } else {
       setVerifiedName("");
+      setVerifiedBankName("");
       setVerifyError("");
       if (verifyTimeoutRef.current) {
         clearTimeout(verifyTimeoutRef.current);
@@ -242,6 +246,7 @@ const Page = () => {
     setSelectedBank(null);
     setAccountNumber("");
     setVerifiedName("");
+    setVerifiedBankName("");
     setAmount("");
     setPin("");
     setReason("");
@@ -254,6 +259,7 @@ const Page = () => {
     setSelectedBank(bank);
     setAccountNumber("");
     setVerifiedName("");
+    setVerifiedBankName("");
     setVerifyError("");
     setStep("verify-account");
   };
@@ -375,6 +381,7 @@ const Page = () => {
                     onClick={() => {
                       setAccountNumber("");
                       setVerifiedName("");
+                      setVerifiedBankName("");
                       setStep("select-bank");
                     }}
                     className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#4f46e5] hover:bg-slate-50 transition-colors"
@@ -428,6 +435,9 @@ const Page = () => {
                         <h5 className="mt-1 text-base font-bold text-slate-900 min-[480px]:text-lg">
                           {verifiedName}
                         </h5>
+                        <p className="text-xs font-medium text-slate-500">
+                          {verifiedBankName || selectedBank.bankName}
+                        </p>
                       </div>
                     )}
 

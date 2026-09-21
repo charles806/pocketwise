@@ -25,12 +25,14 @@ const signUp = async (req: Request, res: Response) => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
+    const isMobile = req.headers["x-client-type"] === "mobile";
     const { refreshToken, ...safeUser } = result;
     sendSuccess(
       res,
       "Account created successfully",
       {
         user: safeUser,
+        ...(isMobile ? { refreshToken } : {}),
       },
       201,
     );

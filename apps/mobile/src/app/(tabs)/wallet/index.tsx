@@ -3,16 +3,14 @@ import { View, ScrollView } from "react-native";
 import { useWallet } from "@/hooks/useWallet";
 import { useAuth } from "@/context/AuthContext";
 import { WalletHeader } from "@/components/wallet/Header";
-import { PinSetupModal } from "@/components/wallet/PinSetupModal";
-import { GoalModal } from "@/components/wallet/GoalModal";
-import { AddressModal } from "@/components/wallet/AddressModal";
 import { BalanceCard } from "@/components/wallet/BalanceCard";
 import { WalletCards } from "@/components/wallet/WalletCard";
 import { RecentTransactions } from "@/components/wallet/RecentTransactions";
 import { SpendingOverview } from "@/components/wallet/SpendingOverview";
 import { EmergencyUnlockModal } from "@/components/wallet/EmergencyUnlockModal";
+import { getApiUrl } from "@/services/api";
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL;
+const API_BASE = getApiUrl();
 
 const Wallet = () => {
   const { accessToken, isLoading: authLoading } = useAuth();
@@ -39,9 +37,6 @@ const Wallet = () => {
     return (
       <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
         <WalletHeader />
-        <AddressModal />
-        <PinSetupModal />
-        <GoalModal />
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ padding: 20, paddingTop: 32, gap: 24 }}
@@ -75,9 +70,6 @@ const Wallet = () => {
   return (
     <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
       <WalletHeader />
-      <AddressModal />
-      <PinSetupModal />
-      <GoalModal />
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 48, gap: 20 }}

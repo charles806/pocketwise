@@ -17,11 +17,27 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from "@expo-google-fonts/plus-jakarta-sans";
 import { AuthProvider } from "../context/AuthContext";
+import { OnboardingProvider } from "../context/OnboardingContext";
 import { ToastProvider } from "../context/ToastContext";
+import { useFcmToken } from "../hooks/useFcmToken";
 import { toastConfig } from "../components/ui/toastConfig";
 import "../global.css";
 
 const queryClient = new QueryClient();
+
+(Text as any).defaultProps = {
+  ...(Text as any).defaultProps,
+  style: [{ fontFamily: "DMSans_400Regular" }, (Text as any).defaultProps?.style],
+};
+(TextInput as any).defaultProps = {
+  ...(TextInput as any).defaultProps,
+  style: [{ fontFamily: "DMSans_400Regular" }, (TextInput as any).defaultProps?.style],
+};
+
+function FcmTokenRegistrar() {
+  useFcmToken();
+  return null;
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -40,22 +56,16 @@ export default function RootLayout() {
     return <View style={{ flex: 1, backgroundColor: "#f8fafc" }} />;
   }
 
-  Text.defaultProps = {
-    ...Text.defaultProps,
-    style: [{ fontFamily: "DMSans_400Regular" }, Text.defaultProps?.style],
-  };
-  TextInput.defaultProps = {
-    ...TextInput.defaultProps,
-    style: [{ fontFamily: "DMSans_400Regular" }, TextInput.defaultProps?.style],
-  };
-
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <ToastProvider>
-          <Stack screenOptions={{ headerShown: false }} />
-          <Toast config={toastConfig} position="top" topOffset={75} />
-        </ToastProvider>
+        <OnboardingProvider>
+          <ToastProvider>
+            <Stack screenOptions={{ headerShown: false }} />
+            <Toast config={toastConfig} position="top" topOffset={75} />
+            <FcmTokenRegistrar />
+          </ToastProvider>
+        </OnboardingProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

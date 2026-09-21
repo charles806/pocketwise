@@ -22,6 +22,7 @@ import {
   EyeOff,
   Loader,
   ArrowRight,
+  LogOut,
 } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
@@ -47,7 +48,7 @@ const WALLET_LABELS: Record<string, string> = {
 const Page = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const {
     split,
     setSplit,
@@ -86,6 +87,7 @@ const Page = () => {
   const [copied, setCopied] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPw, setSavingPw] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -95,6 +97,7 @@ const Page = () => {
         phone: (user as any).phone || "",
         userName: user.userName || "",
       };
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sync form state to login
       setProfile(p);
       setInitialProfile(p);
     }
@@ -144,9 +147,14 @@ const Page = () => {
   const pwAllFilled =
     pw.currentPassword && pw.newPassword && pw.confirmNewPassword;
 
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    await logout();
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
-      <StatusBar style="dark" backgroundColor="#ffffff" />
+      <StatusBar style="dark" />
       <View
         style={{
           justifyContent: "center",
@@ -512,7 +520,7 @@ const Page = () => {
             Transfer PIN
           </Text>
           <Text style={{ fontSize: 13, color: "#64748b", marginBottom: 16 }}>
-            Change your transfer PIN or reset it if you've forgotten it.
+            Change your transfer PIN or reset it if you’ve forgotten it.
           </Text>
           <View style={{ gap: 8 }}>
             <TouchableOpacity
@@ -753,6 +761,50 @@ const Page = () => {
             </View>
           )}
         </View>
+
+        {/* Log out */}
+        <View
+          style={{
+            backgroundColor: "#fff",
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: "#e2e8f0",
+            padding: 18,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 15,
+              fontWeight: "800",
+              color: "#0f172a",
+              marginBottom: 16,
+            }}
+          >
+            Account
+          </Text>
+          <Text style={{ fontSize: 13, color: "#64748b", marginBottom: 16 }}>
+            Log out of your financial hub.
+          </Text>
+          <TouchableOpacity
+            onPress={handleLogout}
+            disabled={loggingOut}
+            style={[
+              styles.dangerButton,
+              loggingOut && styles.disabledButton,
+            ]}
+          >
+            {loggingOut ? (
+              <ActivityIndicator color="#fff" size="small" />
+            ) : (
+              <>
+                <LogOut size={16} color="#fff" />
+                <Text style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}>
+                  Log out
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </View>
   );
@@ -786,6 +838,16 @@ const styles = StyleSheet.create({
     backgroundColor: "#cbd5e1",
     shadowOpacity: 0,
     elevation: 0,
+  },
+  dangerButton: {
+    minHeight: 44,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: "#e11d48",
   },
   pressed: { opacity: 0.75 },
 });

@@ -6,13 +6,17 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { ArrowLeft, Eye, EyeOff, CheckCircle } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
+import { getApiUrl } from "@/services/api";
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL;
+const API_BASE = getApiUrl();
 
 const WEAK_PINS = new Set([
   "0000",
@@ -87,10 +91,14 @@ const Page = () => {
   };
 
   return (
-    <View
+    <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: "#f8fafc", paddingTop: insets.top }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 20 }}>
+      <ScrollView
+        contentContainerStyle={{ padding: 16, gap: 20 }}
+        keyboardShouldPersistTaps="handled"
+      >
         <TouchableOpacity
           onPress={() => router.back()}
           style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
@@ -142,7 +150,11 @@ const Page = () => {
                   letterSpacing: 8,
                 }}
                 value={currentPin}
-                onChangeText={(t) => setCurrentPin(t.replace(/\D/g, ""))}
+                onChangeText={(t) => {
+                  const cleaned = t.replace(/\D/g, "");
+                  setCurrentPin(cleaned);
+                  if (cleaned.length === 4) Keyboard.dismiss();
+                }}
                 secureTextEntry={!showPin}
                 keyboardType="number-pad"
                 maxLength={4}
@@ -178,7 +190,11 @@ const Page = () => {
                     letterSpacing: 8,
                   }}
                   value={newPin}
-                  onChangeText={(t) => setNewPin(t.replace(/\D/g, ""))}
+                  onChangeText={(t) => {
+                    const cleaned = t.replace(/\D/g, "");
+                    setNewPin(cleaned);
+                    if (cleaned.length === 4) Keyboard.dismiss();
+                  }}
                   secureTextEntry={!showPin}
                   keyboardType="number-pad"
                   maxLength={4}
@@ -234,7 +250,7 @@ const Page = () => {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 

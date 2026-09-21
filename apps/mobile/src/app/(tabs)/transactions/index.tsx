@@ -287,7 +287,7 @@ const Page = () => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" backgroundColor="#ffffff" />
+      <StatusBar style="dark" />
       <View
         style={[styles.pageHeader, { height: insets.top + 73, paddingTop: insets.top }]}
       >

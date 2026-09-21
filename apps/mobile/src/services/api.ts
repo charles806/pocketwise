@@ -1,39 +1,25 @@
 import { Platform } from "react-native";
+import { getAccessToken, getRefreshToken, setTokens, clearTokens } from "@/utils/secureStorage";
+import type { User } from "@/types";
 
 export function getApiUrl(): string {
   const raw = process.env.EXPO_PUBLIC_API_URL;
-
   if (!raw) {
     throw new Error(
       "EXPO_PUBLIC_API_URL is not set. Check your .env file and restart Metro with --clear.",
     );
   }
-
   const hostOverride = process.env.EXPO_PUBLIC_API_HOST;
   if (hostOverride) {
     const url = new URL(raw);
     url.hostname = hostOverride;
     return url.toString().replace(/\/+$/, "");
   }
-
-  if (Platform.OS === "android") {
-    return raw.replace("localhost", "10.0.2.2");
-  }
-
+  if (Platform.OS === "android") return raw.replace("localhost", "10.0.2.2");
   return raw;
 }
 
-const API_URL = getApiUrl();
-
-type RequestOptions = {
-  //For HTTP Requests
-  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-  //For req,body
-  body?: unknown;
-  //For Headers
-  headers?: Record<string, string>;
-  timeout?: number;
-};
+const BASE = getApiUrl();
 
 export class ApiError extends Error {
   status: number;
@@ -43,22 +29,82 @@ export class ApiError extends Error {
   }
 }
 
+type AuthProvider = {
+  getToken: () => Promise<string | null>;
+  refresh: () => Promise<string>;
+  onRefreshed?: (token: string) => void;
+  onRefreshFailed?: () => void;
+};
+
+let authProvider: AuthProvider | null = null;
+let refreshPromise: Promise<string> | null = null;
+
+export function configureAuth(provider: AuthProvider) {
+  authProvider = provider;
+}
+
+async function doRefresh(): Promise<string> {
+  const refreshToken = await getRefreshToken();
+  if (!refreshToken) throw new ApiError("No refresh token", 401);
+
+  const res = await fetch(`${BASE}/api/v1/auth/refresh`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Client-Type": "mobile",
+    },
+    body: JSON.stringify({ refreshToken }),
+  });
+
+  if (!res.ok) throw new ApiError("Refresh failed", 401);
+
+  const body = await res.json();
+  const { accessToken, refreshToken: newRefresh } = body.data ?? body;
+  if (!accessToken) throw new ApiError("No access token in refresh", 401);
+
+  await setTokens(accessToken, newRefresh || refreshToken);
+  authProvider?.onRefreshed?.(accessToken);
+  return accessToken;
+}
+
+async function getValidToken(): Promise<string | null> {
+  if (authProvider) return authProvider.getToken();
+  return getAccessToken();
+}
+
+type RequestOptions = {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  headers?: Record<string, string>;
+  timeout?: number;
+  _retried?: boolean;
+};
+
 async function request<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const { method = "GET", body, headers = {}, timeout = 30000 } = options;
+  const {
+    method = "GET",
+    body,
+    headers: extraHeaders = {},
+    timeout = 30000,
+    _retried = false,
+  } = options;
+
+  const token = await getValidToken();
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeout);
 
   try {
-    const response = await fetch(`${API_URL}${path}`, {
+    const response = await fetch(`${BASE}${path}`, {
       method,
       headers: {
         "Content-Type": "application/json",
         "X-Client-Type": "mobile",
-        ...headers,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...extraHeaders,
       },
       body: body ? JSON.stringify(body) : undefined,
       signal: controller.signal,
@@ -66,16 +112,32 @@ async function request<T>(
 
     clearTimeout(timeoutId);
 
+    if (response.status === 401 && !_retried && authProvider) {
+      if (!refreshPromise) {
+        refreshPromise = doRefresh().finally(() => {
+          refreshPromise = null;
+        });
+      }
+      try {
+        await refreshPromise;
+        return request<T>(path, { ...options, _retried: true });
+      } catch {
+        authProvider.onRefreshFailed?.();
+        throw new ApiError("Session expired", 401);
+      }
+    }
+
     if (!response.ok) {
-      const errorBody = await response.json().catch(() => null);
+      const errBody = await response.json().catch(() => null);
       throw new ApiError(
-        errorBody?.message || `Request failed with status ${response.status}`,
+        errBody?.message || `Request failed with status ${response.status}`,
         response.status,
       );
     }
 
     if (response.status === 204) return null as T;
-    return await response.json();
+    const payload = await response.json();
+    return (payload?.data ?? payload) as T;
   } catch (err: any) {
     clearTimeout(timeoutId);
     if (err instanceof ApiError) throw err;
@@ -96,3 +158,267 @@ export const api = {
   delete: <T>(path: string, headers?: Record<string, string>) =>
     request<T>(path, { method: "DELETE", headers }),
 };
+
+// --- Domain-specific API modules ---
+
+export type { ApiResponse, User, Wallet, WalletData, WalletType } from "@/types";
+
+// ─── Auth ───────────────────────────────────────────────────
+
+export type LoginPayload = {
+  email: string;
+  password: string;
+};
+
+export type SignupPayload = {
+  firstName: string;
+  lastName: string;
+  userName: string;
+  email: string;
+  phoneNumber: string;
+  dateOfBirth: string;
+  password: string;
+  confirmPassword: string;
+};
+
+export const authApi = {
+  login: (data: LoginPayload) =>
+    api.post<{
+      user: User;
+      accessToken: string;
+      refreshToken: string;
+      requiresPinSetup: boolean;
+    }>("/api/v1/auth/login", data),
+
+  signup: (data: SignupPayload) =>
+    api.post<{
+      user: User & { accessToken: string };
+      refreshToken?: string;
+    }>("/api/v1/auth/signup", data),
+
+  logout: (refreshToken?: string) =>
+    api.post("/api/v1/auth/logout", { refreshToken }),
+
+  forgotPin: (phone: string) =>
+    api.post<{ maskedPhone: string }>("/api/v1/auth/forgot-pin", { phone }),
+
+  verifyPinOtp: (phone: string, otp: string) =>
+    api.post<{ token: string }>("/api/v1/auth/verify-pin-otp", { phone, otp }),
+
+  resetPin: (data: {
+    phone: string;
+    token: string;
+    newPin: string;
+    confirmPin: string;
+  }) => api.post("/api/v1/auth/reset-pin", data),
+
+  changePin: (data: {
+    currentPin: string;
+    newPin: string;
+    confirmNewPin: string;
+  }) => api.post("/api/v1/auth/change-pin", data),
+
+  setupPin: (pin: string, confirmPin: string) =>
+    api.post<{ success: boolean; message: string }>(
+      "/api/v1/auth/setup-pin",
+      { pin, confirmPin },
+    ),
+
+  registerFcmToken: (fcmToken: string) =>
+    api.post("/api/v1/auth/fcm-token", { fcmToken }),
+
+  refresh: (refreshToken: string) =>
+    api.post<{ accessToken: string; refreshToken: string }>(
+      "/api/v1/auth/refresh",
+      { refreshToken },
+    ),
+
+  lookup: (type: "account" | "phone" | "username", value: string) =>
+    api.get<any>(`/api/v1/auth/lookup?type=${type}&value=${encodeURIComponent(value)}`),
+
+  getProfile: () => api.get<any>("/api/v1/auth/me"),
+
+  updateGoal: (goal: string) =>
+    api.patch("/api/v1/auth/goal", { goal }),
+
+  updateOnboardingAddress: (data: {
+    addressLine1: string;
+    addressLine2?: string;
+    city: string;
+    state: string;
+    postalCode?: string;
+  }) => api.patch("/api/v1/auth/onboarding/address", data),
+
+  completeWalletSplit: (data: {
+    spendPercent: number;
+    savingsPercent: number;
+    emergencyPercent: number;
+    flexPercent: number;
+  }) => api.post("/api/v1/wallet-split", data),
+};
+
+// ─── Wallet ─────────────────────────────────────────────────
+
+export const walletApi = {
+  getWallets: () =>
+    api.get<{ wallets: any[]; totalBalance: number; splitConfig?: any }>(
+      "/api/v1/wallets",
+    ),
+
+  internalTransfer: (data: {
+    fromWalletType: string;
+    toWalletType: string;
+    amount: number;
+    pin: string;
+  }) => api.post("/api/v1/wallets/internal-transfer", data),
+
+  getEmergencyUnlockStatus: () =>
+    api.get<{
+      isUnlocked: boolean;
+      reason: string;
+      unlocksAt?: string;
+      requestId?: string;
+    }>("/api/v1/wallets/emergency-unlock/status"),
+
+  requestEmergencyUnlock: (data: {
+    walletType: string;
+    reason: string;
+    pin: string;
+  }) => api.post("/api/v1/wallets/emergency-unlock/request", data),
+};
+
+// ─── Transactions ───────────────────────────────────────────
+
+export const transactionsApi = {
+  list: (page: number, filter: string) => {
+    const params = new URLSearchParams({ page: String(page) });
+    if (filter !== "all") params.set("type", filter);
+    return api.get<{
+      transactions: any[];
+      hasMore: boolean;
+    }>(`/api/v1/transactions?${params}`);
+  },
+
+  detail: (id: string) =>
+    api.get<{ transaction: any }>(`/api/v1/transactions/${id}`),
+};
+
+// ─── Goals ──────────────────────────────────────────────────
+
+export const goalsApi = {
+  list: () =>
+    api.get<{ goals: any[] }>("/api/v1/goals"),
+
+  create: (data: {
+    title: string;
+    targetAmount: number;
+    deadline: string;
+    autoContribute?: boolean;
+    weeklyAmount?: number;
+  }) => api.post("/api/v1/goals", data),
+
+  contribute: (id: string, amount: number) =>
+    api.post(`/api/v1/goals/${id}/contribute`, { amount }),
+
+  complete: (id: string) =>
+    api.post(`/api/v1/goals/${id}/complete`),
+
+  update: (id: string, data: {
+    title?: string;
+    targetAmount?: number;
+    deadline?: string;
+    autoContribute?: boolean;
+    weeklyAmount?: number;
+  }) => api.patch(`/api/v1/goals/${id}`, data),
+
+  delete: (id: string) =>
+    api.delete(`/api/v1/goals/${id}`),
+};
+
+// ─── Notifications ──────────────────────────────────────────
+
+export const notificationsApi = {
+  list: (page: number) =>
+    api.get<{ notifications: any[]; hasMore: boolean }>(
+      `/api/v1/notifications?page=${page}`,
+    ),
+
+  markRead: (id: string) =>
+    api.patch(`/api/v1/notifications/${id}/read`),
+
+  markAllRead: () =>
+    api.patch("/api/v1/notifications/read-all"),
+};
+
+// ─── Bank Transfers ─────────────────────────────────────────
+
+export const transfersApi = {
+  getBanks: () =>
+    api.get<{ banks: { bankCode: string; bankName: string }[] }>(
+      "/api/v1/transfers/bank/banks",
+    ),
+
+  verifyAccount: (accountNumber: string, bankCode: string) =>
+    api.get<{ accountName: string }>(
+      `/api/v1/transfers/bank/verify-account?accountNumber=${accountNumber}&bankCode=${bankCode}`,
+    ),
+
+  sendToBank: (data: {
+    bankCode: string;
+    accountNumber: string;
+    accountName: string;
+    amount: number;
+    reason: string;
+    pin: string;
+  }) => api.post("/api/v1/transfers/bank", data),
+
+  sendP2p: (data: {
+    recipientId: string;
+    amount: number;
+    reason: string;
+    pin: string;
+  }) => api.post("/api/v1/wallets/transfer", data),
+};
+
+// ─── KYC ────────────────────────────────────────────────────
+
+export const kycApi = {
+  verify: (data: {
+    bvn: string;
+    dateOfBirth: string;
+    gender: string;
+  }) => api.post("/api/v1/kyc/verify", data),
+};
+
+// ─── Profile ────────────────────────────────────────────────
+
+export const profileApi = {
+  update: (data: {
+    firstName?: string;
+    lastName?: string;
+    phone?: string;
+    userName?: string;
+  }) => api.patch("/api/v1/auth/profile", data),
+
+  uploadAvatar: (uri: string) => {
+    const formData = new FormData();
+    const filename = uri.split("/").pop() || "avatar.jpg";
+    const ext = filename.split(".").pop()?.toLowerCase() || "jpg";
+    formData.append("avatar", {
+      uri,
+      name: filename,
+      type: `image/${ext === "jpg" ? "jpeg" : ext}`,
+    } as any);
+    return api.post("/api/v1/auth/upload-avatar", formData as any, {
+      "Content-Type": "multipart/form-data",
+    });
+  },
+
+  changePassword: (data: {
+    currentPassword: string;
+    newPassword: string;
+    confirmNewPassword: string;
+  }) => api.post("/api/v1/auth/change-password", data),
+};
+
+export { getRefreshToken, clearTokens } from "@/utils/secureStorage";

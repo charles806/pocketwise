@@ -369,6 +369,45 @@ export async function initiateNIPTransfer(sourceAccountId: string, counterPartyI
     return response.data.id as string
 }
 
+// Charges a customer's real DepositAccount and settles the amount into the
+// organization's REVENUE account — no separate settlement call needed.
+// `amountInKobo` must be the fee in the lowest currency unit (kobo for NGN).
+// Returns the CustomerFee id, persisted on Transaction.feeRef as the
+// anti-double-charge guard.
+export async function createCustomFee(accountId: string, amountInKobo: number, description: string) {
+    const payload = {
+        data: {
+            type: "CustomerFee",
+            attributes: {
+                currency: "NGN",
+                amount: amountInKobo,
+                description
+            },
+            relationships: {
+                account: {
+                    data: { id: accountId, type: "DepositAccount" }
+                }
+            }
+        }
+    }
+
+    const response = await baasRequest("POST", "/api/v1/fee/custom-fee", payload)
+
+    return response.data.id as string
+}
+
+// Fetches a single fee charged by the organization. Used for reconciliation
+// when the synchronous fee charge fails after a successful transfer — ops can
+// confirm whether the fee was actually charged before collecting manually.
+export async function getCustomFee(feeId: string) {
+    const response = await baasRequest(
+        "GET",
+        `/api/v1/fee/charged-by-organization/${encodeURIComponent(feeId)}`
+    )
+
+    return response.data
+}
+
 export async function initiateBookTransfer(sourceAccountId: string, destinationAccountId: string, amountInKobo: number, reason: string, reference: string) {
     const payload = {
         data: {

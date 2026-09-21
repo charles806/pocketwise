@@ -4,9 +4,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Bell, Settings } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
+import { getApiUrl } from "@/services/api";
 import { useState, useEffect } from "react";
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL;
+const API_BASE = getApiUrl();
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -39,7 +40,7 @@ export const WalletHeader = () => {
 
   return (
     <View style={[styles.header, { height: insets.top + 73, paddingTop: insets.top }]}> 
-      <StatusBar style="dark" backgroundColor="#ffffff" />
+      <StatusBar style="dark" />
       <View style={styles.headerLeft}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>

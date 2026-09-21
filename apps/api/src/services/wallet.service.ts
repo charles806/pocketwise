@@ -1,7 +1,6 @@
 import type { TransactionType, WalletType } from "@prisma/client";
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
-import { Prisma } from "@prisma/client";
 import { notificationService } from "../features/notifications/notification.service.js";
 import { p2pRecipientService } from "./p2p-recipient.service.js";
 import { cache, CACHE_KEYS, TTL } from "../lib/cache.js";
@@ -9,7 +8,8 @@ import { EmergencyUnlockService } from "./emergency-unlock.service.js";
 import { walletHelper } from "../helper/wallet-helpers.js";
 import { feeCalculator } from "../helper/fee-calculator.js";
 import { bankRecipientService } from "./bank-recipient.service.js";
-import { createCounterParty, initiateNIPTransfer, initiateBookTransfer } from "../lib/baas.js";
+import { createCounterParty, initiateNIPTransfer, initiateBookTransfer, createCustomFee } from "../lib/baas.js";
+import { Sentry } from "../lib/sentry.js";
 import { isVerifiedUser, requireVerifiedError } from "../utils/verification.js";
 
 interface TransferInterface {
@@ -421,8 +421,6 @@ export const bookTransferService = {
         { statusCode: 400 },
       );
     }
-
-    // Book transfers are free, so the full amount is the deduction.
     const totalDeduction = amount;
     const reference = crypto.randomUUID();
     const anchorReference = reference.replace(/-/g, "");
@@ -758,6 +756,66 @@ export const bankTransferService = {
           error,
         );
       });
+
+    // 5. Charge the real-world transfer fee ONLY after Anchor accepted the
+    // transfer — never before. If we charged first and initiateNIPTransfer then
+    // failed, we'd have collected a fee for a transfer that never happened (the
+    // catch block above re-credits amount + fee and marks the transaction
+    // failed, so reaching this point means real money already left the user's
+    // account and the fee is legitimately earned).
+    //
+    // feeRef doubles as the anti-double-charge guard: the UPDATE is scoped to
+    // `fee_ref IS NULL`, so a concurrent retry can never charge the fee twice —
+    // the first update claims the fee id, every subsequent one matches zero rows.
+    //
+    // Failure here does NOT reverse or retry the NIP transfer: the transfer
+    // already succeeded and the money left to an external bank, which isn't
+    // cleanly undoable (and Anchor has no fee-failure webhook — the synchronous
+    // error below is the only failure signal). The user's ledger keeps the fee
+    // as collected-at-initiation; alert Sentry so ops can confirm/collect
+    // manually via getCustomFee. feeRef stays null, so a future reconcile pass
+    // could safely retry.
+    if (fee > 0) {
+      try {
+        const feeInKobo = fee * 100;
+        const feeRefId = await createCustomFee(
+          getUser.baasAccountId,
+          feeInKobo,
+          "PocketWise transfer fee",
+        );
+        const charged = await prisma.transaction.updateMany({
+          where: { id: result.transaction.id, feeRef: null },
+          data: { feeRef: feeRefId },
+        });
+        if (charged.count === 0) {
+          console.error(
+            "[sendToBank] Fee already charged for transaction, skipping:",
+            result.transaction.id,
+          );
+        }
+      } catch (error) {
+        // See comment above: nothing to reverse. The transfer is complete and
+        // the fee is a real-money collection problem for ops, not a reason to
+        // touch the completed transfer.
+        Sentry.captureMessage(
+          "Custom fee charge FAILED after successful NIP transfer",
+          {
+            extra: {
+              transactionId: result.transaction.id,
+              userId,
+              feeInNaira: fee,
+              baasRef: transferId,
+              error: String(error),
+            },
+            level: "error",
+          },
+        );
+        console.error(
+          "[sendToBank] Failed to charge transfer fee:",
+          error,
+        );
+      }
+    }
 
     //  Upsert recipient for recent recipients list (with counterparty id)
     await bankRecipientService.upsertRecipient(userId, {

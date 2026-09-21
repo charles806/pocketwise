@@ -1,65 +1,137 @@
-import { Pressable, ActivityIndicator, Text } from "react-native";
+import React, { type ReactNode } from "react";
+import {
+  Pressable,
+  Text,
+  ActivityIndicator,
+  StyleSheet,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { colors, radius, shadow, typography } from "@/constants/theme";
 
 interface ButtonProps {
+  title: string;
   onPress: () => void;
-  disabled?: boolean;
   loading?: boolean;
-  children: string;
-  icon?: React.ReactNode;
-  gradientColors?: [string, string];
+  disabled?: boolean;
+  variant?: "primary" | "secondary" | "ghost" | "danger";
+  icon?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  size?: "md" | "lg";
 }
 
-const defaultColors: [string, string] = ["#7c3aed", "#9333ea"];
-
 export function Button({
+  title,
   onPress,
-  disabled,
-  loading,
-  children,
+  loading = false,
+  disabled = false,
+  variant = "primary",
   icon,
-  gradientColors,
+  style,
+  size = "lg",
 }: ButtonProps) {
-  const isInactive = disabled || loading;
-  const activeColors = gradientColors || defaultColors;
-  const colors = isInactive
-    ? (["#e2e8f0", "#e2e8f0"] as [string, string])
-    : activeColors;
+  const inactive = disabled || loading;
+
+  if (variant === "primary") {
+    return (
+      <Pressable
+        onPress={onPress}
+        disabled={inactive}
+        style={({ pressed }) => [styles.wrap, pressed && styles.pressed, style]}
+      >
+        <LinearGradient
+          colors={inactive ? ["#cbd5e1", "#cbd5e1"] : ["#4f46e5", "#4338ca"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={[styles.button, size === "lg" ? styles.buttonLg : styles.buttonMd]}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <>
+              {icon}
+              <Text style={styles.primaryText}>{title}</Text>
+            </>
+          )}
+        </LinearGradient>
+      </Pressable>
+    );
+  }
+
+  const bg =
+    variant === "danger"
+      ? inactive
+        ? "#fecaca"
+        : "#e11d48"
+      : variant === "ghost"
+        ? "transparent"
+        : inactive
+          ? "#e2e8f0"
+          : "#fff";
+
+  const fg =
+    variant === "danger"
+      ? inactive
+        ? "#fff"
+        : "#fff"
+      : variant === "ghost"
+        ? colors.primary
+        : inactive
+          ? "#94a3b8"
+          : colors.textSecondary;
+
+  const border = variant === "ghost" ? "transparent" : "#e2e8f0";
 
   return (
-    <Pressable onPress={onPress} disabled={isInactive}>
-      <LinearGradient
-        colors={colors}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={{
-          borderRadius: 12,
-          paddingVertical: 14,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 8,
-          shadowColor: isInactive ? "#cbd5e1" : activeColors[0],
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.3,
-          shadowRadius: 12,
-          elevation: 6,
-        }}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <>
-            <Text
-              className="font-bold text-sm"
-              style={{ color: isInactive ? "#94a3b8" : "#fff" }}
-            >
-              {children}
-            </Text>
-            {icon}
-          </>
-        )}
-      </LinearGradient>
+    <Pressable
+      onPress={onPress}
+      disabled={inactive}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          backgroundColor: bg,
+          borderWidth: variant === "ghost" ? 0 : 1,
+          borderColor: border,
+        },
+        size === "lg" ? styles.buttonLg : styles.buttonMd,
+        pressed && styles.pressed,
+        style,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator color={fg} />
+      ) : (
+        <>
+          {icon}
+          <Text style={[styles.secondaryText, { color: fg }]}>{title}</Text>
+        </>
+      )}
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  wrap: { borderRadius: radius.lg, overflow: "hidden" },
+  button: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: radius.lg,
+  },
+  buttonLg: { minHeight: 52, paddingHorizontal: 16 },
+  buttonMd: { minHeight: 44, paddingHorizontal: 16 },
+  primaryText: {
+    color: "#fff",
+    fontSize: typography.sizes.base,
+    fontWeight: "700",
+    fontFamily: typography.fontFamilyBold,
+  },
+  secondaryText: {
+    fontSize: typography.sizes.base,
+    fontWeight: "700",
+    fontFamily: typography.fontFamilyBold,
+  },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
+});

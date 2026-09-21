@@ -1,21 +1,36 @@
+import { useEffect } from "react";
+import { View } from "react-native";
 import { Redirect } from "expo-router";
+import { useAuth } from "@/context/AuthContext";
+import { useOnboarding } from "@/context/OnboardingContext";
 
-// import React from "react";
-// import { View } from "react-native";
-// import { useAuth } from "../context/AuthContext";
+const Index = () => {
+  const { accessToken, user, isLoading } = useAuth();
+  const { currentStep, isRestoring, resetOnboarding } = useOnboarding();
 
-// const Index = () => {
-//   const { accessToken, isLoading } = useAuth();
+  // The server's `onboardingComplete` flag is the source of truth for whether
+  // onboarding is needed at all. On an incomplete account, the locally cached
+  // step (in SecureStore) decides which step to resume at — nothing more.
+  useEffect(() => {
+    if (user?.onboardingComplete && currentStep !== null) {
+      resetOnboarding();
+    }
+  }, [user?.onboardingComplete, currentStep, resetOnboarding]);
 
-//   if (isLoading) {
-//     return <View style={{ flex: 1, backgroundColor: "#fff" }} />;
-//   }
+  if (isLoading || isRestoring) {
+    return <View style={{ flex: 1, backgroundColor: "#fff" }} />;
+  }
 
-//   return <Redirect href={accessToken ? "/wallet" : "/login"} />;
-// };
+  if (!accessToken) {
+    return <Redirect href="/login" />;
+  }
 
-// export default Index;
+  const needsOnboarding = !user?.onboardingComplete;
+  if (needsOnboarding) {
+    return <Redirect href="/(onboarding)" />;
+  }
 
-const Index = () => <Redirect href="/(tabs)/wallet" />;
+  return <Redirect href="/(tabs)/wallet" />;
+};
 
 export default Index;
