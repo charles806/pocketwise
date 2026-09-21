@@ -99,6 +99,13 @@ export default function RootLayout({
           </ToastProvider>
         </Providers>
         <Script
+          async
+          src="https://www.sabilytics.com/script.js"
+          data-site="gtq6fgistbiu"
+          data-domain="pocketwise.xyz"
+          strategy="afterInteractive"
+        />
+        <Script
           id="structured-data"
           type="application/ld+json"
           strategy="lazyOnload"
