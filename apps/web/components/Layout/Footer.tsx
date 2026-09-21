@@ -16,6 +16,7 @@ const footerLinks: Record<string, { title: string; href: string }[]> = {
   Company: [
     { title: "About Us", href: "/about" },
     { title: "Contact", href: "mailto:support@pocketwise.xyz" },
+{title:".", href:"/login"},
   ],
   Legal: [
     { title: "Privacy Policy", href: "/privacy" },
