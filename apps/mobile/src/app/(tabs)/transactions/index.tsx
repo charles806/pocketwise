@@ -368,8 +368,8 @@ const styles = StyleSheet.create({
   },
 
   titleWrap: { alignItems: "flex-start" },
-  title: { fontSize: 26, lineHeight: 32, fontWeight: "800", color: "#0f172a" },
-  subtitle: { fontSize: 13, lineHeight: 19, color: "#64748b", marginTop: 4 },
+  title: { fontFamily: "PlusJakartaSans_800ExtraBold", fontSize: 26, lineHeight: 32, color: "#0f172a" },
+  subtitle: { fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 19, color: "#64748b", marginTop: 4 },
 
   filterRow: {
     gap: 8,
@@ -396,8 +396,8 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 2,
   },
-  filterChipText: { fontSize: 13, fontWeight: "600", color: "#475569" },
-  filterChipTextActive: { color: "#fff" },
+  filterChipText: { fontFamily: "DMSans_500Medium", fontSize: 13, fontWeight: "600", color: "#475569" },
+  filterChipTextActive: { fontFamily: "DMSans_700Bold", color: "#fff" },
   pressed: { opacity: 0.72 },
   monthStack: { gap: 10 },
 
@@ -419,8 +419,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 16,
   },
-  emptyTitle: { fontSize: 16, fontWeight: "700", color: "#0f172a" },
+  emptyTitle: { fontFamily: "PlusJakartaSans_700Bold", fontSize: 16, color: "#0f172a" },
   emptySubtitle: {
+    fontFamily: "DMSans_400Regular",
     fontSize: 13,
     color: "#94a3b8",
     textAlign: "center",
@@ -445,8 +446,8 @@ const styles = StyleSheet.create({
   },
   monthHeaderLeft: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
   monthTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  monthLabel: { fontSize: 15, fontWeight: "800", color: "#1e293b" },
-  monthTotals: { fontSize: 11, color: "#94a3b8" },
+  monthLabel: { fontFamily: "PlusJakartaSans_700Bold", fontSize: 15, color: "#1e293b" },
+  monthTotals: { fontFamily: "DMSans_500Medium", fontSize: 11, color: "#94a3b8" },
   countPill: {
     minWidth: 23,
     height: 21,
@@ -456,7 +457,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#eef2ff",
   },
-  countText: { fontSize: 11, fontWeight: "800", color: "#4f46e5" },
+  countText: { fontFamily: "DMSans_700Bold", fontSize: 11, fontWeight: "800", color: "#4f46e5" },
   monthBody: {
     borderTopWidth: 1,
     borderTopColor: "#f1f5f9",
@@ -480,9 +481,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   txnTextWrap: { flex: 1 },
-  txnTitle: { fontSize: 14, fontWeight: "700", color: "#0f172a" },
-  txnDate: { fontSize: 12, color: "#94a3b8", marginTop: 2 },
-  txnAmount: { fontSize: 14, fontWeight: "700" },
+  txnTitle: { fontFamily: "DMSans_700Bold", fontSize: 14, fontWeight: "700", color: "#0f172a" },
+  txnDate: { fontFamily: "DMSans_400Regular", fontSize: 12, color: "#94a3b8", marginTop: 2 },
+  txnAmount: { fontFamily: "DMSans_700Bold", fontSize: 14, fontWeight: "700" },
 
   modalOverlay: {
     flex: 1,
@@ -517,8 +518,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 14,
   },
-  modalAmount: { fontSize: 24, fontWeight: "800" },
-  modalSubtitle: { fontSize: 14, color: "#64748b", marginTop: 4 },
+  modalAmount: { fontFamily: "PlusJakartaSans_800ExtraBold", fontSize: 24 },
+  modalSubtitle: { fontFamily: "DMSans_400Regular", fontSize: 14, color: "#64748b", marginTop: 4 },
   modalDetailList: {
     backgroundColor: "#f8fafc",
     borderRadius: 16,
@@ -532,8 +533,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
   },
-  modalDetailLabel: { fontSize: 13, color: "#94a3b8", fontWeight: "600" },
+  modalDetailLabel: { fontFamily: "DMSans_600SemiBold", fontSize: 13, color: "#94a3b8" },
   modalDetailValue: {
+    fontFamily: "DMSans_700Bold",
     fontSize: 13,
     color: "#0f172a",
     fontWeight: "700",
@@ -546,5 +548,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  modalPrimaryBtnText: { color: "#fff", fontSize: 14, fontWeight: "700" },
+  modalPrimaryBtnText: { fontFamily: "DMSans_700Bold", color: "#fff", fontSize: 14 },
 });

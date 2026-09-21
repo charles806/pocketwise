@@ -1,0 +1,33 @@
+Scope: apps/mobile
+
+## Added
+
+- Custom DM Sans and Plus Jakarta Sans fonts across the mobile app, including tab labels.
+- Automatic address onboarding modal with Nigerian state selection and address submission.
+- Safe-area-aware headers and white status-bar styling across the main screens.
+- Improved Goals experience: allocation banner, active/paused goal sections, progress cards, badges, and goal actions.
+- Goal form formatting for NGN amounts and numeric deadline entry.
+- Improved Transactions screen with grouped months, filters, transaction cards, empty states, and detail modal styling.
+- Improved Notifications screen with date grouping, loading skeletons, unread indicators, category icons, and count badges.
+- Improved Profile screen with account summary, editable profile fields, password/PIN sections, and wallet split controls.
+- Custom toast styling and animation.
+- TypeScript check script and updated Metro configuration.
+
+## Removed or Replaced
+
+- The old duplicated greeting/header UI from the Transactions screen.
+- The previous basic layouts for Goals, Notifications, Profile, and Transactions were replaced with card-based interfaces.
+- Offline-only Expo start scripts were replaced with normal Expo start commands.
+- The mobile `AGENTS.md` file was removed.
+
+## Important Behavior Changes
+
+- The app entry route now always redirects to the Wallet screen instead of sending unauthenticated users to Login.
+- Additional screens such as Create Goal and PIN pages are hidden from the tab bar but remain accessible by navigation.
+- Address collection now appears automatically for authenticated users without a saved address.
+
+## Summary
+
+The `signal` branch is primarily a mobile UI and onboarding upgrade. It adds custom typography, standardizes headers and spacing, improves the Goals, Transactions, Notifications, and Profile workflows, and introduces address collection. The largest functional change is the unconditional Wallet redirect, which replaces the previous authentication-aware entry flow. When the backend has been wired up, visit apps/mobile/src/index.tsx, comment out the current code and apply the commented code as the working code.
+
+## By Signal

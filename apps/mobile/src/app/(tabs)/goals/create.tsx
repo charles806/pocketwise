@@ -93,7 +93,7 @@ const Page = () => {
           }}
         >
           <ArrowLeft size={18} color="#475569" />
-          <Text style={{ fontSize: 13, fontWeight: "500", color: "#475569" }}>
+          <Text style={{ fontFamily: "DMSans_500Medium", fontSize: 13, color: "#475569" }}>
             Back to Goals
           </Text>
         </TouchableOpacity>
@@ -109,8 +109,8 @@ const Page = () => {
         >
           <Text
             style={{
+              fontFamily: "PlusJakartaSans_800ExtraBold",
               fontSize: 22,
-              fontWeight: "800",
               color: "#0f172a",
               marginBottom: 24,
             }}
@@ -121,7 +121,7 @@ const Page = () => {
           <View style={{ gap: 20 }}>
             <View style={{ gap: 6 }}>
               <Text
-                style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}
+                style={{ fontFamily: "DMSans_600SemiBold", fontSize: 12, color: "#334155" }}
               >
                 Goal Title
               </Text>
@@ -133,6 +133,7 @@ const Page = () => {
                   borderRadius: 14,
                   paddingHorizontal: 16,
                   paddingVertical: 12,
+                  fontFamily: "DMSans_400Regular",
                   fontSize: 14,
                   color: "#0f172a",
                 }}
@@ -143,7 +144,7 @@ const Page = () => {
                 maxLength={50}
               />
               <Text
-                style={{ fontSize: 11, color: "#94a3b8", textAlign: "right" }}
+                style={{ fontFamily: "DMSans_400Regular", fontSize: 11, color: "#94a3b8", textAlign: "right" }}
               >
                 {title.length}/50
               </Text>
@@ -151,7 +152,7 @@ const Page = () => {
 
             <View style={{ gap: 6 }}>
               <Text
-                style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}
+                style={{ fontFamily: "DMSans_600SemiBold", fontSize: 12, color: "#334155" }}
               >
                 Target Amount (NGN)
               </Text>
@@ -167,7 +168,7 @@ const Page = () => {
                 }}
               >
                 <Text
-                  style={{ fontSize: 14, color: "#64748b", marginRight: 4 }}
+                  style={{ fontFamily: "DMSans_400Regular", fontSize: 14, color: "#64748b", marginRight: 4 }}
                 >
                   ₦
                 </Text>
@@ -175,6 +176,7 @@ const Page = () => {
                   style={{
                     flex: 1,
                     paddingVertical: 12,
+                    fontFamily: "DMSans_400Regular",
                     fontSize: 14,
                     color: "#0f172a",
                   }}
@@ -196,7 +198,7 @@ const Page = () => {
 
             <View style={{ gap: 6 }}>
               <Text
-                style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}
+                style={{ fontFamily: "DMSans_600SemiBold", fontSize: 12, color: "#334155" }}
               >
                 Deadline
               </Text>
@@ -208,6 +210,7 @@ const Page = () => {
                   borderRadius: 14,
                   paddingHorizontal: 16,
                   paddingVertical: 12,
+                  fontFamily: "DMSans_400Regular",
                   fontSize: 14,
                   color: "#0f172a",
                 }}
@@ -218,7 +221,7 @@ const Page = () => {
                 keyboardType="number-pad"
                 maxLength={10}
               />
-              <Text style={{ fontSize: 11, color: "#94a3b8" }}>
+              <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 11, color: "#94a3b8" }}>
                 Min: {minDate} — Max: {maxDate}
               </Text>
             </View>
@@ -238,11 +241,11 @@ const Page = () => {
             >
               <View>
                 <Text
-                  style={{ fontSize: 13, fontWeight: "600", color: "#0f172a" }}
+                  style={{ fontFamily: "DMSans_600SemiBold", fontSize: 13, color: "#0f172a" }}
                 >
                   Auto-save weekly
                 </Text>
-                <Text style={{ fontSize: 11, color: "#64748b" }}>
+                <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 11, color: "#64748b" }}>
                   Automatically move money into this goal every week
                 </Text>
               </View>
@@ -260,7 +263,7 @@ const Page = () => {
             {autoContribute && (
               <View style={{ gap: 6 }}>
                 <Text
-                  style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}
+                    style={{ fontFamily: "DMSans_600SemiBold", fontSize: 12, color: "#334155" }}
                 >
                   Weekly Amount
                 </Text>
@@ -276,7 +279,7 @@ const Page = () => {
                   }}
                 >
                   <Text
-                    style={{ fontSize: 14, color: "#64748b", marginRight: 4 }}
+                    style={{ fontFamily: "DMSans_400Regular", fontSize: 14, color: "#64748b", marginRight: 4 }}
                   >
                     ₦
                   </Text>
@@ -284,6 +287,7 @@ const Page = () => {
                     style={{
                       flex: 1,
                       paddingVertical: 12,
+                      fontFamily: "DMSans_400Regular",
                       fontSize: 14,
                       color: "#0f172a",
                     }}
@@ -295,7 +299,7 @@ const Page = () => {
                   />
                 </View>
                 {weeklyExceedsTarget && (
-                  <Text style={{ fontSize: 11, color: "#d97706" }}>
+                  <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 11, color: "#d97706" }}>
                     This is more than your target amount
                   </Text>
                 )}
@@ -319,7 +323,7 @@ const Page = () => {
               {createGoal.isPending && (
                 <ActivityIndicator color="#fff" size="small" />
               )}
-              <Text style={{ color: "#fff", fontSize: 14, fontWeight: "700" }}>
+              <Text style={{ fontFamily: "DMSans_700Bold", color: "#fff", fontSize: 14 }}>
                 {createGoal.isPending ? "Creating..." : "Create Goal"}
               </Text>
             </TouchableOpacity>

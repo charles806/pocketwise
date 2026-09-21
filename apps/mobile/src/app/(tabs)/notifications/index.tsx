@@ -286,11 +286,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   notificationText: { flex: 1, minWidth: 0 },
-  notificationTitle: { fontSize: 14, lineHeight: 19, fontWeight: "600", color: "#334155" },
-  unreadTitle: { fontWeight: "800", color: "#0f172a" },
-  notificationMessage: { fontSize: 12, lineHeight: 17, color: "#64748b", marginTop: 3 },
+  notificationTitle: { fontFamily: "DMSans_600SemiBold", fontSize: 14, lineHeight: 19, fontWeight: "600", color: "#334155" },
+  unreadTitle: { fontFamily: "DMSans_700Bold", fontWeight: "800", color: "#0f172a" },
+  notificationMessage: { fontFamily: "DMSans_400Regular", fontSize: 12, lineHeight: 17, color: "#64748b", marginTop: 3 },
   notificationMeta: { alignItems: "flex-end", justifyContent: "space-between", minHeight: 42 },
-  timeText: { fontSize: 11, color: "#94a3b8" },
+  timeText: { fontFamily: "DMSans_500Medium", fontSize: 11, color: "#94a3b8" },
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#4f46e5" },
   emptyState: {
     flex: 1,
@@ -307,8 +307,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#eef2ff",
     marginBottom: 16,
   },
-  emptyTitle: { fontSize: 16, lineHeight: 21, fontWeight: "800", color: "#0f172a" },
-  emptySubtitle: { fontSize: 13, lineHeight: 19, color: "#94a3b8", textAlign: "center", maxWidth: 280, marginTop: 5 },
+  emptyTitle: { fontFamily: "PlusJakartaSans_700Bold", fontSize: 16, lineHeight: 21, color: "#0f172a" },
+  emptySubtitle: { fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 19, color: "#94a3b8", textAlign: "center", maxWidth: 280, marginTop: 5 },
   pageHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -319,8 +319,8 @@ const styles = StyleSheet.create({
     borderBottomColor: "#e2e8f0",
   },
   titleWrap: { flex: 1, paddingRight: 12 },
-  pageTitle: { fontSize: 26, lineHeight: 32, fontWeight: "800", color: "#0f172a" },
-  pageSubtitle: { fontSize: 13, lineHeight: 19, color: "#64748b", marginTop: 4 },
+  pageTitle: { fontFamily: "PlusJakartaSans_800ExtraBold", fontSize: 26, lineHeight: 32, color: "#0f172a" },
+  pageSubtitle: { fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 19, color: "#64748b", marginTop: 4 },
   headerAction: {
     flexDirection: "row",
     alignItems: "center",
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 2,
   },
-  headerActionText: { fontSize: 13, fontWeight: "700", color: "#ffffff" },
+  headerActionText: { fontFamily: "DMSans_700Bold", fontSize: 13, fontWeight: "700", color: "#ffffff" },
   pressed: { opacity: 0.75 },
 });
 

@@ -32,7 +32,11 @@ export default function TabsLayout() {
           elevation: 0,
           shadowOpacity: 0,
         },
-        tabBarLabelStyle: { fontSize: 10.5, fontWeight: "600", marginTop: 2 },
+        tabBarLabelStyle: {
+          fontFamily: "DMSans_600SemiBold",
+          fontSize: 10.5,
+          marginTop: 2,
+        },
         ...Platform.select({
           android: { tabBarItemStyle: { overflow: "hidden" } },
         }),

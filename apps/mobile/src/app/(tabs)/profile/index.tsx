@@ -166,10 +166,10 @@ const Page = () => {
           borderBottomColor: "#e2e8f0",
         }}
       >
-        <Text style={{ fontSize: 26, lineHeight: 32, fontWeight: "800", color: "#0f172a" }}>
+        <Text style={{ fontFamily: "PlusJakartaSans_800ExtraBold", fontSize: 26, lineHeight: 32, color: "#0f172a" }}>
           My Profile
         </Text>
-        <Text style={{ fontSize: 13, lineHeight: 19, color: "#64748b", marginTop: 4 }}>
+        <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 19, color: "#64748b", marginTop: 4 }}>
           Manage your account and preferences
         </Text>
       </View>
@@ -198,15 +198,15 @@ const Page = () => {
                 justifyContent: "center",
               }}
             >
-              <Text style={{ color: "#fff", fontSize: 28, fontWeight: "700" }}>
+              <Text style={{ fontFamily: "PlusJakartaSans_700Bold", color: "#fff", fontSize: 28 }}>
                 {profileInitials}
               </Text>
             </View>
           </View>
-          <Text style={{ fontSize: 18, fontWeight: "700", color: "#0f172a" }}>
+          <Text style={{ fontFamily: "PlusJakartaSans_700Bold", fontSize: 18, color: "#0f172a" }}>
             {user?.firstName} {user?.lastName}
           </Text>
-          <Text style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>
+          <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 13, color: "#64748b", marginTop: 2 }}>
             @{user?.userName}
           </Text>
           {(user as any)?.accountNumber && (
@@ -221,8 +221,8 @@ const Page = () => {
             >
               <Text
                 style={{
-                  fontSize: 12,
                   fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
+                  fontSize: 12,
                   color: "#94a3b8",
                 }}
               >
@@ -245,13 +245,14 @@ const Page = () => {
               }}
             >
               <Text
-                style={{ fontSize: 11, fontWeight: "600", color: "#047857" }}
+                style={{ fontFamily: "DMSans_600SemiBold", fontSize: 11, color: "#047857" }}
               >
                 Tier {(user as any)?.kycTier ?? 1}
               </Text>
             </View>
             <Text
               style={{
+                fontFamily: "DMSans_400Regular",
                 fontSize: 11,
                 color: "#94a3b8",
                 textAlign: "center",
@@ -275,8 +276,8 @@ const Page = () => {
         >
           <Text
             style={{
+              fontFamily: "PlusJakartaSans_700Bold",
               fontSize: 15,
-              fontWeight: "800",
               color: "#0f172a",
               marginBottom: 16,
             }}
@@ -287,7 +288,7 @@ const Page = () => {
             <View style={{ flexDirection: "row", gap: 12 }}>
               <View style={{ flex: 1, gap: 6 }}>
                 <Text
-                  style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}
+                  style={{ fontFamily: "DMSans_600SemiBold", fontSize: 12, color: "#334155" }}
                 >
                   First Name
                 </Text>
@@ -299,6 +300,7 @@ const Page = () => {
                     borderRadius: 12,
                     paddingHorizontal: 16,
                     paddingVertical: 10,
+                    fontFamily: "DMSans_400Regular",
                     fontSize: 14,
                     color: "#0f172a",
                   }}
@@ -310,7 +312,7 @@ const Page = () => {
               </View>
               <View style={{ flex: 1, gap: 6 }}>
                 <Text
-                  style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}
+                  style={{ fontFamily: "DMSans_600SemiBold", fontSize: 12, color: "#334155" }}
                 >
                   Last Name
                 </Text>
@@ -322,6 +324,7 @@ const Page = () => {
                     borderRadius: 12,
                     paddingHorizontal: 16,
                     paddingVertical: 10,
+                    fontFamily: "DMSans_400Regular",
                     fontSize: 14,
                     color: "#0f172a",
                   }}
@@ -334,7 +337,7 @@ const Page = () => {
             </View>
             <View style={{ gap: 6 }}>
               <Text
-                style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}
+                style={{ fontFamily: "DMSans_600SemiBold", fontSize: 12, color: "#334155" }}
               >
                 Phone
               </Text>
@@ -346,6 +349,7 @@ const Page = () => {
                   borderRadius: 12,
                   paddingHorizontal: 16,
                   paddingVertical: 10,
+                  fontFamily: "DMSans_400Regular",
                   fontSize: 14,
                   color: "#0f172a",
                 }}
@@ -355,7 +359,7 @@ const Page = () => {
             </View>
             <View style={{ gap: 6 }}>
               <Text
-                style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}
+                style={{ fontFamily: "DMSans_600SemiBold", fontSize: 12, color: "#334155" }}
               >
                 Username
               </Text>
@@ -367,6 +371,7 @@ const Page = () => {
                   borderRadius: 12,
                   paddingHorizontal: 16,
                   paddingVertical: 10,
+                  fontFamily: "DMSans_400Regular",
                   fontSize: 14,
                   color: "#0f172a",
                 }}
@@ -384,7 +389,7 @@ const Page = () => {
               ]}
             >
               {savingProfile && <ActivityIndicator color="#fff" size="small" />}
-              <Text style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}>
+              <Text style={{ fontFamily: "DMSans_600SemiBold", color: "#fff", fontSize: 13 }}>
                 {savingProfile ? "Saving..." : "Save Changes"}
               </Text>
             </Pressable>
@@ -403,8 +408,8 @@ const Page = () => {
         >
           <Text
             style={{
+              fontFamily: "PlusJakartaSans_700Bold",
               fontSize: 15,
-              fontWeight: "800",
               color: "#0f172a",
               marginBottom: 16,
             }}
@@ -435,8 +440,8 @@ const Page = () => {
                 <View key={field} style={{ gap: 6 }}>
                   <Text
                     style={{
+                      fontFamily: "DMSans_600SemiBold",
                       fontSize: 12,
-                      fontWeight: "600",
                       color: "#334155",
                     }}
                   >
@@ -457,6 +462,7 @@ const Page = () => {
                       style={{
                         flex: 1,
                         paddingVertical: 10,
+                        fontFamily: "DMSans_400Regular",
                         fontSize: 14,
                         color: "#0f172a",
                       }}
@@ -492,7 +498,7 @@ const Page = () => {
               ]}
             >
               {savingPw && <ActivityIndicator color="#fff" size="small" />}
-              <Text style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}>
+              <Text style={{ fontFamily: "DMSans_600SemiBold", color: "#fff", fontSize: 13 }}>
                 {savingPw ? "Updating..." : "Update Password"}
               </Text>
             </Pressable>
@@ -511,16 +517,16 @@ const Page = () => {
         >
           <Text
             style={{
+              fontFamily: "PlusJakartaSans_700Bold",
               fontSize: 15,
-              fontWeight: "800",
               color: "#0f172a",
               marginBottom: 8,
             }}
           >
             Transfer PIN
           </Text>
-          <Text style={{ fontSize: 13, color: "#64748b", marginBottom: 16 }}>
-            Change your transfer PIN or reset it if you’ve forgotten it.
+          <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 13, color: "#64748b", marginBottom: 16 }}>
+            Change your transfer PIN or reset it if you've forgotten it.
           </Text>
           <View style={{ gap: 8 }}>
             <TouchableOpacity
@@ -537,7 +543,7 @@ const Page = () => {
               }}
             >
               <Text
-                style={{ fontSize: 13, fontWeight: "500", color: "#334155" }}
+                style={{ fontFamily: "DMSans_500Medium", fontSize: 13, color: "#334155" }}
               >
                 Change PIN
               </Text>
@@ -557,7 +563,7 @@ const Page = () => {
               }}
             >
               <Text
-                style={{ fontSize: 13, fontWeight: "500", color: "#334155" }}
+                style={{ fontFamily: "DMSans_500Medium", fontSize: 13, color: "#334155" }}
               >
                 Forgot PIN?
               </Text>
@@ -578,8 +584,8 @@ const Page = () => {
         >
           <Text
             style={{
+              fontFamily: "PlusJakartaSans_700Bold",
               fontSize: 15,
-              fontWeight: "800",
               color: "#0f172a",
               marginBottom: 16,
             }}
@@ -629,15 +635,15 @@ const Page = () => {
                         />
                         <Text
                           style={{
+                            fontFamily: "DMSans_500Medium",
                             fontSize: 13,
-                            fontWeight: "500",
                             color: "#334155",
                           }}
                         >
                           {label}
                         </Text>
                       </View>
-                      <Text style={{ fontSize: 13, fontWeight: "700", color }}>
+                      <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color }}>
                         {split[key]}%
                       </Text>
                     </View>
@@ -678,8 +684,8 @@ const Page = () => {
                       >
                         <Text
                           style={{
+                            fontFamily: "DMSans_700Bold",
                             fontSize: 14,
-                            fontWeight: "700",
                             color: "#64748b",
                           }}
                         >
@@ -699,8 +705,8 @@ const Page = () => {
                       >
                         <Text
                           style={{
+                            fontFamily: "DMSans_700Bold",
                             fontSize: 14,
-                            fontWeight: "700",
                             color: "#64748b",
                           }}
                         >
@@ -722,14 +728,14 @@ const Page = () => {
                 }}
               >
                 <Text
-                  style={{ fontSize: 13, fontWeight: "500", color: "#334155" }}
+                  style={{ fontFamily: "DMSans_500Medium", fontSize: 13, color: "#334155" }}
                 >
                   Total
                 </Text>
                 <Text
                   style={{
+                    fontFamily: "DMSans_700Bold",
                     fontSize: 13,
-                    fontWeight: "700",
                     color: splitTotal === 100 ? "#059669" : "#ef4444",
                   }}
                 >
@@ -738,7 +744,7 @@ const Page = () => {
               </View>
 
               {splitTotal !== 100 && (
-                <Text style={{ fontSize: 11, color: "#ef4444" }}>
+                <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 11, color: "#ef4444" }}>
                   Percentages must add up to 100%
                 </Text>
               )}
@@ -753,7 +759,7 @@ const Page = () => {
                 ]}
               >
                 <Text
-                  style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}
+                  style={{ fontFamily: "DMSans_600SemiBold", color: "#fff", fontSize: 13 }}
                 >
                   Save Split
                 </Text>

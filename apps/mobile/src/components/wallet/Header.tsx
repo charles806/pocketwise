@@ -107,8 +107,8 @@ const styles = StyleSheet.create({
   },
   avatarText: { color: "#ffffff", fontSize: 15, fontWeight: "700" },
   greetingBlock: { gap: 1 },
-  greetingText: { fontSize: 13, lineHeight: 18, color: "#64748b" },
-  greetingName: { fontSize: 20, lineHeight: 25, fontWeight: "800", color: "#111827" },
+  greetingText: { fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 18, color: "#64748b" },
+  greetingName: { fontFamily: "PlusJakartaSans_800ExtraBold", fontSize: 20, lineHeight: 25, color: "#111827" },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
   actionButton: {
     width: 40,
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 3,
   },
-  headerBadgeText: { color: "#ffffff", fontSize: 9, fontWeight: "700" },
+  headerBadgeText: { fontFamily: "DMSans_700Bold", color: "#ffffff", fontSize: 9, fontWeight: "700" },
 });
 
 export default WalletHeader;
