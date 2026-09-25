@@ -1,5 +1,6 @@
 import { View, Text, Pressable } from "react-native";
 import { Lock } from "lucide-react-native";
+import { typography } from "@/constants/theme";
 
 export interface WalletData {
   type: string;
@@ -69,10 +70,10 @@ const WalletItem = ({
           }}
         />
         <View>
-          <Text style={{ fontSize: 17, fontWeight: "700", color: "#0f172a" }}>
+          <Text style={{ fontFamily: typography.fontFamilyBold, fontSize: 17, color: "#0f172a" }}>
             {label}
           </Text>
-          <Text style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>
+          <Text style={{ fontFamily: typography.fontFamily, fontSize: 12, color: "#94a3b8", marginTop: 2 }}>
             {percentage} of deposits
           </Text>
         </View>
@@ -82,7 +83,7 @@ const WalletItem = ({
     <Text
       style={{
         fontSize: 18,
-        fontWeight: "700",
+        fontFamily: typography.fontFamilyBold,
         color: balanceColor,
         marginLeft: 12,
       }}
@@ -117,7 +118,7 @@ export const WalletCards = ({
       <Text
         style={{
           fontSize: 24,
-          fontWeight: "800",
+          fontFamily: typography.headingFont,
           color: "#0f172a",
           marginBottom: 16,
         }}

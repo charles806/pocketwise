@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import Toast from "react-native-toast-message";
 import { Text, TextInput, View } from "react-native";
 import { useEffect } from "react";
@@ -93,13 +94,6 @@ export default function RootLayout() {
     PlusJakartaSans_800ExtraBold,
   });
 
-  useEffect(() => {
-    console.log("FONT_LOAD_STATUS", {
-      fontsLoaded,
-      fontError: fontError ? String(fontError) : null,
-    });
-  }, [fontsLoaded, fontError]);
-
   if (!fontsLoaded) {
     return <View style={{ flex: 1, backgroundColor: "#f8fafc" }} />;
   }
@@ -109,6 +103,7 @@ export default function RootLayout() {
       <AuthProvider>
         <OnboardingProvider>
           <ToastProvider>
+            <StatusBar style="light" />
             <Stack screenOptions={{ headerShown: false }} />
             <Toast config={toastConfig} position="top" topOffset={75} />
             <FcmTokenRegistrar />

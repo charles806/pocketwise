@@ -142,7 +142,10 @@ async function request<T>(
     clearTimeout(timeoutId);
     if (err instanceof ApiError) throw err;
     if (err.name === "AbortError") throw new ApiError("Request timed out", 408);
-    throw err;
+    throw new ApiError(
+      `Unable to reach the API at ${BASE}. Check that the API is running and that your device is on the same network.`,
+      0,
+    );
   }
 }
 

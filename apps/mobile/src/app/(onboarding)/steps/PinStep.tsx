@@ -233,3 +233,5 @@ export function PinStep({ onComplete }: { onComplete: () => void }) {
     </KeyboardAvoidingView>
   );
 }
+
+export default PinStep;

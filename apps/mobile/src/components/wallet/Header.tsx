@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { Bell, Settings } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
 import { getApiUrl } from "@/services/api";
+import { typography } from "@/constants/theme";
 import { useState, useEffect } from "react";
 
 const API_BASE = getApiUrl();
@@ -105,10 +106,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarText: { color: "#ffffff", fontSize: 15, fontWeight: "700" },
+  avatarText: { fontFamily: typography.fontFamilyBold, color: "#ffffff", fontSize: 15 },
   greetingBlock: { gap: 1 },
-  greetingText: { fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 18, color: "#64748b" },
-  greetingName: { fontFamily: "PlusJakartaSans_800ExtraBold", fontSize: 20, lineHeight: 25, color: "#111827" },
+  greetingText: { fontFamily: typography.fontFamily, fontSize: 13, lineHeight: 18, color: "#64748b" },
+  greetingName: { fontFamily: typography.headingFont, fontSize: 20, lineHeight: 25, color: "#111827" },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
   actionButton: {
     width: 40,
@@ -132,7 +133,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 3,
   },
-  headerBadgeText: { fontFamily: "DMSans_700Bold", color: "#ffffff", fontSize: 9, fontWeight: "700" },
+  headerBadgeText: { fontFamily: typography.fontFamilyBold, color: "#ffffff", fontSize: 9 },
 });
 
 export default WalletHeader;

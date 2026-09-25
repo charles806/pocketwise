@@ -1,14 +1,9 @@
 import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 import { useState, useEffect } from "react";
-import {
-  ShoppingBag,
-  CreditCard,
-  ArrowDownLeft,
-  ReceiptText,
-  ArrowRight,
-} from "lucide-react-native";
+import { ShoppingBag, CreditCard, ArrowDownLeft, ReceiptText, ArrowRight } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
 import { getApiUrl } from "@/services/api";
+import { typography } from "@/constants/theme";
 
 const API_BASE = getApiUrl();
 
@@ -28,14 +23,7 @@ interface TransactionItemProps {
   iconBg: string;
 }
 
-const TransactionItem = ({
-  title,
-  time,
-  amount,
-  type,
-  icon,
-  iconBg,
-}: TransactionItemProps) => (
+const TransactionItem = ({ title, time, amount, type, icon, iconBg }: TransactionItemProps) => (
   <View
     style={{
       flexDirection: "row",
@@ -49,9 +37,9 @@ const TransactionItem = ({
     <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
       <View
         style={{
-          width: 44,
-          height: 44,
-          borderRadius: 16,
+          width: 42,
+          height: 42,
+          borderRadius: 14,
           backgroundColor: iconBg,
           alignItems: "center",
           justifyContent: "center",
@@ -60,18 +48,18 @@ const TransactionItem = ({
         {icon}
       </View>
       <View>
-        <Text style={{ fontSize: 17, fontWeight: "700", color: "#0f172a" }}>
+        <Text style={{ fontFamily: typography.fontFamilySemibold, fontSize: 15, color: "#0f172a" }}>
           {title}
         </Text>
-        <Text style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>
+        <Text style={{ fontFamily: typography.fontFamily, fontSize: 12, color: "#94a3b8", marginTop: 2 }}>
           {time}
         </Text>
       </View>
     </View>
     <Text
       style={{
-        fontSize: 17,
-        fontWeight: "700",
+        fontSize: 15,
+        fontFamily: typography.fontFamilyBold,
         color: type === "income" ? "#10b981" : "#f43f5e",
       }}
     >
@@ -116,21 +104,19 @@ export const RecentTransactions = () => {
         borderWidth: 1,
         borderColor: "#f1f5f9",
         marginHorizontal: 16,
+        shadowColor: "#0f172a",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.04,
+        shadowRadius: 8,
+        elevation: 1,
       }}
     >
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 16,
-        }}
-      >
-        <Text style={{ fontSize: 24, fontWeight: "800", color: "#0f172a" }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+        <Text style={{ fontFamily: typography.headingFont, fontSize: 20, color: "#0f172a" }}>
           Recent Transactions
         </Text>
         <TouchableOpacity>
-          <Text style={{ fontSize: 13, fontWeight: "700", color: "#4f46e5" }}>
+          <Text style={{ fontFamily: typography.fontFamilyBold, fontSize: 13, color: "#4f46e5" }}>
             See all
           </Text>
         </TouchableOpacity>
@@ -155,11 +141,12 @@ export const RecentTransactions = () => {
           >
             <ReceiptText size={26} color="#94a3b8" />
           </View>
-          <Text style={{ fontSize: 15, fontWeight: "700", color: "#0f172a" }}>
+          <Text style={{ fontFamily: typography.fontFamilyBold, fontSize: 15, color: "#0f172a" }}>
             No transactions yet
           </Text>
           <Text
             style={{
+              fontFamily: typography.fontFamily,
               fontSize: 12,
               color: "#94a3b8",
               textAlign: "center",
@@ -168,8 +155,7 @@ export const RecentTransactions = () => {
               maxWidth: 260,
             }}
           >
-            Add money to your wallet to get started. Your activity will appear
-            here automatically.
+            Add money to your wallet to get started. Your activity will appear here automatically.
           </Text>
           <TouchableOpacity
             style={{
@@ -183,7 +169,7 @@ export const RecentTransactions = () => {
             }}
             activeOpacity={0.85}
           >
-            <Text style={{ color: "#fff", fontSize: 13, fontWeight: "700" }}>
+            <Text style={{ color: "#fff", fontFamily: typography.fontFamilyBold, fontSize: 13 }}>
               Add Money
             </Text>
             <ArrowRight size={16} color="#fff" />
@@ -191,23 +177,16 @@ export const RecentTransactions = () => {
         </View>
       ) : (
         transactions.map((tx, idx) => {
-          const isIncome =
-            tx.type === "deposit" ||
-            tx.type === "split_credit" ||
-            tx.type === "referral_credit";
+          const isIncome = tx.type === "deposit" || tx.type === "split_credit" || tx.type === "referral_credit";
           const date = new Date(tx.createdAt);
-          const timeStr = date.toLocaleDateString("en-NG", {
-            weekday: "short",
-            hour: "numeric",
-            minute: "2-digit",
-          });
-          let icon = <ShoppingBag size={20} color="#d97706" />;
+          const timeStr = date.toLocaleDateString("en-NG", { weekday: "short", hour: "numeric", minute: "2-digit" });
+          let icon = <ShoppingBag size={18} color="#d97706" />;
           let iconBg = "#fef3c7";
           if (isIncome) {
-            icon = <CreditCard size={20} color="#4f46e5" />;
+            icon = <CreditCard size={18} color="#4f46e5" />;
             iconBg = "#eef2ff";
           } else if (tx.type === "withdrawal" || tx.type === "transfer") {
-            icon = <ArrowDownLeft size={20} color="#059669" />;
+            icon = <ArrowDownLeft size={18} color="#059669" />;
             iconBg = "#d1fae5";
           }
           return (

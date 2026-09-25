@@ -197,3 +197,5 @@ export function GoalStep({ onComplete }: { onComplete: () => void }) {
     </View>
   );
 }
+
+export default GoalStep;

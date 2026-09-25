@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Send, Download, Plus } from "lucide-react-native";
+import { Send, Download, Plus, Eye, EyeOff } from "lucide-react-native";
+import { typography } from "@/constants/theme";
 
 interface Props {
   totalBalance: number;
@@ -21,64 +23,100 @@ export const BalanceCard = ({
   onSend,
   onReceive,
   onTopUp,
-}: Props) => (
-  <LinearGradient
-    colors={["#4f46e5", "#4338ca"]}
-    start={{ x: 0, y: 0 }}
-    end={{ x: 1, y: 1 }}
-    style={{
-      borderRadius: 28,
-      padding: 24,
-      gap: 22,
-      marginHorizontal: 16,
-    }}
-  >
-    <View style={{ gap: 4 }}>
-      <Text
-        style={{
-          color: "#c7d2fe",
-          fontSize: 12,
-          fontWeight: "700",
-          textTransform: "uppercase",
-          letterSpacing: 1,
-        }}
-      >
-        Total Balance
-      </Text>
-      <Text style={{ color: "#fff", fontSize: 32, fontWeight: "800" }}>
-        {formatNaira(totalBalance)}
-      </Text>
-    </View>
+}: Props) => {
+  const [hidden, setHidden] = useState(false);
 
-    <View style={{ flexDirection: "row", gap: 12 }}>
-      {[
-        { icon: Send, label: "Send", onPress: onSend },
-        { icon: Download, label: "Receive", onPress: onReceive },
-        { icon: Plus, label: "Top Up", onPress: onTopUp },
-      ].map(({ icon: Icon, label, onPress }) => (
-        <TouchableOpacity
-          key={label}
-          onPress={onPress}
-          activeOpacity={0.8}
+  return (
+    <LinearGradient
+      colors={["#4f46e5", "#4338ca"]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{
+        borderRadius: 28,
+        padding: 24,
+        gap: 24,
+        marginHorizontal: 16,
+        shadowColor: "#4338ca",
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.25,
+        shadowRadius: 16,
+        elevation: 6,
+      }}
+    >
+      <View style={{ gap: 6 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Text
+            style={{
+              color: "#c7d2fe",
+              fontFamily: typography.fontFamilySemibold,
+              fontSize: 12,
+              textTransform: "uppercase",
+              letterSpacing: 1,
+            }}
+          >
+            Available Balance
+          </Text>
+          <TouchableOpacity
+            onPress={() => setHidden((v) => !v)}
+            hitSlop={8}
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: 14,
+              backgroundColor: "rgba(255,255,255,0.12)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {hidden ? (
+              <EyeOff size={14} color="#c7d2fe" />
+            ) : (
+              <Eye size={14} color="#c7d2fe" />
+            )}
+          </TouchableOpacity>
+        </View>
+        <Text
           style={{
-            flex: 1,
-            backgroundColor: "rgba(255,255,255,0.12)",
-            borderRadius: 16,
-            paddingVertical: 16,
-            alignItems: "center",
-            gap: 6,
-            borderWidth: 1,
-            borderColor: "rgba(255,255,255,0.08)",
+            color: "#fff",
+            fontFamily: typography.headingFont,
+            fontSize: 36,
+            letterSpacing: -0.5,
           }}
         >
-          <Icon size={18} color="#c7d2fe" />
-          <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>
-            {label}
-          </Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  </LinearGradient>
-);
+          {hidden ? "₦ • • • • • •" : formatNaira(totalBalance)}
+        </Text>
+      </View>
+
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        {[
+          { icon: Send, label: "Send", onPress: onSend },
+          { icon: Download, label: "Receive", onPress: onReceive },
+          { icon: Plus, label: "Top Up", onPress: onTopUp },
+        ].map(({ icon: Icon, label, onPress }) => (
+          <TouchableOpacity
+            key={label}
+            onPress={onPress}
+            activeOpacity={0.8}
+            style={{
+              flex: 1,
+              backgroundColor: "rgba(255,255,255,0.12)",
+              borderRadius: 16,
+              paddingVertical: 14,
+              alignItems: "center",
+              gap: 6,
+              borderWidth: 1,
+              borderColor: "rgba(255,255,255,0.1)",
+            }}
+          >
+            <Icon size={18} color="#fff" />
+            <Text style={{ color: "#fff", fontFamily: typography.fontFamilySemibold, fontSize: 12 }}>
+              {label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </LinearGradient>
+  );
+};
 
 export default BalanceCard;

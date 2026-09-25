@@ -37,31 +37,10 @@ const Wallet = () => {
     return (
       <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
         <WalletHeader />
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ padding: 20, paddingTop: 32, gap: 24 }}
-        >
-          <View
-            style={{
-              height: 200,
-              borderRadius: 28,
-              backgroundColor: "#e2e8f0",
-            }}
-          />
-          <View
-            style={{
-              height: 250,
-              borderRadius: 24,
-              backgroundColor: "#e2e8f0",
-            }}
-          />
-          <View
-            style={{
-              height: 300,
-              borderRadius: 24,
-              backgroundColor: "#e2e8f0",
-            }}
-          />
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 20 }}>
+          <View style={{ height: 190, borderRadius: 28, backgroundColor: "#e2e8f0" }} />
+          <View style={{ height: 220, borderRadius: 24, backgroundColor: "#e2e8f0" }} />
+          <View style={{ height: 260, borderRadius: 24, backgroundColor: "#e2e8f0" }} />
         </ScrollView>
       </View>
     );
@@ -72,18 +51,16 @@ const Wallet = () => {
       <WalletHeader />
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: 48, gap: 20 }}
+        contentContainerStyle={{ paddingTop: 4, paddingBottom: 48, gap: 22 }}
+        showsVerticalScrollIndicator={false}
       >
         <BalanceCard totalBalance={balance ?? 0} />
-
         <WalletCards
           wallets={wallets}
           splitConfig={splitConfig}
           onOpenEmergencyModal={() => setEmergencyModalVisible(true)}
         />
-
         <SpendingOverview />
-
         <RecentTransactions />
       </ScrollView>
 

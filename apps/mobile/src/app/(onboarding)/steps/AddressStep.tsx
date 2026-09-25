@@ -303,3 +303,5 @@ export function AddressStep({ onComplete }: { onComplete: () => void }) {
     </KeyboardAvoidingView>
   );
 }
+
+export default AddressStep;

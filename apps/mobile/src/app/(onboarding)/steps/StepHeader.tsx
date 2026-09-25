@@ -69,3 +69,5 @@ export function StepHeader({ step, total, title, subtitle }: StepHeaderProps) {
     </View>
   );
 }
+
+export default StepHeader;

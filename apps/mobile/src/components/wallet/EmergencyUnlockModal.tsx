@@ -9,6 +9,7 @@ import {
 import { useState } from "react";
 import { X, ShieldAlert, Unlock } from "lucide-react-native";
 import { SlideUpContainer } from "../SlideUpContainer";
+import { typography } from "@/constants/theme";
 
 interface Props {
   visible: boolean;
@@ -115,7 +116,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                 <Text
                   style={{
                     fontSize: 17,
-                    fontWeight: "800",
+                    fontFamily: typography.headingFont,
                     color: "#0f172a",
                     textAlign: "center",
                     marginBottom: 8,
@@ -126,6 +127,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                 <Text
                   style={{
                     fontSize: 13,
+                    fontFamily: typography.fontFamily,
                     color: "#475569",
                     textAlign: "center",
                     lineHeight: 19,
@@ -147,7 +149,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                   activeOpacity={0.85}
                 >
                   <Text
-                    style={{ color: "#fff", fontSize: 14, fontWeight: "700" }}
+                    style={{ color: "#fff", fontFamily: typography.fontFamilyBold, fontSize: 14 }}
                   >
                     Continue
                   </Text>
@@ -160,7 +162,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                 <Text
                   style={{
                     fontSize: 17,
-                    fontWeight: "800",
+                    fontFamily: typography.headingFont,
                     color: "#0f172a",
                     marginBottom: 14,
                   }}
@@ -181,6 +183,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                     borderRadius: 14,
                     padding: 14,
                     fontSize: 14,
+                    fontFamily: typography.fontFamily,
                     color: "#0f172a",
                     minHeight: 100,
                     textAlignVertical: "top",
@@ -192,7 +195,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                       fontSize: 11,
                       color: "#ef4444",
                       marginTop: 6,
-                      fontWeight: "600",
+                      fontFamily: typography.fontFamilySemibold,
                     }}
                   >
                     Please enter at least 10 characters
@@ -214,7 +217,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                       style={{
                         color: "#334155",
                         fontSize: 14,
-                        fontWeight: "700",
+                        fontFamily: typography.fontFamilyBold,
                       }}
                     >
                       Back
@@ -233,7 +236,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                     }}
                   >
                     <Text
-                      style={{ color: "#fff", fontSize: 14, fontWeight: "700" }}
+                      style={{ color: "#fff", fontFamily: typography.fontFamilyBold, fontSize: 14 }}
                     >
                       Continue
                     </Text>
@@ -247,7 +250,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                 <Text
                   style={{
                     fontSize: 17,
-                    fontWeight: "800",
+                    fontFamily: typography.headingFont,
                     color: "#0f172a",
                     marginBottom: 14,
                   }}
@@ -264,7 +267,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                     marginBottom: 14,
                   }}
                 >
-                  <Text style={{ fontSize: 13, color: "#334155" }}>
+                  <Text style={{ fontFamily: typography.fontFamily, fontSize: 13, color: "#334155" }}>
                     {reason.trim()}
                   </Text>
                 </View>
@@ -279,7 +282,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                   }}
                 >
                   <Text
-                    style={{ fontSize: 11, color: "#92400e", lineHeight: 16 }}
+                    style={{ fontFamily: typography.fontFamily, fontSize: 11, color: "#92400e", lineHeight: 16 }}
                   >
                     Unlocking gives you one withdrawal from this wallet. It will
                     lock again automatically after you use it.
@@ -302,7 +305,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                       style={{
                         color: "#334155",
                         fontSize: 14,
-                        fontWeight: "700",
+                        fontFamily: typography.fontFamilyBold,
                       }}
                     >
                       Back
@@ -326,7 +329,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                       <ActivityIndicator color="#fff" size="small" />
                     )}
                     <Text
-                      style={{ color: "#fff", fontSize: 14, fontWeight: "700" }}
+                      style={{ color: "#fff", fontFamily: typography.fontFamilyBold, fontSize: 14 }}
                     >
                       {submitting ? "Unlocking..." : "Confirm & Unlock"}
                     </Text>
@@ -353,7 +356,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                 <Text
                   style={{
                     fontSize: 17,
-                    fontWeight: "800",
+                    fontFamily: typography.headingFont,
                     color: "#0f172a",
                     textAlign: "center",
                     marginBottom: 8,
@@ -364,6 +367,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                 <Text
                   style={{
                     fontSize: 13,
+                    fontFamily: typography.fontFamily,
                     color: "#475569",
                     textAlign: "center",
                     marginBottom: 20,
@@ -375,6 +379,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                   <Text
                     style={{
                       fontSize: 11,
+                      fontFamily: typography.fontFamily,
                       color: "#94a3b8",
                       textTransform: "uppercase",
                       letterSpacing: 0.5,
@@ -392,7 +397,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                       padding: 14,
                     }}
                   >
-                    <Text style={{ fontSize: 13, color: "#334155" }}>
+                    <Text style={{ fontFamily: typography.fontFamily, fontSize: 13, color: "#334155" }}>
                       {submittedReason}
                     </Text>
                   </View>
@@ -408,7 +413,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                   }}
                 >
                   <Text
-                    style={{ color: "#fff", fontSize: 14, fontWeight: "700" }}
+                      style={{ color: "#fff", fontFamily: typography.fontFamilyBold, fontSize: 14 }}
                   >
                     Done
                   </Text>
