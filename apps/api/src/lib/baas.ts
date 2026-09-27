@@ -157,6 +157,19 @@ export async function getDepositAccount(anchorAccountId: string) {
     return res.data;
 }
 
+// Anchor: GET /api/v1/accounts/balance/:accountId
+// Returns { data: { availableBalance, ledgerBalance } } in kobo (lowest currency unit).
+// Used by the admin revenue panel to show the live REVENUE account balance alongside
+// internally-tracked fee totals, so reconciliation divergence is immediately visible.
+export async function getAccountBalance(
+  anchorAccountId: string,
+): Promise<{ availableBalance: number; ledgerBalance: number }> {
+  const res = await baasRequest(
+    "GET",
+    `/api/v1/accounts/balance/${anchorAccountId}`,
+  );
+  return res.data;
+}
 
 
 export async function getAccountNumber(anchorAccountId: string): Promise<AnchorAccountNumber> {

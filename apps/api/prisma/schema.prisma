@@ -305,3 +305,46 @@ model AutoContribution {
   @@index([goalId])
   @@map("auto_contributions")
 }
+
+// A PocketWise team member with access to the standalone admin panel
+// (apps/admin). Deliberately NOT the same table as User and NOT the same auth
+// system: tokens are signed with ADMIN_JWT_SECRET (a different secret to the
+// user-facing JWT_ACCESS_SECRET / JWT_REFRESH_SECRET pair), so a leaked admin
+// token can never be replayed against a user-facing endpoint, and vice versa.
+// There is no public signup for this model — accounts are created only by
+// prisma/create-admin.ts, run out-of-band by someone with database access.
+model AdminUser {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String          @unique
+  passwordHash String          @map("password_hash")
+  name         String
+  createdAt    DateTime        @default(now()) @map("created_at")
+  lastLoginAt  DateTime?       @map("last_login_at")
+  auditLogs    AdminAuditLog[]
+
+  @@map("admin_users")
+}
+
+// Append-only record of every sensitive action taken through the admin panel:
+// freezing/unfreezing a customer account, editing account metadata, and
+// viewing a customer's KYC detail. Written for ALL admins (no roles yet — the
+// team is 3 people), so a row answers "which admin did what, to whom, when"
+// without needing to correlate logs from several sources.
+//
+// Rows are never updated or deleted by the application. CASCADE on the admin
+// relation means deleting an AdminUser removes their trail too, which is why
+// deactivating an admin by deletion should not be a casual operation.
+model AdminAuditLog {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  adminUserId String    @map("admin_user_id") @db.Uuid
+  action      String
+  targetId    String?   @map("target_id")
+  metadata    Json?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@index([targetId])
+  @@index([action, createdAt])
+  @@map("admin_audit_logs")
+}

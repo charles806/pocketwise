@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 import { authService } from "../services/auth.service.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { safeRedis } from "../lib/redis.js";
-import { z } from "zod/v4";
+import { z } from "zod";
 
 const lookupQuerySchema = z.object({
   type: z.enum(["account", "phone", "username"]),

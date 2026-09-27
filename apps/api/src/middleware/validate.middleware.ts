@@ -1,9 +1,9 @@
 import { getErrorMessage } from "../utils/errors.js";
 import type { Request, Response, NextFunction } from "express";
 import { sendError } from "../utils/response.js";
-import { type ZodTypeAny } from "zod";
+import { z } from "zod";
 
-export const validate = (schema: ZodTypeAny) => {
+export const validate = (schema: z.ZodType) => {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
       // Determine if the schema is a "wrapped" schema (expecting body/query/params) 

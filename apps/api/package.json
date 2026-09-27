@@ -8,6 +8,7 @@
     "dev": "nodemon --watch src --ext ts,json --exec tsx src/server.ts",
     "start": "node dist/server.js",
     "check-types": "tsc --noEmit",
+    "admin:create": "tsx prisma/create-admin.ts",
     "test:jobs": "tsx scripts/test-jobs.ts",
     "test:anchor-customer": "tsx scripts/test-anchor-customer.ts",
     "test:anchor-transfer": "tsx scripts/test-anchor-transfer.ts",
@@ -34,7 +35,6 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.7.0",
     "@prisma/client": "^6.19.3",
     "@sentry/node": "^10.70.0",
     "@upstash/qstash": "^2.11.3",

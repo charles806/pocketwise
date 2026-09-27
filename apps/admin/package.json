@@ -1,0 +1,32 @@
+{
+  "name": "pocketwise-admin",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint --max-warnings 0",
+    "check-types": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/tailwind-config": "*",
+    "@repo/typescript-config": "*",
+    "@tanstack/react-query": "^5.101.0",
+    "lucide-react": "^1.7.0",
+    "next": "^16.2.3",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "recharts": "^2.15.0"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "*",
+    "@tailwindcss/postcss": "^4.2.2",
+    "@types/node": "^22.15.3",
+    "eslint": "^9.39.1",
+    "postcss": "^8.4.31",
+    "tailwindcss": "^4.2.2",
+    "typescript": "5.9.2"
+  }
+}

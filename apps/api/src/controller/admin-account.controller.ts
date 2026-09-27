@@ -6,6 +6,7 @@ import {
   updateDepositAccountMetadata,
 } from "../lib/baas.js";
 import prisma from "../lib/prisma.js";
+import { writeAudit } from "../services/admin-audit.service.js";
 
 export const freezeAccount = async (
   req: Request<{ accountId: string }>,
@@ -14,10 +15,11 @@ export const freezeAccount = async (
   try {
     const accountId = req.params.accountId as string;
     const { freezeReason, freezeDescription } = req.body;
+    const adminUserId = req.adminUser?.id!;
 
     const user = await prisma.user.findFirst({
       where: { baasAccountId: accountId },
-      select: { id: true, isFrozen: true },
+      select: { id: true, isFrozen: true, email: true },
     });
 
     if (!user) {
@@ -38,6 +40,19 @@ export const freezeAccount = async (
       data: { isFrozen: true },
     });
 
+    // Audit after success — must not throw, so we use the fire-and-forget wrapper
+    await writeAudit({
+      adminUserId,
+      action: "froze_account",
+      targetId: user.id,
+      metadata: {
+        reason: freezeReason,
+        description: freezeDescription,
+        anchorAccountId: accountId,
+        frozenAt: new Date().toISOString(),
+      },
+    });
+
     return sendSuccess(res, "Account frozen successfully", anchorResponse);
   } catch (error: any) {
     const status = error.statusCode || 500;
@@ -51,10 +66,11 @@ export const unfreezeAccount = async (
 ) => {
   try {
     const id = req.body.id as string;
+    const adminUserId = req.adminUser?.id!;
 
     const user = await prisma.user.findFirst({
       where: { baasAccountId: id },
-      select: { id: true, isFrozen: true },
+      select: { id: true, isFrozen: true, email: true },
     });
 
     if (!user) {
@@ -72,6 +88,16 @@ export const unfreezeAccount = async (
       data: { isFrozen: false },
     });
 
+    await writeAudit({
+      adminUserId,
+      action: "unfroze_account",
+      targetId: user.id,
+      metadata: {
+        anchorAccountId: id,
+        unfrozenAt: new Date().toISOString(),
+      },
+    });
+
     return sendSuccess(res, "Account unfrozen successfully", anchorResponse);
   } catch (error: any) {
     const status = error.statusCode || 500;
@@ -86,6 +112,7 @@ export const updateAccountMetadata = async (
   try {
     const accountId = req.params.accountId as string;
     const { metadata } = req.body;
+    const adminUserId = req.adminUser?.id!;
 
     const user = await prisma.user.findFirst({
       where: { baasAccountId: accountId },
@@ -97,6 +124,17 @@ export const updateAccountMetadata = async (
     }
 
     const anchorResponse = await updateDepositAccountMetadata(accountId, metadata);
+
+    await writeAudit({
+      adminUserId,
+      action: "updated_account_metadata",
+      targetId: user.id,
+      metadata: {
+        anchorAccountId: accountId,
+        fieldsUpdated: Object.keys(metadata),
+        updatedAt: new Date().toISOString(),
+      },
+    });
 
     return sendSuccess(res, "Account metadata updated successfully", anchorResponse);
   } catch (error: any) {

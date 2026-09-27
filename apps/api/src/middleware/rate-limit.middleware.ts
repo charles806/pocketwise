@@ -5,7 +5,7 @@ import { redis } from "../lib/redis.js";
 interface RateLimitConfig {
   windowMs: number;
   max: number;
-  keyBy: "ip" | "user" | "ip-and-user";
+  keyBy: "ip" | "user" | "admin" | "ip-and-user";
   keyFn?: (req: Request) => string | undefined;
   message?: string;
 }
@@ -87,6 +87,15 @@ export const rateLimit = (config: RateLimitConfig) => {
     if (config.keyBy === "user" || config.keyBy === "ip-and-user") {
       if (req.user?.id) {
         identifiers.push(`user:${req.user.id}`);
+      }
+    }
+    if (config.keyBy === "admin") {
+      if (req.adminUser?.id) {
+        identifiers.push(`admin:${req.adminUser.id}`);
+      } else if (config.keyFn) {
+        // Allow keyFn fallback for unauthenticated admin routes (login)
+        const customKey = config.keyFn(req);
+        if (customKey) identifiers.push(customKey);
       }
     }
     if (config.keyFn) {

@@ -23,9 +23,12 @@ import { checkRedisConnection } from "./lib/redis.js";
 import bankTransferRouter from "./routes/bank-transfer.routes.js";
 import kycRouter from "./routes/kyc.routes.js";
 import adminAccountRouter from "./routes/admin-account.routes.js";
+import adminAuthRouter from "./routes/admin-auth.routes.js";
+import adminRouter from "./routes/admin.routes.js";
 const PORT = process.env.PORT;
 const FRONTEND_URL = process.env.FRONTEND_URL;
 const MOBILE_URL = process.env.MOBILE_URL;
+const ADMIN_APP_URL = process.env.ADMIN_APP_URL;
 const app = express();
 app.use(
   helmet({
@@ -61,6 +64,7 @@ if (!FRONTEND_URL) {
 
 const allowedOrigins = [FRONTEND_URL];
 if (MOBILE_URL) allowedOrigins.push(MOBILE_URL);
+if (ADMIN_APP_URL) allowedOrigins.push(ADMIN_APP_URL);
 
 app.use(
   cors({
@@ -99,7 +103,9 @@ app.use("/api/v1/wallets/emergency-unlock", emergencyUnlockRouter);
 app.use("/api/v1/transfers/bank", bankTransferRouter);
 app.use("/api/v1/kyc", kycRouter);
 //Admin Routes
+app.use("/api/v1/admin/auth", adminAuthRouter);
 app.use("/api/v1/admin/accounts", adminAccountRouter);
+app.use("/api/v1/admin", adminRouter);
 //Internal Routes
 app.use("/api/internal/keep-alive", keepAliveRouter);
 

@@ -7,6 +7,14 @@ declare global {
                 iat?: number
                 exp?: number
             }
+            adminUser?: {
+                id: string
+                email: string
+                name: string
+                typ: "access" | "refresh"
+                iat?: number
+                exp?: number
+            }
         }
     }
 }

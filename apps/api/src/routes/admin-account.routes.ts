@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAdmin } from "../middleware/admin.middleware.js";
+import { requireAdminAuth } from "../middleware/admin-auth.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   freezeAccountSchema,
@@ -16,21 +16,21 @@ const adminAccountRouter = Router();
 
 adminAccountRouter.post(
   "/:accountId/freeze",
-  requireAdmin,
+  requireAdminAuth,
   validate(freezeAccountSchema),
   freezeAccount,
 );
 
 adminAccountRouter.post(
   "/unfreeze",
-  requireAdmin,
+  requireAdminAuth,
   validate(unfreezeAccountSchema),
   unfreezeAccount,
 );
 
 adminAccountRouter.patch(
   "/:accountId",
-  requireAdmin,
+  requireAdminAuth,
   validate(updateAccountMetadataSchema),
   updateAccountMetadata,
 );
