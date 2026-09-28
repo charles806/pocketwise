@@ -1,6 +1,11 @@
 import prisma from "../lib/prisma.js";
 import type { AdminUsersQueryInput } from "../validators/admin-query.validator.js";
 
+// Explicit allow-list of what the admin panel may ever see for a user.
+// Prisma throws on unknown keys in `select` even when set to `false`, so
+// the `false` entries below double as documentation of what is deliberately
+// excluded (secrets) rather than as a runtime guard — the real guard is that
+// a field is only ever sent if it is listed as `true` here.
 const USER_SELECT = {
   id: true,
   firstName: true,
@@ -12,7 +17,11 @@ const USER_SELECT = {
   kycTier: true,
   isFrozen: true,
   createdAt: true,
-  lastLoginAt: false,
+  // The Anchor/BaaS account id is what freeze/unfreeze operate on. Exposing
+  // it lets the UI show "no linked account" instead of failing opaquely.
+  baasAccountId: true,
+  // Deliberately never selected: passwordHash, transferPin, fcmToken,
+  // profilePicture, dateOfBirth.
   passwordHash: false,
   transferPin: false,
   fcmToken: false,

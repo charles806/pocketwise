@@ -11,6 +11,15 @@ interface RevenueGroupRow {
   txCount: number;
 }
 
+/**
+ * Fees are only counted once they have settled, so `settledFees` is a lower
+ * bound on what the platform has earned. The live REVENUE account balance, by
+ * contrast, is a *total* of everything held in that account — settled fees
+ * plus anything not yet allocated. The two are therefore not expected to be
+ * equal; the gap between them is what we report.
+ */
+const UNEXPLAINED_TOLERANCE_NAIRA = 0.01;
+
 function truncateDate(date: Date, groupBy: "day" | "week" | "month"): Date {
   const d = new Date(date);
   if (groupBy === "day") {
@@ -73,6 +82,7 @@ export const adminRevenueService = {
       a.period.localeCompare(b.period),
     );
 
+    // `totalFees` is in kobo (smallest unit); the UI converts to naira.
     const totalFees = trend.reduce((sum, row) => sum + row.totalFees, 0);
     const totalTxCount = trend.reduce((sum, row) => sum + row.txCount, 0);
 
@@ -82,7 +92,7 @@ export const adminRevenueService = {
 
     if (REVENUE_ACCOUNT_ID) {
       try {
-        const { availableBalance, ledgerBalance } =
+        const { availableBalance } =
           await getAccountBalance(REVENUE_ACCOUNT_ID);
         // availableBalance is in kobo → convert to naira
         liveBalance = availableBalance / 100;
@@ -95,7 +105,9 @@ export const adminRevenueService = {
         "ANCHOR_REVENUE_ACCOUNT_ID not configured — live balance unavailable";
     }
 
-    const delta =
+    // Both sides are naira. A positive gap means the account holds more than
+    // the fees we have booked; a negative one means it holds less.
+    const unexplained =
       liveBalance !== null ? liveBalance - totalFees / 100 : null;
 
     return {
@@ -106,8 +118,10 @@ export const adminRevenueService = {
       },
       liveBalance,
       liveBalanceError,
-      delta,
-      reconciled: delta !== null && Math.abs(delta) < 0.01,
+      // Named for what it actually is: the unexplained remainder, not a
+      // "delta" that invites the reader to assume the two sides must match.
+      unexplained,
+      reconciled: unexplained !== null && Math.abs(unexplained) < UNEXPLAINED_TOLERANCE_NAIRA,
     };
   },
 };

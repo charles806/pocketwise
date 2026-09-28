@@ -1,19 +1,33 @@
 import type { Request, Response } from "express";
-import { sendSuccess, sendError } from "../utils/response.js";
+import { sendSuccess } from "../utils/response.js";
 import { adminWaitlistService } from "../services/admin-waitlist.service.js";
 import { writeAudit } from "../services/admin-audit.service.js";
+import { sendAdminError } from "../utils/admin-error.js";
 
 export const listWaitlist = async (req: Request, res: Response) => {
   try {
     const result = await adminWaitlistService.list(req.query as any);
+
+    // As with the users list, only the first page is recorded so that paging
+    // through results does not flood the audit trail.
+    if (result.pagination.page === 1) {
+      await writeAudit({
+        adminUserId: req.adminUser?.id!,
+        action: "viewed_waitlist",
+        metadata: {
+          filters: {
+            q: (req.query as any).q ?? null,
+            isEligibleForBonus: (req.query as any).isEligibleForBonus ?? null,
+          },
+          resultCount: result.pagination.totalCount,
+          viewedAt: new Date().toISOString(),
+        },
+      });
+    }
+
     sendSuccess(res, "Waitlist fetched", result);
   } catch (error) {
-    const status = (error as any)?.statusCode || 500;
-    sendError(
-      res,
-      (error as Error).message || "Failed to fetch waitlist",
-      status,
-    );
+    sendAdminError(res, error, "Failed to fetch waitlist");
   }
 };
 
@@ -25,6 +39,8 @@ export const exportWaitlist = async (req: Request, res: Response) => {
       isEligibleForBonus,
     );
 
+    // Every export is audited, not just page 1 — it hands a full copy of the
+    // waitlist to whoever asked for it.
     await writeAudit({
       adminUserId: req.adminUser?.id!,
       action: "exported_waitlist",
@@ -41,11 +57,6 @@ export const exportWaitlist = async (req: Request, res: Response) => {
     );
     res.send(csv);
   } catch (error) {
-    const status = (error as any)?.statusCode || 500;
-    sendError(
-      res,
-      (error as Error).message || "Failed to export waitlist",
-      status,
-    );
+    sendAdminError(res, error, "Failed to export waitlist");
   }
 };

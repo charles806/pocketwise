@@ -74,25 +74,33 @@ export const adminTransactionsService = {
       prisma.transaction.count({ where: where as any }),
     ]);
 
-    // Compute totals for the filtered set
-    const allMatchingIds = await prisma.transaction.findMany({
+    // Totals for the whole filtered set, not just the current page.
+    //
+    // A single `groupBy` over status gives us the per-status counts and the
+    // amount sum in one round trip. The previous version loaded every matching
+    // row into memory to reduce it in JS, which grows without bound and would
+    // fall over on a real dataset.
+    const byStatus = await prisma.transaction.groupBy({
+      by: ["status"],
       where: where as any,
-      select: { id: true, type: true, status: true, amount: true },
+      _count: { _all: true },
+      _sum: { amount: true },
     });
 
-    const totalAmount = allMatchingIds.reduce(
-      (sum, t) => sum + Number(t.amount),
+    const countFor = (status: string): number =>
+      byStatus.find((row) => row.status === status)?._count._all ?? 0;
+
+    const totalAmount = byStatus.reduce(
+      (sum, row) => sum + Number(row._sum.amount ?? 0),
       0,
     );
-    const successCount = allMatchingIds.filter(
-      (t) => t.status === "success",
-    ).length;
-    const failedCount = allMatchingIds.filter(
-      (t) => t.status === "failed",
-    ).length;
-    const pendingCount = allMatchingIds.filter(
-      (t) => t.status === "pending",
-    ).length;
+
+    const summary = {
+      totalAmount,
+      successCount: countFor("success"),
+      failedCount: countFor("failed"),
+      pendingCount: countFor("pending"),
+    };
 
     return {
       transactions: transactions.map((t) => ({
@@ -105,12 +113,7 @@ export const adminTransactionsService = {
         totalCount,
         totalPages: Math.ceil(totalCount / limit),
       },
-      summary: {
-        totalAmount,
-        successCount,
-        failedCount,
-        pendingCount,
-      },
+      summary,
     };
   },
 };

@@ -62,9 +62,28 @@ if (!FRONTEND_URL) {
   throw new Error("FRONTEND_URL environment variable is required");
 }
 
-const allowedOrigins = [FRONTEND_URL];
-if (MOBILE_URL) allowedOrigins.push(MOBILE_URL);
-if (ADMIN_APP_URL) allowedOrigins.push(ADMIN_APP_URL);
+/**
+ * CORS allow-list.
+ *
+ * Each variable may hold a single origin or a comma-separated list, so a
+ * deployment can allow more than one admin host (e.g. a Vercel preview plus
+ * production) without a code change. Entries are trimmed and empty ones
+ * dropped so a trailing comma or a blank line in .env cannot smuggle in an
+ * empty origin, which the cors package treats as "reflect anything".
+ */
+function parseOrigins(value?: string): string[] {
+  if (!value) return [];
+  return value
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0);
+}
+
+const allowedOrigins = [
+  ...parseOrigins(FRONTEND_URL),
+  ...parseOrigins(MOBILE_URL),
+  ...parseOrigins(ADMIN_APP_URL),
+];
 
 app.use(
   cors({

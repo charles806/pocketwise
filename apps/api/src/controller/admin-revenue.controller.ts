@@ -1,7 +1,8 @@
 import type { Request, Response } from "express";
-import { sendSuccess, sendError } from "../utils/response.js";
+import { sendSuccess } from "../utils/response.js";
 import { adminRevenueService } from "../services/admin-revenue.service.js";
 import { writeAudit } from "../services/admin-audit.service.js";
+import { sendAdminError } from "../utils/admin-error.js";
 
 export const getRevenueSummary = async (req: Request, res: Response) => {
   try {
@@ -18,11 +19,6 @@ export const getRevenueSummary = async (req: Request, res: Response) => {
 
     sendSuccess(res, "Revenue summary fetched", result);
   } catch (error) {
-    const status = (error as any)?.statusCode || 500;
-    sendError(
-      res,
-      (error as Error).message || "Failed to fetch revenue summary",
-      status,
-    );
+    sendAdminError(res, error, "Failed to fetch revenue summary");
   }
 };
