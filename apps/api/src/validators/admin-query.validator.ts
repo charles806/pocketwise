@@ -23,7 +23,10 @@ export type PaginationInput = z.infer<typeof paginationSchema>;
 
 // ── Users ──────────────────────────────────────────────────────────────────
 export const adminUsersQuerySchema = paginationSchema.extend({
-  q: z.string().min(1).max(200).optional(),
+  q: z.preprocess(
+    (v) => (v === "" || v === undefined ? undefined : v),
+    z.string().min(1).max(200).optional(),
+  ),
   kycTier: z.coerce.number().int().min(0).max(3).optional(),
   isFrozen: z
     .enum(["true", "false"])
@@ -38,7 +41,10 @@ export type AdminUsersQueryInput = z.infer<typeof adminUsersQuerySchema>;
 // ── Transactions ───────────────────────────────────────────────────────────
 export const adminTransactionsQuerySchema = paginationSchema.extend({
   userId: z.string().uuid().optional(),
-  q: z.string().min(1).max(200).optional(),
+  q: z.preprocess(
+    (v) => (v === "" || v === undefined ? undefined : v),
+    z.string().min(1).max(200).optional(),
+  ),
   type: z
     .enum([
       "deposit",
@@ -74,14 +80,20 @@ export type AdminRevenueQueryInput = z.infer<typeof adminRevenueQuerySchema>;
 export const adminKycQuerySchema = paginationSchema.extend({
   tier: z.coerce.number().int().min(0).max(3).optional(),
   status: z.enum(["verified", "submitted", "not_started"]).optional(),
-  q: z.string().min(1).max(200).optional(),
+  q: z.preprocess(
+    (v) => (v === "" || v === undefined ? undefined : v),
+    z.string().min(1).max(200).optional(),
+  ),
 });
 
 export type AdminKycQueryInput = z.infer<typeof adminKycQuerySchema>;
 
 // ── Waitlist (admin list) ─────────────────────────────────────────────────
 export const adminWaitlistQuerySchema = paginationSchema.extend({
-  q: z.string().min(1).max(200).optional(),
+  q: z.preprocess(
+    (v) => (v === "" || v === undefined ? undefined : v),
+    z.string().min(1).max(200).optional(),
+  ),
   isEligibleForBonus: z
     .enum(["true", "false"])
     .optional()
