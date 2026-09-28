@@ -1,4 +1,12 @@
-@import "tailwindcss";
+/*
+ * Shared design tokens.
+ *
+ * This file deliberately does NOT `@import "tailwindcss"`. It is a token
+ * sheet, not an entry stylesheet: consumers import Tailwind themselves and
+ * then import this. Keeping the framework import in here made the file
+ * unresolvable, because Tailwind resolves an `@import` relative to the file
+ * that contains it and `packages/tailwind-config/` has no Tailwind installed.
+ */
 
 @theme {
   --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
