@@ -1,63 +1,87 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUsers, type UsersQuery } from "../../../lib/hooks";
-import { DataTable } from "../../../components/ui/DataTable";
+import { DataTable, type Column } from "../../../components/ui/DataTable";
 import { Pagination } from "../../../components/ui/Pagination";
 import { FilterBar, FilterSelect } from "../../../components/ui/FilterBar";
 import { Badge } from "../../../components/ui/Badge";
 import { formatDate } from "../../../lib/utils";
+import { useListState } from "../../../lib/use-list-state";
 import type { UserListItem } from "../../../lib/types";
 
-const columns = [
-  {
-    key: "name",
-    header: "Name",
-    render: (row: UserListItem) => (
-      <span className="font-medium text-text-primary">
-        {row.firstName} {row.lastName}
-      </span>
-    ),
-  },
-  { key: "email", header: "Email" },
-  { key: "phone", header: "Phone" },
-  { key: "accountNumber", header: "Account #" },
-  {
-    key: "kycTier",
-    header: "KYC",
-    render: (row: UserListItem) => (
-      <Badge variant={row.kycTier >= 2 ? "success" : row.kycTier >= 1 ? "warning" : "neutral"}>
-        Tier {row.kycTier}
-      </Badge>
-    ),
-  },
-  {
-    key: "isFrozen",
-    header: "Status",
-    render: (row: UserListItem) =>
-      row.isFrozen ? (
-        <Badge variant="error">Frozen</Badge>
-      ) : (
-        <Badge variant="success">Active</Badge>
-      ),
-  },
-  {
-    key: "createdAt",
-    header: "Joined",
-    render: (row: UserListItem) => (
-      <span className="text-text-secondary">{formatDate(row.createdAt)}</span>
-    ),
-  },
-];
+const DEFAULTS = {
+  page: "1",
+  limit: "25",
+  q: "",
+  kycTier: "",
+  isFrozen: "",
+};
 
+/**
+ * Filter and pagination state lives in the query string, so a filtered view
+ * can be shared with a colleague or bookmarked, and the browser back button
+ * steps through filter changes instead of leaving the page. It also keeps the
+ * client's page in step with the server's, which is what makes the API's
+ * page-1 audit gating meaningful.
+ */
 export default function UsersPage() {
   const router = useRouter();
-  const [query, setQuery] = useState<UsersQuery>({ page: 1, limit: 25 });
-  const { data, isLoading } = useUsers(query);
+  const { state, setParam, reset } = useListState(DEFAULTS);
+  const { data, isLoading, isFetching, error, refetch } = useUsers(
+    toQuery(state),
+  );
 
-  const update = (patch: Partial<UsersQuery>) =>
-    setQuery((prev) => ({ ...prev, ...patch, page: patch.page ?? 1 }));
+  const hasFilters = state.q !== "" || state.kycTier !== "" || state.isFrozen !== "";
+
+  const columns: Column<UserListItem>[] = [
+    {
+      key: "name",
+      header: "Name",
+      render: (row) => (
+        <span className="font-medium text-text-primary">
+          {row.firstName} {row.lastName}
+        </span>
+      ),
+    },
+    {
+      key: "email",
+      header: "Email",
+      // Long addresses are the first thing to blow out a narrow table.
+      className: "break-all",
+    },
+    { key: "phone", header: "Phone", hideBelow: "lg" },
+    { key: "accountNumber", header: "Account #", hideBelow: "xl" },
+    {
+      key: "kycTier",
+      header: "KYC",
+      render: (row) => (
+        <Badge
+          variant={row.kycTier >= 2 ? "success" : row.kycTier >= 1 ? "warning" : "neutral"}
+        >
+          Tier {row.kycTier}
+        </Badge>
+      ),
+    },
+    {
+      key: "isFrozen",
+      header: "Status",
+      render: (row) =>
+        row.isFrozen ? (
+          <Badge variant="error">Frozen</Badge>
+        ) : (
+          <Badge variant="success">Active</Badge>
+        ),
+    },
+    {
+      key: "createdAt",
+      header: "Joined",
+      hideBelow: "md",
+      render: (row) => (
+        <span className="text-text-secondary">{formatDate(row.createdAt)}</span>
+      ),
+    },
+  ];
 
   return (
     <div>
@@ -67,15 +91,15 @@ export default function UsersPage() {
       <div className="mt-6">
         <FilterBar
           searchPlaceholder="Search by email, phone, account…"
-          searchValue={query.q ?? ""}
-          onSearchChange={(q) => update({ q })}
+          searchValue={state.q}
+          onSearchChange={(q) => setParam("q", q)}
+          hasActiveFilters={hasFilters}
+          onClear={reset}
         >
           <FilterSelect
             label="KYC"
-            value={query.kycTier?.toString() ?? ""}
-            onChange={(v) =>
-              update({ kycTier: v ? Number(v) : undefined })
-            }
+            value={state.kycTier}
+            onChange={(v) => setParam("kycTier", v)}
             options={[
               { label: "All tiers", value: "" },
               { label: "Tier 0", value: "0" },
@@ -85,12 +109,8 @@ export default function UsersPage() {
           />
           <FilterSelect
             label="Status"
-            value={query.isFrozen?.toString() ?? ""}
-            onChange={(v) =>
-              update({
-                isFrozen: v === "" ? undefined : v === "true",
-              })
-            }
+            value={state.isFrozen}
+            onChange={(v) => setParam("isFrozen", v)}
             options={[
               { label: "All", value: "" },
               { label: "Active", value: "false" },
@@ -105,23 +125,74 @@ export default function UsersPage() {
           columns={columns}
           data={data?.users ?? []}
           loading={isLoading}
-          emptyMessage="No users match your filters."
+          error={errorMessage(error)}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+          emptyMessage="No users match these filters."
+          filtered={hasFilters}
           onRowClick={(row) => router.push(`/users/${row.id}`)}
           rowKey={(row) => row.id}
+          mobileCard={(row) => (
+            <div className="space-y-2">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-text-primary">
+                    {row.firstName} {row.lastName}
+                  </p>
+                  <p className="truncate text-sm text-text-secondary">
+                    {row.email}
+                  </p>
+                </div>
+                {row.isFrozen ? (
+                  <Badge variant="error">Frozen</Badge>
+                ) : (
+                  <Badge variant="success">Active</Badge>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+                <Badge
+                  variant={row.kycTier >= 2 ? "success" : row.kycTier >= 1 ? "warning" : "neutral"}
+                >
+                  Tier {row.kycTier}
+                </Badge>
+                {row.accountNumber && (
+                  <span className="tabular">{row.accountNumber}</span>
+                )}
+                <span>Joined {formatDate(row.createdAt)}</span>
+              </div>
+            </div>
+          )}
         />
       </div>
 
       {data?.pagination && (
-        <div className="mt-2">
+        <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[var(--shadow-card)]">
           <Pagination
             page={data.pagination.page}
             totalPages={data.pagination.totalPages}
             totalCount={data.pagination.totalCount}
             limit={data.pagination.limit}
-            onPageChange={(p) => update({ page: p })}
+            onPageChange={(p) => setParam("page", String(p))}
+            onLimitChange={(n) => setParam("limit", String(n))}
           />
         </div>
       )}
     </div>
   );
+}
+
+function toQuery(state: typeof DEFAULTS): UsersQuery {
+  return {
+    page: Number(state.page),
+    limit: Number(state.limit),
+    q: state.q || undefined,
+    kycTier: state.kycTier === "" ? undefined : Number(state.kycTier),
+    isFrozen:
+      state.isFrozen === "" ? undefined : state.isFrozen === "true",
+  };
+}
+
+function errorMessage(error: unknown): string | null {
+  if (!error) return null;
+  return error instanceof Error ? error.message : "Could not load users.";
 }

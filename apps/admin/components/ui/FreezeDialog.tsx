@@ -1,134 +1,182 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Dialog } from "./Dialog";
+import {
+  FREEZE_REASONS,
+  FREEZE_REASON_LABELS,
+  type FreezeReason,
+} from "../../lib/types";
 
 interface FreezeDialogProps {
   open: boolean;
-  accountName: string;
-  accountEmail: string;
-  action: "freeze" | "unfreeze";
-  loading?: boolean;
-  onConfirm: () => void;
   onClose: () => void;
+  onConfirm: (input: {
+    freezeReason: FreezeReason;
+    freezeDescription: string;
+  }) => void;
+  userName: string;
+  busy?: boolean;
+  error?: string | null;
 }
 
+/** Case-sensitive, matching the word shown in the prompt. */
+const CONFIRM_WORD = "FREEZE";
+
+/**
+ * Freezing a customer's account is not reversible from this screen, so it
+ * requires a typed confirmation and, new in this pass, a structured reason.
+ * The reason is not decoration: it is stored and audited, and it is the only
+ * record of *why* an account was frozen once the operator's session is gone.
+ */
 export function FreezeDialog({
   open,
-  accountName,
-  accountEmail,
-  action,
-  loading,
-  onConfirm,
   onClose,
+  onConfirm,
+  userName,
+  busy,
+  error,
 }: FreezeDialogProps) {
-  const [confirmText, setConfirmText] = useState("");
-  const cancelRef = useRef<HTMLButtonElement>(null);
-  const isFreeze = action === "freeze";
-  const expected = isFreeze ? "FREEZE" : accountName;
-  const canConfirm = confirmText === expected;
+  const [reason, setReason] = useState<FreezeReason | "">("");
+  const [description, setDescription] = useState("");
+  const [typed, setTyped] = useState("");
+  const [touched, setTouched] = useState(false);
+  const panelRef = useRef<HTMLFormElement>(null);
 
+  // Reset on open so a previous attempt's values never carry over.
   useEffect(() => {
     if (open) {
-      setConfirmText("");
-      cancelRef.current?.focus();
+      setReason("");
+      setDescription("");
+      setTyped("");
+      setTouched(false);
     }
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [open, onClose]);
+  const descriptionError =
+    touched && description.trim().length > 0 && description.trim().length < 10
+      ? "Give at least a sentence (10 characters) so this is auditable later."
+      : null;
 
-  if (!open) return null;
+  const typedMatches = typed === CONFIRM_WORD;
+  const canSubmit = reason !== "" && description.trim().length >= 10 && typedMatches;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in">
-      <div
-        className="absolute inset-0 bg-black/40"
-        onClick={onClose}
-      />
-      <div
-        className="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6 animate-zoom-in"
-        role="alertdialog"
-        aria-labelledby="freeze-dialog-title"
-        aria-describedby="freeze-dialog-desc"
-      >
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors"
-        >
-          <X size={18} />
-        </button>
-
-        <h2
-          id="freeze-dialog-title"
-          className="text-lg font-bold text-text-primary font-jakarta pr-8"
-        >
-          {isFreeze ? "Freeze" : "Unfreeze"} account?
-        </h2>
-
-        <div className="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-100">
-          <p className="text-sm font-semibold text-text-primary">
-            {accountName}
-          </p>
-          <p className="text-xs text-text-secondary mt-0.5">{accountEmail}</p>
-        </div>
-
-        <p
-          id="freeze-dialog-desc"
-          className="mt-3 text-sm text-text-secondary leading-relaxed"
-        >
-          {isFreeze
-            ? "This will immediately suspend all transactions. The account holder will lose access until unfrozen."
-            : "This will restore full access to the account. The account holder will be able to transact immediately."}
-        </p>
-
-        {isFreeze && (
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-text-primary mb-1.5">
-              Type <span className="font-mono font-bold">FREEZE</span> to
-              confirm
-            </label>
-            <input
-              type="text"
-              value={confirmText}
-              onChange={(e) => setConfirmText(e.target.value)}
-              placeholder="FREEZE"
-              className="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-text-primary placeholder:text-slate-400 focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-400/10 transition-all"
-            />
-          </div>
-        )}
-
-        <div className="mt-6 flex justify-end gap-3">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      busy={busy}
+      tone="danger"
+      title="Freeze this account?"
+      description={`${userName} will not be able to move money until an admin unfreezes the account.`}
+      footer={
+        <>
           <button
-            ref={cancelRef}
+            type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-text-secondary hover:bg-slate-100 transition-colors"
+            disabled={busy}
+            className="btn-secondary"
           >
             Cancel
           </button>
           <button
-            onClick={onConfirm}
-            disabled={isFreeze ? !canConfirm : false}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-              isFreeze
-                ? "bg-rose-500 hover:bg-rose-600"
-                : "bg-primary hover:bg-primary-dark"
-            }`}
+            type="submit"
+            form="freeze-form"
+            disabled={!canSubmit || busy}
+            className="btn-danger"
           >
-            {loading
-              ? "Working…"
-              : isFreeze
-                ? "Freeze Account"
-                : "Unfreeze Account"}
+            {busy ? "Freezing…" : "Freeze account"}
           </button>
+        </>
+      }
+    >
+      <form
+        id="freeze-form"
+        ref={panelRef}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setTouched(true);
+          if (!canSubmit || busy) return;
+          onConfirm({ freezeReason: reason as FreezeReason, freezeDescription: description.trim() });
+        }}
+        className="space-y-4 pb-4"
+      >
+        <div>
+          <label
+            htmlFor="freeze-reason"
+            className="block text-sm font-medium text-text-primary"
+          >
+            Reason <span className="text-red-600">*</span>
+          </label>
+          <select
+            id="freeze-reason"
+            required
+            value={reason}
+            onChange={(e) => setReason(e.target.value as FreezeReason)}
+            className="input mt-1.5"
+          >
+            <option value="">Select a reason…</option>
+            {FREEZE_REASONS.map((r) => (
+              <option key={r} value={r}>
+                {FREEZE_REASON_LABELS[r]}
+              </option>
+            ))}
+          </select>
         </div>
-      </div>
-    </div>
+
+        <div>
+          <label
+            htmlFor="freeze-description"
+            className="block text-sm font-medium text-text-primary"
+          >
+            What happened? <span className="text-red-600">*</span>
+          </label>
+          <textarea
+            id="freeze-description"
+            required
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            onBlur={() => setTouched(true)}
+            placeholder="e.g. Multiple failed verifications followed by a transfer to a known mule account."
+            aria-describedby={descriptionError ? "freeze-description-error" : undefined}
+            aria-invalid={Boolean(descriptionError)}
+            className="input mt-1.5 resize-y"
+          />
+          {descriptionError && (
+            <p
+              id="freeze-description-error"
+              className="mt-1.5 text-sm text-red-600"
+            >
+              {descriptionError}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="freeze-confirm"
+            className="block text-sm font-medium text-text-primary"
+          >
+            Type <span className="font-mono font-bold text-red-600">{CONFIRM_WORD}</span> to confirm
+          </label>
+          <input
+            id="freeze-confirm"
+            required
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            className="input mt-1.5 font-mono"
+          />
+        </div>
+
+        {error && (
+          <p role="alert" className="text-sm font-medium text-red-600">
+            {error}
+          </p>
+        )}
+      </form>
+    </Dialog>
   );
 }

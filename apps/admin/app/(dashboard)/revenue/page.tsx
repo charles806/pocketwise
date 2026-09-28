@@ -13,7 +13,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { DollarSign, Banknote, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { DollarSign, Banknote, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 
 const groupByOptions = [
   { label: "Daily", value: "day" },
@@ -52,18 +52,18 @@ export default function RevenuePage() {
           icon={<Banknote size={18} className="text-primary" />}
         />
         <StatCard
-          label="Live Balance"
-          value={data?.liveBalance != null ? formatNaira(data.liveBalance) : "N/A"}
+          label="Funds in Revenue Account"
+          hint="Live total held in the provider account, not an amount owed to PocketWise."
+          value={data?.liveBalance != null ? formatNaira(data.liveBalance) : "Unavailable"}
           icon={<Banknote size={18} className="text-emerald-500" />}
         />
         <StatCard
-          label="Reconciliation"
+          label="Unallocated"
+          hint="Balance minus fees already settled. Expected to be non-zero in normal operation."
           value={
-            data?.liveBalance == null
-              ? "N/A"
-              : data.reconciled
-                ? "Matched"
-                : "Divergent"
+            data?.unexplained != null
+              ? formatNaira(data.unexplained)
+              : "Unavailable"
           }
           icon={
             data?.reconciled ? (
@@ -75,28 +75,38 @@ export default function RevenuePage() {
         />
       </div>
 
-      {/* Divergence banner */}
-      {data?.liveBalance != null && !data.reconciled && (
-        <div className="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
-          <AlertTriangle size={18} className="text-amber-500 mt-0.5 flex-shrink-0" />
-          <div>
-            <p className="text-sm font-semibold text-amber-800">
-              Revenue divergence detected
-            </p>
-            <p className="text-sm text-amber-700 mt-1">
-              Calculated fees (
-              {formatNaira((data.summary.totalFees / 100))}) differ from live
-              Anchor balance ({formatNaira(data.liveBalance)}) by{" "}
-              {formatNaira(Math.abs(data.delta ?? 0))}.
-            </p>
-          </div>
+      {/*
+        The two figures are not expected to agree. Settled fees are a lower
+        bound on what the revenue account holds, so a non-zero gap is the normal
+        state and must not read as an incident. It is shown for context, not
+        as an alarm.
+      */}
+      {data?.liveBalanceError && (
+        <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+          <Info size={18} className="text-slate-400 mt-0.5 flex-shrink-0" />
+          <p className="text-sm text-text-secondary">{data.liveBalanceError}</p>
         </div>
       )}
 
-      {data?.liveBalanceError && (
+      {data?.liveBalance != null && (
         <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
-          <AlertTriangle size={18} className="text-slate-400 mt-0.5 flex-shrink-0" />
-          <p className="text-sm text-text-secondary">{data.liveBalanceError}</p>
+          <Info size={18} className="text-slate-400 mt-0.5 flex-shrink-0" />
+          <p className="text-sm text-text-secondary">
+            Fees settled to date total{" "}
+            <span className="tabular font-medium text-text-primary">
+              {formatNaira(data.summary.totalFees / 100)}
+            </span>{" "}
+            and the revenue account currently holds{" "}
+            <span className="tabular font-medium text-text-primary">
+              {formatNaira(data.liveBalance)}
+            </span>
+            . The difference of{" "}
+            <span className="tabular font-medium text-text-primary">
+              {formatNaira(data.unexplained ?? 0)}
+            </span>{" "}
+            is money received but not yet allocated to a fee, which is expected
+            between settlements.
+          </p>
         </div>
       )}
 

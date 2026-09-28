@@ -11,6 +11,27 @@ export interface Pagination {
   totalPages: number;
 }
 
+// ── Account actions ─────────────────────────────────────────────────────────
+
+/** Mirrors FREEZE_REASONS in apps/api/src/validators/admin-account.validator.ts */
+export const FREEZE_REASONS = [
+  "FRAUD",
+  "SUSPICIOUS_ACTIVITY",
+  "REQUEST_OF_REGULATORY_AUTHORITY",
+  "USER_REQUEST",
+  "OTHER",
+] as const;
+
+export type FreezeReason = (typeof FREEZE_REASONS)[number];
+
+export const FREEZE_REASON_LABELS: Record<FreezeReason, string> = {
+  FRAUD: "Fraud",
+  SUSPICIOUS_ACTIVITY: "Suspicious activity",
+  REQUEST_OF_REGULATORY_AUTHORITY: "Regulatory request",
+  USER_REQUEST: "User request",
+  OTHER: "Other",
+};
+
 // ── Users ────────────────────────────────────────────────────────────────────
 
 export interface UserListItem {
@@ -42,6 +63,8 @@ export interface UserDetail {
   kycTier: number;
   isFrozen: boolean;
   createdAt: string;
+  /** Provider account id. null when the user has no linked deposit account. */
+  baasAccountId: string | null;
   addressLine1: string | null;
   addressLine2: string | null;
   city: string | null;
@@ -140,9 +163,15 @@ export interface RevenueSummaryResponse {
     totalFees: number;
     totalTxCount: number;
   };
+  /** Total held in the REVENUE account, in naira. null when unavailable. */
   liveBalance: number | null;
   liveBalanceError: string | null;
-  delta: number | null;
+  /**
+   * liveBalance minus settled fees, in naira. The two are not expected to be
+   * equal: settled fees are a lower bound, the account total includes anything
+   * not yet allocated.
+   */
+  unexplained: number | null;
   reconciled: boolean;
 }
 

@@ -3,59 +3,58 @@
 import { useState } from "react";
 import { useWaitlist, type WaitlistQuery } from "../../../lib/hooks";
 import { apiFetch } from "../../../lib/api";
+import { useAdminAuth } from "../../../context/AdminAuthContext";
 import { useToast } from "../../../context/ToastContext";
-import { DataTable } from "../../../components/ui/DataTable";
+import { DataTable, type Column } from "../../../components/ui/DataTable";
 import { Pagination } from "../../../components/ui/Pagination";
 import { FilterBar } from "../../../components/ui/FilterBar";
 import { Badge } from "../../../components/ui/Badge";
 import { formatDate } from "../../../lib/utils";
+import { useListState } from "../../../lib/use-list-state";
 import { Download } from "lucide-react";
 import type { WaitlistEntry } from "../../../lib/types";
 
-const columns = [
-  { key: "email", header: "Email" },
-  {
-    key: "isEligibleForBonus",
-    header: "Bonus Eligible",
-    render: (row: WaitlistEntry) =>
-      row.isEligibleForBonus ? (
-        <Badge variant="success">Yes</Badge>
-      ) : (
-        <Badge variant="neutral">No</Badge>
-      ),
-  },
-  {
-    key: "createdAt",
-    header: "Joined",
-    render: (row: WaitlistEntry) => (
-      <span className="text-text-secondary">{formatDate(row.createdAt)}</span>
-    ),
-  },
-];
+const DEFAULTS = {
+  page: "1",
+  limit: "25",
+  q: "",
+  isEligibleForBonus: "",
+};
 
 export default function WaitlistPage() {
   const { toast } = useToast();
-  const [query, setQuery] = useState<WaitlistQuery>({ page: 1, limit: 25 });
-  const { data, isLoading } = useWaitlist(query);
+  const { accessToken } = useAdminAuth();
+  const { state, setParam, reset } = useListState(DEFAULTS);
+  const { data, isLoading, isFetching, error, refetch } = useWaitlist(
+    toQuery(state),
+  );
   const [exporting, setExporting] = useState(false);
 
-  const update = (patch: Partial<WaitlistQuery>) =>
-    setQuery((prev) => ({ ...prev, ...patch, page: patch.page ?? 1 }));
+  const hasFilters = state.q !== "" || state.isEligibleForBonus !== "";
 
   const handleExport = async () => {
     setExporting(true);
     try {
       const params = new URLSearchParams();
-      if (query.q) params.set("q", query.q);
-      if (query.isEligibleForBonus !== undefined)
-        params.set("isEligibleForBonus", String(query.isEligibleForBonus));
+      if (state.q) params.set("q", state.q);
+      if (state.isEligibleForBonus !== "") {
+        params.set("isEligibleForBonus", state.isEligibleForBonus);
+      }
 
+      // The access token must be passed explicitly. This call was made
+      // without one, so the export always returned 401 and the UI reported
+      // only a generic "Export failed".
       const res = await apiFetch(
         `/api/v1/admin/waitlist/export?${params.toString()}`,
+        {},
+        accessToken,
       );
 
       if (!res.ok) {
-        toast("Export failed", "error");
+        const body = (await res.json().catch(() => null)) as {
+          message?: string;
+        } | null;
+        toast(body?.message ?? `Export failed (${res.status})`, "error");
         return;
       }
 
@@ -76,19 +75,49 @@ export default function WaitlistPage() {
     }
   };
 
+  const columns: Column<WaitlistEntry>[] = [
+    {
+      key: "email",
+      header: "Email",
+      render: (row) => (
+        <span className="font-medium text-text-primary">{row.email}</span>
+      ),
+    },
+    {
+      key: "isEligibleForBonus",
+      header: "Bonus Eligible",
+      render: (row) =>
+        row.isEligibleForBonus ? (
+          <Badge variant="success">Yes</Badge>
+        ) : (
+          <Badge variant="neutral">No</Badge>
+        ),
+    },
+    {
+      key: "createdAt",
+      header: "Joined",
+      render: (row) => (
+        <span className="text-text-secondary">{formatDate(row.createdAt)}</span>
+      ),
+    },
+  ];
+
   return (
     <div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="page-header">Waitlist</h1>
-          <p className="page-subheader">Pre-launch waitlist entries and bonus eligibility.</p>
+          <p className="page-subheader">
+            Pre-launch waitlist entries and bonus eligibility.
+          </p>
         </div>
         <button
+          type="button"
           onClick={handleExport}
           disabled={exporting}
-          className="btn-primary gap-2"
+          className="btn-primary self-start"
         >
-          <Download size={16} />
+          <Download size={16} aria-hidden="true" />
           {exporting ? "Exporting…" : "Export CSV"}
         </button>
       </div>
@@ -96,8 +125,10 @@ export default function WaitlistPage() {
       <div className="mt-6">
         <FilterBar
           searchPlaceholder="Search by email…"
-          searchValue={query.q ?? ""}
-          onSearchChange={(q) => update({ q })}
+          searchValue={state.q}
+          onSearchChange={(q) => setParam("q", q)}
+          hasActiveFilters={hasFilters}
+          onClear={reset}
         />
       </div>
 
@@ -106,22 +137,63 @@ export default function WaitlistPage() {
           columns={columns}
           data={data?.entries ?? []}
           loading={isLoading}
-          emptyMessage="No waitlist entries found."
+          error={errorMessage(error)}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+          emptyMessage="No waitlist entries match these filters."
+          filtered={hasFilters}
           rowKey={(row) => row.id}
+          mobileCard={(row) => (
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate font-medium text-text-primary">
+                  {row.email}
+                </p>
+                <p className="text-xs text-text-secondary">
+                  Joined {formatDate(row.createdAt)}
+                </p>
+              </div>
+              {row.isEligibleForBonus ? (
+                <Badge variant="success">Eligible</Badge>
+              ) : (
+                <Badge variant="neutral">Not eligible</Badge>
+              )}
+            </div>
+          )}
         />
       </div>
 
       {data?.pagination && (
-        <div className="mt-2">
+        <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[var(--shadow-card)]">
           <Pagination
             page={data.pagination.page}
             totalPages={data.pagination.totalPages}
             totalCount={data.pagination.totalCount}
             limit={data.pagination.limit}
-            onPageChange={(p) => update({ page: p })}
+            onPageChange={(p) => setParam("page", String(p))}
+            onLimitChange={(n) => setParam("limit", String(n))}
           />
         </div>
       )}
     </div>
   );
+}
+
+function toQuery(state: typeof DEFAULTS): WaitlistQuery {
+  return {
+    page: Number(state.page),
+    limit: Number(state.limit),
+    q: state.q || undefined,
+    isEligibleForBonus:
+      state.isEligibleForBonus === ""
+        ? undefined
+        : state.isEligibleForBonus === "true",
+  };
+}
+
+function errorMessage(error: unknown): string | null {
+  if (!error) return null;
+  return error instanceof Error
+    ? error.message
+    : "Could not load the waitlist.";
 }

@@ -2,9 +2,10 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAdminAuth } from "../context/AdminAuthContext";
-import { apiFetch } from "./api";
+import { apiFetch, apiJson } from "./api";
 import type {
   ApiResponse,
+  FreezeReason,
   UserListResponse,
   UserDetailResponse,
   TransactionListResponse,
@@ -18,12 +19,12 @@ import type {
 function useFetchJson() {
   const { accessToken } = useAdminAuth();
 
+  // `apiJson` throws an ApiError carrying the server's own message and status.
+  // The previous helper discarded both, so a rejected request surfaced as
+  // "Request failed: 400" and a 5xx as "Request failed: 500" — neither of
+  // which tells an admin anything actionable.
   return async function fetchJson<T>(path: string): Promise<T> {
-    const res = await apiFetch(path, {}, accessToken);
-    if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-    const body: ApiResponse<T> = await res.json();
-    if (!body.success) throw new Error(body.message);
-    return body.data;
+    return apiJson<T>(path, {}, accessToken);
   };
 }
 
@@ -152,40 +153,70 @@ export function useWaitlist(query: WaitlistQuery) {
 
 // ── Mutations ────────────────────────────────────────────────────────────────
 
+/**
+ * Both account mutations address the user by their internal UUID. The API
+ * resolves the provider's account id itself, so the panel never has to know
+ * about it and the two identifiers cannot drift apart.
+ */
+
+export interface FreezeInput {
+  userId: string;
+  freezeReason: FreezeReason;
+  freezeDescription: string;
+}
+
 export function useFreezeAccount() {
   const qc = useQueryClient();
   const { accessToken } = useAdminAuth();
   return useMutation({
-    mutationFn: async (accountId: string) => {
-      const res = await apiFetch(`/api/v1/admin/accounts/${accountId}/freeze`, {
-        method: "POST",
-      }, accessToken);
+    mutationFn: async ({ userId, freezeReason, freezeDescription }: FreezeInput) => {
+      const res = await apiFetch(
+        `/api/v1/admin/accounts/${userId}/freeze`,
+        {
+          method: "POST",
+          body: JSON.stringify({ freezeReason, freezeDescription }),
+        },
+        accessToken,
+      );
       const body = await res.json();
       if (!res.ok || !body.success) throw new Error(body.message);
       return body.data;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin", "users"] });
+      qc.invalidateQueries({ queryKey: ["admin", "kyc"] });
       qc.invalidateQueries({ queryKey: ["admin", "user"] });
     },
   });
+}
+
+export interface UnfreezeInput {
+  userId: string;
+  unfreezeReason?: string;
 }
 
 export function useUnfreezeAccount() {
   const qc = useQueryClient();
   const { accessToken } = useAdminAuth();
   return useMutation({
-    mutationFn: async (accountId: string) => {
-      const res = await apiFetch(`/api/v1/admin/accounts/unfreeze`, {
-        method: "POST",
-        body: JSON.stringify({ accountId }),
-      }, accessToken);
+    mutationFn: async ({ userId, unfreezeReason }: UnfreezeInput) => {
+      const res = await apiFetch(
+        `/api/v1/admin/accounts/${userId}/unfreeze`,
+        {
+          method: "POST",
+          body: JSON.stringify(
+            unfreezeReason ? { unfreezeReason } : {},
+          ),
+        },
+        accessToken,
+      );
       const body = await res.json();
       if (!res.ok || !body.success) throw new Error(body.message);
       return body.data;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin", "users"] });
+      qc.invalidateQueries({ queryKey: ["admin", "kyc"] });
       qc.invalidateQueries({ queryKey: ["admin", "user"] });
     },
   });

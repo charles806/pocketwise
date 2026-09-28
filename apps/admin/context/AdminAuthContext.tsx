@@ -1,4 +1,5 @@
 "use client";
+
 import {
   createContext,
   useContext,
@@ -6,6 +7,7 @@ import {
   useEffect,
   useCallback,
   useRef,
+  useMemo,
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
@@ -23,208 +25,357 @@ interface AdminAuthContextType {
   isLoading: boolean;
   setAuth: (token: string, adminData: Admin) => void;
   logout: () => void;
-  refreshSession: () => Promise<string | null>;
 }
+
+/** Access tokens live 15 minutes. Refresh a little before expiry. */
+const ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
+const REFRESH_AT_MS = 13 * 60 * 1000;
+
+/**
+ * Idle protection. An admin session is short-lived on purpose: an unattended
+ * machine should not keep a valid 7-day refresh token. The warning gives 60
+ * seconds of grace so a colleague stepping away briefly is not logged out.
+ */
+const IDLE_LIMIT_MS = 30 * 60 * 1000;
+const IDLE_WARNING_MS = 60 * 1000;
+
+const ADMIN_API_PREFIX = "/api/v1/admin/";
 
 const AdminAuthContext = createContext<AdminAuthContextType | undefined>(
   undefined,
 );
-
-const SESSION_COOKIE_NAME = "admin_session";
-const INACTIVITY_LIMIT = 15 * 60 * 1000; // 15 min, matches access token expiry
-
-function setSessionCookie() {
-  const date = new Date();
-  date.setTime(date.getTime() + INACTIVITY_LIMIT);
-  const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${SESSION_COOKIE_NAME}=true; path=/; expires=${date.toUTCString()}; SameSite=Lax${secure}`;
-}
-
-function clearSessionCookie() {
-  document.cookie = `${SESSION_COOKIE_NAME}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax`;
-}
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [idleWarning, setIdleWarning] = useState(false);
+
+  const idleDeadlineRef = useRef<number | null>(null);
+  const warningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const logoutTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const refreshInFlightRef = useRef<Promise<string | null> | null>(null);
+  const accessTokenRef = useRef<string | null>(null);
   const justAuthenticatedRef = useRef(false);
 
+  accessTokenRef.current = accessToken;
+
+  const clearIdleTimers = useCallback(() => {
+    if (warningTimerRef.current) clearTimeout(warningTimerRef.current);
+    if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
+    warningTimerRef.current = null;
+    logoutTimerRef.current = null;
+  }, []);
+
+  /**
+   * Full sign-out. Sends the request that blacklists the refresh token, which
+   * is what makes the boot-time silent refresh sign the *next* visitor out
+   * rather than restoring this session.
+   */
   const logout = useCallback(() => {
+    clearIdleTimers();
+    setIdleWarning(false);
     setAdmin(null);
     setAccessToken(null);
-    clearSessionCookie();
-    apiFetch("/api/v1/admin/auth/logout", { method: "POST" }).catch(
-      () => {},
-    );
+    accessTokenRef.current = null;
+    apiFetch("/api/v1/admin/auth/logout", { method: "POST" }).catch(() => {});
     router.push("/login");
-  }, [router]);
+  }, [router, clearIdleTimers]);
 
-  const inactivityRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /**
+   * Exchanges the httpOnly refresh cookie for a new access token. Callers
+   * share a single in-flight request so several 401s cannot rotate the refresh
+   * token more than once and invalidate themselves.
+   */
+  const refreshAccessToken = useCallback((): Promise<string | null> => {
+    if (refreshInFlightRef.current) return refreshInFlightRef.current;
 
-  const resetInactivityTimer = useCallback(() => {
-    if (inactivityRef.current) clearTimeout(inactivityRef.current);
-    inactivityRef.current = setTimeout(() => {
-      logout();
-    }, INACTIVITY_LIMIT);
-  }, [logout]);
-
-  const refreshSession = useCallback(async () => {
-    try {
-      const res = await apiFetch("/api/v1/admin/auth/refresh", {
-        method: "POST",
-      });
-
-      if (res.status === 401) {
-        logout();
-        return null;
-      }
-
-      if (!res.ok) return null;
-
-      const data = await res.json();
-
-      if (data.success && data.data?.accessToken) {
-        const freshToken = data.data.accessToken as string;
-        setAccessToken(freshToken);
-        setSessionCookie();
-
-        const meRes = await apiFetch(
-          "/api/v1/admin/auth/me",
-          {},
-          freshToken,
-        );
-
-        if (meRes.ok) {
-          const meData = await meRes.json();
-          if (meData.data) setAdmin(meData.data);
-        }
-
-        return freshToken;
-      }
-
-      logout();
-      return null;
-    } catch {
-      return null;
-    }
-  }, [logout]);
-
-  useEffect(() => {
-    const initAuth = async () => {
+    const run = (async (): Promise<string | null> => {
       try {
         const res = await apiFetch("/api/v1/admin/auth/refresh", {
           method: "POST",
         });
 
-        if (res.status === 401) {
-          router.push("/login");
-          setIsLoading(false);
-          return;
-        }
+        if (!res.ok) return null;
 
-        if (!res.ok) {
-          setIsLoading(false);
-          return;
-        }
+        const data = (await res.json()) as {
+          success?: boolean;
+          data?: { accessToken?: string };
+        };
 
-        const data = await res.json();
+        if (!data.success || !data.data?.accessToken) return null;
 
-        if (data.success && data.data?.accessToken) {
-          setAccessToken(data.data.accessToken);
-          setSessionCookie();
-
-          const meRes = await apiFetch(
-            "/api/v1/admin/auth/me",
-            {},
-            data.data.accessToken,
-          );
-
-          if (meRes.ok) {
-            const meData = await meRes.json();
-            if (meData.data) setAdmin(meData.data);
-          }
-        }
+        const fresh = data.data.accessToken;
+        setAccessToken(fresh);
+        accessTokenRef.current = fresh;
+        return fresh;
       } catch {
-        // Network error — don't redirect, user might refresh
+        return null;
       } finally {
-        setIsLoading(false);
+        refreshInFlightRef.current = null;
+      }
+    })();
+
+    refreshInFlightRef.current = run;
+    return run;
+  }, []);
+
+  // Boot: try to restore the session from the refresh cookie.
+  useEffect(() => {
+    let cancelled = false;
+
+    const initAuth = async () => {
+      try {
+        const token = await refreshAccessToken();
+        if (cancelled || !token) return;
+
+        const meRes = await apiFetch("/api/v1/admin/auth/me", {}, token);
+        if (!meRes.ok) return;
+
+        const meData = (await meRes.json()) as { data?: Admin };
+        if (!cancelled && meData.data) setAdmin(meData.data);
+      } catch {
+        // Network error — stay put rather than bouncing the user to /login.
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
     };
 
-    initAuth();
-  }, [router]);
+    void initAuth();
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshAccessToken]);
 
-  // Auto-redirect if session recovered and on login page
+  // Already signed in? Skip the login screen.
   useEffect(() => {
     if (!isLoading && admin && !justAuthenticatedRef.current) {
-      const path = window.location.pathname;
-      if (path === "/login") {
-        router.push("/users");
-      }
+      if (window.location.pathname === "/login") router.push("/users");
     }
   }, [admin, isLoading, router]);
 
   const setAuth = useCallback((token: string, adminData: Admin) => {
     justAuthenticatedRef.current = true;
     setAccessToken(token);
+    accessTokenRef.current = token;
     setAdmin(adminData);
-    setSessionCookie();
   }, []);
 
-  // Inactivity timer
+  // Proactive refresh, so an active session never hits a 401 in the first place.
   useEffect(() => {
     if (!accessToken) return;
-    resetInactivityTimer();
+    const timer = setTimeout(() => {
+      void refreshAccessToken();
+    }, REFRESH_AT_MS);
+    return () => clearTimeout(timer);
+  }, [accessToken, refreshAccessToken]);
 
-    const events = ["mousedown", "keydown", "touchstart", "scroll", "mousemove"];
+  /**
+   * Idle protection.
+   *
+   * The deadline is stored as a timestamp and the timers are derived from it,
+   * so a backgrounded tab that throttles `setTimeout` still signs out at the
+   * right moment instead of drifting or firing early.
+   */
+  const armIdleTimers = useCallback(() => {
+    if (warningTimerRef.current) clearTimeout(warningTimerRef.current);
+    if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
+
+    idleDeadlineRef.current = Date.now() + IDLE_LIMIT_MS;
+
+    warningTimerRef.current = setTimeout(() => {
+      setIdleWarning(true);
+    }, IDLE_LIMIT_MS - IDLE_WARNING_MS);
+
+    logoutTimerRef.current = setTimeout(() => {
+      // Idle for the full window: sign out for real and blacklist the token.
+      logout();
+    }, IDLE_LIMIT_MS);
+  }, [logout]);
+
+  const staySignedIn = useCallback(() => {
+    setIdleWarning(false);
+    armIdleTimers();
+  }, [armIdleTimers]);
+
+  useEffect(() => {
+    if (!accessToken) return;
+
+    armIdleTimers();
+
+    // No `mousemove`: a resting mouse should not keep a session alive, and
+    // firing an activity handler on every pixel is expensive.
+    const events: (keyof WindowEventMap)[] = [
+      "mousedown",
+      "keydown",
+      "touchstart",
+      "wheel",
+      "scroll",
+    ];
+
+    let lastHandled = 0;
     const handleActivity = () => {
-      setSessionCookie();
-      resetInactivityTimer();
+      // Throttle: some of these fire continuously (scroll, wheel).
+      const now = Date.now();
+      if (now - lastHandled < 1000) return;
+      lastHandled = now;
+      armIdleTimers();
     };
 
-    events.forEach((e) => window.addEventListener(e, handleActivity));
+    events.forEach((e) => window.addEventListener(e, handleActivity, { passive: true }));
     return () => {
-      if (inactivityRef.current) clearTimeout(inactivityRef.current);
+      clearIdleTimers();
       events.forEach((e) => window.removeEventListener(e, handleActivity));
     };
-  }, [accessToken, resetInactivityTimer]);
+  }, [accessToken, armIdleTimers, clearIdleTimers]);
 
-  // 401 interceptor
+  // A tab restored after being asleep has almost certainly idled out.
   useEffect(() => {
     if (!accessToken) return;
-    const originalFetch = window.fetch;
-
-    window.fetch = async (...args) => {
-      const response = await originalFetch(...args);
-      if (response.status === 401) {
-        const url =
-          typeof args[0] === "string"
-            ? args[0]
-            : args[0] instanceof Request
-              ? args[0].url
-              : "";
-        if (url.includes("/api/v1/admin/auth/refresh") || url.includes("/api/v1/admin/auth/me")) {
-          return response;
-        }
-        const pathname = window.location.pathname;
-        if (pathname !== "/login") logout();
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") return;
+      if (idleDeadlineRef.current && Date.now() > idleDeadlineRef.current) {
+        logout();
+      } else {
+        armIdleTimers();
       }
-      return response;
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [accessToken, armIdleTimers, logout]);
+
+  /**
+   * 401 handling, scoped to the admin API.
+   *
+   * Only /api/v1/admin/ URLs are considered, so a 401 from an unrelated
+   * endpoint can never sign an admin out. On a genuine admin 401 we attempt
+   * one silent refresh before giving up, which covers the case where the
+   * access token expired in the moments before the proactive timer fired.
+   */
+  useEffect(() => {
+    if (!accessToken) return;
+
+    const originalFetch = window.fetch.bind(window);
+
+    window.fetch = async (...args: Parameters<typeof fetch>) => {
+      const response = await originalFetch(...args);
+      if (response.status !== 401) return response;
+
+      const input = args[0];
+      const url =
+        typeof input === "string" ? input : input instanceof Request ? input.url : "";
+      if (!url.includes(ADMIN_API_PREFIX)) return response;
+      if (window.location.pathname === "/login") return response;
+
+      const fresh = await refreshAccessToken();
+      if (!fresh) {
+        logout();
+        return response;
+      }
+
+      // Replay the failed request once with the refreshed token. Re-fetching
+      // is the correct remedy for a 401: the server rejected the request
+      // because of the expired token, not because of anything about the
+      // request itself, and the token is not in the URL.
+      const replay: RequestInit = {
+        method: args[1]?.method ?? "GET",
+        headers: {
+          ...(args[1]?.headers as Record<string, string> | undefined),
+          Authorization: `Bearer ${fresh}`,
+        },
+        credentials: "include",
+      };
+      const body = args[1]?.body;
+      if (typeof body === "string") replay.body = body;
+
+      return originalFetch(url, replay);
     };
 
     return () => {
       window.fetch = originalFetch;
     };
-  }, [accessToken, logout]);
+  }, [accessToken, refreshAccessToken, logout]);
+
+  const value = useMemo(
+    () => ({ admin, accessToken, isLoading, setAuth, logout }),
+    [admin, accessToken, isLoading, setAuth, logout],
+  );
 
   return (
-    <AdminAuthContext.Provider
-      value={{ admin, accessToken, isLoading, setAuth, logout, refreshSession }}
-    >
+    <AdminAuthContext.Provider value={value}>
       {children}
+      {idleWarning && <IdleWarning onStay={staySignedIn} onSignOut={logout} />}
     </AdminAuthContext.Provider>
+  );
+}
+
+/**
+ * Idle sign-out warning. Rendered inline rather than in a dialog component so
+ * it cannot deadlock against the focus-trapped modal logic.
+ */
+function IdleWarning({
+  onStay,
+  onSignOut,
+}: {
+  onStay: () => void;
+  onSignOut: () => void;
+}) {
+  const stayRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    stayRef.current?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onStay();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onStay]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="idle-warning-title"
+      aria-describedby="idle-warning-desc"
+    >
+      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+        <h2
+          id="idle-warning-title"
+          className="text-lg font-bold text-text-primary"
+        >
+          Still there?
+        </h2>
+        <p
+          id="idle-warning-desc"
+          className="mt-2 text-sm text-text-secondary"
+        >
+          You&apos;ll be signed out in 60 seconds due to inactivity.
+        </p>
+        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="rounded-xl px-4 py-3 text-sm font-medium text-text-secondary transition-colors hover:bg-slate-100"
+          >
+            Sign out now
+          </button>
+          <button
+            type="button"
+            ref={stayRef}
+            onClick={onStay}
+            className="btn-primary"
+          >
+            Stay signed in
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 

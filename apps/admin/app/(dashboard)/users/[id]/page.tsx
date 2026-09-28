@@ -11,6 +11,7 @@ import { useToast } from "../../../../context/ToastContext";
 import { Badge } from "../../../../components/ui/Badge";
 import { DataTable } from "../../../../components/ui/DataTable";
 import { FreezeDialog } from "../../../../components/ui/FreezeDialog";
+import { ConfirmDialog } from "../../../../components/ui/ConfirmDialog";
 import { StatCard } from "../../../../components/ui/StatCard";
 import { formatDate, formatDateTime, formatNaira } from "../../../../lib/utils";
 import {
@@ -22,7 +23,13 @@ import {
   Snowflake,
   AlertTriangle,
 } from "lucide-react";
-import type { WalletBalance, KycRecord, TransactionListItem, AuditLogEntry } from "../../../../lib/types";
+import type {
+  WalletBalance,
+  KycRecord,
+  TransactionListItem,
+  AuditLogEntry,
+  FreezeReason,
+} from "../../../../lib/types";
 
 type Tab = "wallets" | "kyc" | "transactions" | "audit";
 
@@ -79,28 +86,40 @@ export default function UserDetailPage() {
   const { user, wallets, kycRecords, recentTransactions, auditLogs } = data;
   const isFrozen = user.isFrozen;
 
-  const handleFreeze = () => {
-    freezeMutation.mutate(id, {
-      onSuccess: () => {
-        toast("Account frozen successfully", "success");
-        setDialogOpen(false);
+  const handleFreeze = ({
+    freezeReason,
+    freezeDescription,
+  }: {
+    freezeReason: FreezeReason;
+    freezeDescription: string;
+  }) => {
+    freezeMutation.mutate(
+      { userId: id, freezeReason, freezeDescription },
+      {
+        onSuccess: () => {
+          toast("Account frozen successfully", "success");
+          setDialogOpen(false);
+        },
+        onError: (err: Error) => {
+          toast(err.message || "Failed to freeze account", "error");
+        },
       },
-      onError: (err: Error) => {
-        toast(err.message || "Failed to freeze account", "error");
-      },
-    });
+    );
   };
 
   const handleUnfreeze = () => {
-    unfreezeMutation.mutate(id, {
-      onSuccess: () => {
-        toast("Account unfrozen successfully", "success");
-        setDialogOpen(false);
+    unfreezeMutation.mutate(
+      { userId: id },
+      {
+        onSuccess: () => {
+          toast("Account unfrozen successfully", "success");
+          setDialogOpen(false);
+        },
+        onError: (err: Error) => {
+          toast(err.message || "Failed to unfreeze account", "error");
+        },
       },
-      onError: (err: Error) => {
-        toast(err.message || "Failed to unfreeze account", "error");
-      },
-    });
+    );
   };
 
   const openDialog = (action: "freeze" | "unfreeze") => {
@@ -343,13 +362,26 @@ export default function UserDetailPage() {
         </button>
       </div>
 
+      {/*
+        Freezing requires a reason and a typed confirmation; unfreezing is
+        reversible and a single confirmation is proportionate. They are
+        separate dialogs rather than one component with an `action` prop so
+        each can carry only the fields that actually apply to it.
+      */}
       <FreezeDialog
-        open={dialogOpen}
-        accountName={`${user.firstName} ${user.lastName}`}
-        accountEmail={user.email}
-        action={dialogAction}
-        loading={freezeMutation.isPending || unfreezeMutation.isPending}
-        onConfirm={dialogAction === "freeze" ? handleFreeze : handleUnfreeze}
+        open={dialogOpen && dialogAction === "freeze"}
+        userName={`${user.firstName} ${user.lastName}`}
+        busy={freezeMutation.isPending}
+        onConfirm={handleFreeze}
+        onClose={() => setDialogOpen(false)}
+      />
+      <ConfirmDialog
+        open={dialogOpen && dialogAction === "unfreeze"}
+        title="Unfreeze this account?"
+        description={`${user.firstName} ${user.lastName} will be able to move money again.`}
+        confirmLabel="Unfreeze account"
+        loading={unfreezeMutation.isPending}
+        onConfirm={handleUnfreeze}
         onClose={() => setDialogOpen(false)}
       />
     </div>
