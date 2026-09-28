@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAdminAuth } from "../context/AdminAuthContext";
 import { apiFetch } from "./api";
 import type {
   ApiResponse,
@@ -14,12 +15,16 @@ import type {
 
 // ── Query helpers ────────────────────────────────────────────────────────────
 
-async function fetchJson<T>(path: string): Promise<T> {
-  const res = await apiFetch(path);
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  const body: ApiResponse<T> = await res.json();
-  if (!body.success) throw new Error(body.message);
-  return body.data;
+function useFetchJson() {
+  const { accessToken } = useAdminAuth();
+
+  return async function fetchJson<T>(path: string): Promise<T> {
+    const res = await apiFetch(path, {}, accessToken);
+    if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+    const body: ApiResponse<T> = await res.json();
+    if (!body.success) throw new Error(body.message);
+    return body.data;
+  };
 }
 
 function qs(params: Record<string, string | number | boolean | undefined>): string {
@@ -43,6 +48,7 @@ export interface UsersQuery {
 }
 
 export function useUsers(query: UsersQuery) {
+  const fetchJson = useFetchJson();
   const q = qs({ page: 1, limit: 25, ...query });
   return useQuery({
     queryKey: ["admin", "users", query],
@@ -52,6 +58,7 @@ export function useUsers(query: UsersQuery) {
 }
 
 export function useUserDetail(id: string) {
+  const fetchJson = useFetchJson();
   return useQuery({
     queryKey: ["admin", "user", id],
     queryFn: () => fetchJson<UserDetailResponse>(`/api/v1/admin/users/${id}`),
@@ -75,6 +82,7 @@ export interface TransactionsQuery {
 }
 
 export function useTransactions(query: TransactionsQuery) {
+  const fetchJson = useFetchJson();
   const q = qs({ page: 1, limit: 25, ...query });
   return useQuery({
     queryKey: ["admin", "transactions", query],
@@ -93,6 +101,7 @@ export interface RevenueQuery {
 }
 
 export function useRevenueSummary(query: RevenueQuery) {
+  const fetchJson = useFetchJson();
   const q = qs({ groupBy: "day", ...query });
   return useQuery({
     queryKey: ["admin", "revenue", query],
@@ -112,6 +121,7 @@ export interface KycQuery {
 }
 
 export function useKycUsers(query: KycQuery) {
+  const fetchJson = useFetchJson();
   const q = qs({ page: 1, limit: 25, ...query });
   return useQuery({
     queryKey: ["admin", "kyc", query],
@@ -130,6 +140,7 @@ export interface WaitlistQuery {
 }
 
 export function useWaitlist(query: WaitlistQuery) {
+  const fetchJson = useFetchJson();
   const q = qs({ page: 1, limit: 25, ...query });
   return useQuery({
     queryKey: ["admin", "waitlist", query],
@@ -143,11 +154,12 @@ export function useWaitlist(query: WaitlistQuery) {
 
 export function useFreezeAccount() {
   const qc = useQueryClient();
+  const { accessToken } = useAdminAuth();
   return useMutation({
     mutationFn: async (accountId: string) => {
       const res = await apiFetch(`/api/v1/admin/accounts/${accountId}/freeze`, {
         method: "POST",
-      });
+      }, accessToken);
       const body = await res.json();
       if (!res.ok || !body.success) throw new Error(body.message);
       return body.data;
@@ -161,12 +173,13 @@ export function useFreezeAccount() {
 
 export function useUnfreezeAccount() {
   const qc = useQueryClient();
+  const { accessToken } = useAdminAuth();
   return useMutation({
     mutationFn: async (accountId: string) => {
       const res = await apiFetch(`/api/v1/admin/accounts/unfreeze`, {
         method: "POST",
         body: JSON.stringify({ accountId }),
-      });
+      }, accessToken);
       const body = await res.json();
       if (!res.ok || !body.success) throw new Error(body.message);
       return body.data;
