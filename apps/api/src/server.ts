@@ -28,7 +28,33 @@ import adminRouter from "./routes/admin.routes.js";
 const PORT = process.env.PORT;
 const FRONTEND_URL = process.env.FRONTEND_URL;
 const MOBILE_URL = process.env.MOBILE_URL;
-const ADMIN_APP_URL = process.env.ADMIN_APP_URL;
+
+// Validate required environment variables
+if (!FRONTEND_URL) {
+  throw new Error("FRONTEND_URL environment variable is required");
+}
+
+// SMTP configuration (for transactional emails via Zoho)
+const SMTP_HOST = process.env.SMTP_HOST;
+const SMTP_PORT = process.env.SMTP_PORT;
+const SMTP_USER = process.env.SMTP_USER;
+const SMTP_PASS = process.env.SMTP_PASS;
+
+if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) {
+  const missing = [];
+  if (!SMTP_HOST) missing.push("SMTP_HOST");
+  if (!SMTP_PORT) missing.push("SMTP_PORT");
+  if (!SMTP_USER) missing.push("SMTP_USER");
+  if (!SMTP_PASS) missing.push("SMTP_PASS");
+  console.warn(
+    `[Config] SMTP not fully configured (missing: ${missing.join(", ")}). Transactional emails will fail.`,
+  );
+  // Don't throw in development - allow running without SMTP for local dev
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(`SMTP configuration incomplete: ${missing.join(", ")} required`);
+  }
+}
+
 const app = express();
 app.use(
   helmet({
@@ -82,7 +108,6 @@ function parseOrigins(value?: string): string[] {
 const allowedOrigins = [
   ...parseOrigins(FRONTEND_URL),
   ...parseOrigins(MOBILE_URL),
-  ...parseOrigins(ADMIN_APP_URL),
 ];
 
 app.use(

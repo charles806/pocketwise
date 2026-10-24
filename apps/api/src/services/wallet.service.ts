@@ -525,7 +525,12 @@ export const bookTransferService = {
           amount,
           `${receiver.firstName} ${receiver.lastName}`,
         )
-        .catch(() => {});
+        .catch((error) => {
+          console.error(
+            `[sendToUser] notifyTransferFailed failed for user ${userId}:`,
+            error,
+          );
+        });
 
       cache.del(CACHE_KEYS.userWallets(userId));
 
@@ -729,7 +734,12 @@ export const bankTransferService = {
           data.amount,
           `${data.accountName} at ${bankName}`,
         )
-        .catch(() => {});
+        .catch((error) => {
+          console.error(
+            `[sendToBank] notifyTransferFailed failed for user ${userId}:`,
+            error,
+          );
+        });
 
       cache.del(CACHE_KEYS.userWallets(userId));
 

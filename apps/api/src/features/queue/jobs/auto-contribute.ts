@@ -72,7 +72,9 @@ export async function runAutoContribute(
   res: Response,
 ): Promise<void> {
   try {
-    const { goalId, userId, weekStart } = req.body as {
+    // Parse raw body (express.raw() is used for QStash signature verification)
+    const body = Buffer.isBuffer(req.body) ? JSON.parse(req.body.toString()) : req.body;
+    const { goalId, userId, weekStart } = body as {
       goalId?: string;
       userId?: string;
       weekStart?: string;
@@ -111,14 +113,11 @@ export async function runAutoContribute(
       weekStart,
     );
 
-    notificationService
-      .notifyAutoContribution(userId, goal.title, Number(goal.weeklyAmount))
-      .catch((error) => {
-        console.error(
-          `[AutoContribute] Notification failed for goal ${goalId}:`,
-          error,
-        );
-      });
+    await notificationService.notifyAutoContribution(
+      userId,
+      goal.title,
+      Number(goal.weeklyAmount),
+    );
 
     sendSuccess(
       res,

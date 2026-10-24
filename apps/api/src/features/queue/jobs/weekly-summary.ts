@@ -3,6 +3,7 @@ import prisma from "../../../lib/prisma.js";
 import { walletHelper } from "../../../helper/wallet-helpers.js";
 import { notificationService } from "../../notifications/notification.service.js";
 import { fcmMessaging } from "../../../lib/firebase.js";
+import { Sentry } from "../../../lib/sentry.js";
 import { sendError, sendSuccess } from "../../../utils/response.js";
 import {
   failureCallbackUrl,
@@ -72,7 +73,9 @@ export async function runWeeklySummary(
   res: Response,
 ): Promise<void> {
   try {
-    const { userIds, userId } = req.body as {
+    // Parse raw body (express.raw() is used for QStash signature verification)
+    const body = Buffer.isBuffer(req.body) ? JSON.parse(req.body.toString()) : req.body;
+    const { userIds, userId } = body as {
       userIds?: string[];
       userId?: string;
     };
@@ -139,6 +142,10 @@ async function processOneUser(
         `[WeeklySummary] FCM failed for user ${user.id}:`,
         error,
       );
+      Sentry.captureException(error, {
+        tags: { component: "weekly_summary", action: "fcm" },
+        extra: { userId: user.id },
+      });
     }
   }
 
@@ -150,6 +157,10 @@ async function processOneUser(
       `[WeeklySummary] Notify failed for user ${user.id}:`,
       error,
     );
+    Sentry.captureException(error, {
+      tags: { component: "weekly_summary", action: "notify" },
+      extra: { userId: user.id },
+    });
   }
 
   return { processed: true, channelsSent };
