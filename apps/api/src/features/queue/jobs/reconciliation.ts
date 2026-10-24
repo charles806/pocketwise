@@ -221,6 +221,10 @@ async function completePromoCredit(
         `[Reconciliation] notifyWaitlistBonus failed for user ${transaction.userId}:`,
         error,
       );
+      Sentry.captureException(error, {
+        tags: { component: "reconciliation", action: "notify_waitlist_bonus" },
+        extra: { userId: transaction.userId },
+      });
     });
 
   return "settled";

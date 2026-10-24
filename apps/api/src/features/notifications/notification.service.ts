@@ -5,6 +5,7 @@ import path from "path";
 import prisma from "../../lib/prisma.js";
 import { sendSavingsNotificationEmail } from "../../lib/mail.js";
 import { cache, CACHE_KEYS, TTL } from "../../lib/cache.js";
+import { Sentry } from "../../lib/sentry.js";
 
 const goalCreatedTemplateSource = fs.readFileSync(
   path.join(__dirname, "templates", "goal-created.hbs"),
@@ -93,41 +94,107 @@ interface NotificationInterface {
 
 export const notificationService = {
   async sendNotification(data: NotificationInterface) {
-    try {
-      const { userId, title, message, category, emailHtml, subject } = data;
+    const { userId, title, message, category, emailHtml, subject } = data;
+    const maxRetries = 3;
+    const baseDelay = 1000; // 1s, 2s, 4s
 
-      const user = await prisma.user.findUnique({
-        where: {
-          id: userId,
-        },
-        select: {
-          email: true,
-          firstName: true,
-        },
+    let user: { email: string; firstName: string | null } | null = null;
+
+    // First, get user info (no retry needed for this)
+    try {
+      user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true, firstName: true },
       });
 
       if (!user) {
         console.warn(`[Notification] User not found: ${userId}`);
         return;
       }
-
-      const result = await Promise.all([
-        prisma.notification.create({
-          data: {
-            userId: userId,
-            title: title,
-            message: message,
-            category: category,
-          },
-        }),
-        sendSavingsNotificationEmail(user.email, subject, emailHtml),
-      ]);
-
-      await cache.del(CACHE_KEYS.notifications(userId));
-      return result;
     } catch (error) {
-      console.error(`[Notification] Failed to send notification:`, error);
+      console.error(`[Notification] Failed to fetch user ${userId}:`, error);
+      Sentry.captureException(error, {
+        tags: { component: "notification", action: "fetch_user" },
+        extra: { userId },
+      });
+      return;
     }
+
+    // Create in-app notification first (no retry needed, it's DB write)
+    let notificationCreated = false;
+    try {
+      await prisma.notification.create({
+        data: {
+          userId,
+          title,
+          message,
+          category,
+        },
+      });
+      notificationCreated = true;
+    } catch (error) {
+      console.error(`[Notification] Failed to create in-app notification:`, error);
+      Sentry.captureException(error, {
+        tags: { component: "notification", action: "create_db" },
+        extra: { userId, title, category },
+      });
+      // Continue to try sending email even if DB write fails
+    }
+
+    // Send email with retry logic
+    let emailSent = false;
+    let lastError: Error | null = null;
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        await sendSavingsNotificationEmail(user.email, subject, emailHtml);
+        emailSent = true;
+        break;
+      } catch (error) {
+        lastError = error as Error;
+        const isLastAttempt = attempt === maxRetries;
+
+        console.error(
+          `[Notification] Email send attempt ${attempt}/${maxRetries} failed for user ${userId}:`,
+          error,
+        );
+
+        Sentry.captureException(error, {
+          level: isLastAttempt ? "error" : "warning",
+          tags: {
+            component: "notification",
+            action: "send_email",
+            attempt: String(attempt),
+            category,
+          },
+          extra: { userId, email: user.email, subject, title, attempt },
+        });
+
+        if (!isLastAttempt) {
+          const delay = baseDelay * Math.pow(2, attempt - 1);
+          await new Promise((resolve) => setTimeout(resolve, delay));
+        }
+      }
+    }
+
+    // Invalidate cache regardless of email result
+    try {
+      await cache.del(CACHE_KEYS.notifications(userId));
+    } catch (cacheError) {
+      console.warn(`[Notification] Cache invalidation failed for user ${userId}:`, cacheError);
+    }
+
+    // Log final result
+    if (!emailSent && lastError) {
+      console.error(
+        `[Notification] All ${maxRetries} email attempts failed for user ${userId}:`,
+        lastError,
+      );
+    } else if (emailSent) {
+      console.log(`[Notification] Email sent successfully to user ${userId} (${user.email})`);
+    }
+
+    return { notificationCreated, emailSent };
   },
 
   async notifyGoalCreated(

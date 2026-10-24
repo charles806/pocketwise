@@ -59,7 +59,9 @@ export async function runGoalCompletion(
   res: Response,
 ): Promise<void> {
   try {
-    const { goalId, userId } = req.body as {
+    // Parse raw body (express.raw() is used for QStash signature verification)
+    const body = Buffer.isBuffer(req.body) ? JSON.parse(req.body.toString()) : req.body;
+    const { goalId, userId } = body as {
       goalId?: string;
       userId?: string;
     };
