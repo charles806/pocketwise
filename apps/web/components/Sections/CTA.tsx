@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import {
   Rocket,
   Smartphone,
@@ -168,23 +169,28 @@ const socialPills = [
                   className="w-full pl-11 pr-4 py-4 text-sm font-medium text-white bg-white/10 border border-white/15 placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/60 focus:border-[#4f46e5]/60 transition-all rounded-xl"
                 />
               </div>
-              <motion.button
-                type="submit"
-                disabled={status === "loading"}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="btn-primary font-jakarta font-semibold text-sm px-6 py-4 rounded-xl whitespace-nowrap shrink-0 disabled:opacity-70 cursor-pointer flex items-center justify-center gap-2"
-                style={{ background: "#4f46e5" }}
-              >
-                {status === "loading" ? (
-                  <>
-                    <Loader2 size={18} className="animate-spin" />
-                    <span>Joining...</span>
-                  </>
-                ) : (
-                  "Join Waitlist"
-                )}
-              </motion.button>
+              <div className="flex flex-col items-center gap-1.5 shrink-0">
+                <motion.button
+                  type="submit"
+                  disabled={status === "loading"}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="btn-primary font-jakarta font-semibold text-sm px-6 py-4 rounded-xl whitespace-nowrap disabled:opacity-70 cursor-pointer flex items-center justify-center gap-2"
+                  style={{ background: "#4f46e5" }}
+                >
+                  {status === "loading" ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin" />
+                      <span>Joining...</span>
+                    </>
+                  ) : (
+                    "Join Waitlist"
+                  )}
+                </motion.button>
+                <span className="text-xs text-white/50">
+                  Get ₦1,000 credit on launch day
+                </span>
+              </div>
             </form>
           ) : (
             <motion.div
@@ -222,8 +228,17 @@ const socialPills = [
           )}
 
           {status !== "success" && (
+            // TODO: Replace [TODO: partner name] with the real custody partner name before launch.
             <p className="mt-4 text-white/40 text-xs">
-              ✓ No spam. Just your launch-day invite.
+              No spam. Your funds are held by Anchor, and we never
+              share your data. See our{" "}
+              <Link
+                href="/privacy"
+                className="underline underline-offset-2 hover:text-white/60 transition-colors"
+              >
+                Privacy Policy
+              </Link>
+              .
             </p>
           )}
         </motion.div>

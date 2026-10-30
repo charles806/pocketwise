@@ -73,6 +73,9 @@ export default function Header() {
                 <Sparkles className="w-4 h-4" />
                 Join Waitlist
               </a>
+              {/* <span className="hidden xl:inline-block self-center max-w-36 text-center text-[10px] leading-tight text-gray-400">
+                Get ₦1,000 credit on launch day
+              </span> */}
             </nav>
 
             {/* Mobile hamburger */}
@@ -109,7 +112,7 @@ export default function Header() {
             </a>
           ))}
         </nav>
-        <div className="mt-8">
+        <div className="mt-8 flex flex-col items-center gap-2">
           <a
             href="#waitlist"
             onClick={() => setMenuOpen(false)}
@@ -118,12 +121,27 @@ export default function Header() {
             <Sparkles className="w-4 h-4" />
             Join Waitlist →
           </a>
+          {/* <span className="text-xs text-gray-500">
+            Get ₦1,000 credit on launch day
+          </span> */}
         </div>
-        <div className="mt-auto pt-6 flex items-center justify-center gap-4 text-sm text-gray-500">
-          <Shield className="w-4 h-4" />
-          <span className="flex items-center gap-1">
-            CBN Licensed • NDIC Insured
-          </span>
+        <div className="mt-auto pt-6 flex flex-col items-center gap-3 text-sm text-gray-500">
+          {/* TODO: Confirm exact wording of this badge before launch. */}
+          <a
+            href="#security"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-1.5 hover:text-indigo-600 transition-colors"
+          >
+            <Shield className="w-4 h-4" />
+            <span>Funds held with Anchor, a CBN-licensed partner</span>
+          </a>
+          <Link
+            href="/team"
+            onClick={() => setMenuOpen(false)}
+            className="text-sm text-gray-500 hover:text-gray-900 transition-colors"
+          >
+            Meet the team →
+          </Link>
         </div>
       </div>
     </>

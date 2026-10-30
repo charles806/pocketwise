@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalDocument from "../../components/Legal/LegalDocument";
+import { COMPANY } from "../../libs/company";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | PocketWise",
@@ -15,7 +16,7 @@ const Page = () => (
     <div className="mt-10 text-base md:text-lg text-slate-600 leading-relaxed">
       <p className="mb-4">
         This Privacy Notice for{" "}
-        <strong className="text-slate-800">USEPOCKETWISE LTD</strong> (
+        <strong className="text-slate-800">NOMOS AI LIMITED</strong> (
         &apos;we&apos;, &apos;us&apos;, or &apos;our&apos;), describes how and
         why we might access, collect, store, use, and/or share (
         &apos;process&apos;) your personal information when you use our services
@@ -40,7 +41,7 @@ const Page = () => (
         </li>
         <li>
           Use Pocketwise. PocketWise is a personal finance app for Nigerian
-          youth aged 16-25. It automatically splits every deposit into four
+          youth aged 18-25. It automatically splits every deposit into four
           purpose-driven wallets: Spend (50%), Savings (30%), Emergency (10%),
           and Flex (10%). Users can set savings goals, make peer-to-peer
           transfers to other PocketWise users, send money to Nigerian bank
@@ -49,7 +50,7 @@ const Page = () => (
           birth, and government-issued ID (NIN) for identity verification.
           Financial transactions are processed through a licensed
           Banking-as-a-Service partner. The app is available on web and mobile.
-          The company is registered in Nigeria as USEPOCKETWISE LTD.
+          The company is registered in Nigeria as NOMOS AI LIMITED.
         </li>
         <li>
           Engage with us in other related ways, including any marketing or
@@ -58,11 +59,11 @@ const Page = () => (
       </ul>
       <p className="mb-4">
         <strong className="text-slate-800">Questions or concerns?</strong>{" "}
-        Reading this Privacy Notice will help you understand your privacy
-        rights and choices. We are responsible for making decisions about how
-        your personal information is processed. If you do not agree with our
-        policies and practices, please do not use our Services. If you still
-        have any questions or concerns, please contact us at{" "}
+        Reading this Privacy Notice will help you understand your privacy rights
+        and choices. We are responsible for making decisions about how your
+        personal information is processed. If you do not agree with our policies
+        and practices, please do not use our Services. If you still have any
+        questions or concerns, please contact us at{" "}
         <a
           href="mailto:support@pocketwise.xyz"
           className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
@@ -178,9 +179,9 @@ const Page = () => (
         in place to protect your personal information. However, no electronic
         transmission over the internet or information storage technology can be
         guaranteed to be 100% secure, so we cannot promise or guarantee that
-        hackers, cybercriminals, or other unauthorised third parties will not
-        be able to defeat our security and improperly collect, access, steal,
-        or modify your information. Learn more about{" "}
+        hackers, cybercriminals, or other unauthorised third parties will not be
+        able to defeat our security and improperly collect, access, steal, or
+        modify your information. Learn more about{" "}
         <a
           href="#infosafe"
           className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
@@ -381,12 +382,11 @@ const Page = () => (
         <li>biometric data</li>
       </ul>
       <p className="mb-4">
-        <strong className="text-slate-800">Payment Data.</strong> We may
-        collect data necessary to process your payment if you choose to make
-        purchases, such as your payment instrument number, and the security
-        code associated with your payment instrument. All payment data is
-        handled and stored by Anchor. You may find their privacy notice link(s)
-        here:{" "}
+        <strong className="text-slate-800">Payment Data.</strong> We may collect
+        data necessary to process your payment if you choose to make purchases,
+        such as your payment instrument number, and the security code associated
+        with your payment instrument. All payment data is handled and stored by
+        Anchor. You may find their privacy notice link(s) here:{" "}
         <a
           href="https://getanchor.co/privacy-policy.html"
           target="_blank"
@@ -398,17 +398,17 @@ const Page = () => (
         .
       </p>
       <p className="mb-4">
-        <strong className="text-slate-800">Application Data.</strong> If you
-        use our application(s), we also may collect the following information
-        if you choose to provide us with access or permission:
+        <strong className="text-slate-800">Application Data.</strong> If you use
+        our application(s), we also may collect the following information if you
+        choose to provide us with access or permission:
       </p>
       <ul className="list-disc pl-5 mb-4 space-y-2">
         <li>
           <em>Mobile Device Access.</em> We may request access or permission to
           certain features from your mobile device, including your mobile
-          device&apos;s camera, sms messages, and other features. If you wish
-          to change our access or permissions, you may do so in your
-          device&apos;s settings.
+          device&apos;s camera, sms messages, and other features. If you wish to
+          change our access or permissions, you may do so in your device&apos;s
+          settings.
         </li>
         <li>
           <em>Push Notifications.</em> We may request to send you push
@@ -435,8 +435,8 @@ const Page = () => (
         <em>
           <strong className="text-slate-800">In Short:</strong> Some information
           — such as your Internet Protocol (IP) address and/or browser and
-          device characteristics — is collected automatically when you visit
-          our Services.
+          device characteristics — is collected automatically when you visit our
+          Services.
         </em>
       </p>
       <p className="mb-4">
@@ -444,11 +444,11 @@ const Page = () => (
         navigate the Services. This information does not reveal your specific
         identity (like your name or contact information) but may include device
         and usage information, such as your IP address, browser and device
-        characteristics, operating system, language preferences, referring
-        URLs, device name, country, location, information about how and when
-        you use our Services, and other technical information. This information
-        is primarily needed to maintain the security and operation of our
-        Services, and for our internal analytics and reporting purposes.
+        characteristics, operating system, language preferences, referring URLs,
+        device name, country, location, information about how and when you use
+        our Services, and other technical information. This information is
+        primarily needed to maintain the security and operation of our Services,
+        and for our internal analytics and reporting purposes.
       </p>
       <p className="mb-4">
         Like many businesses, we also collect information through cookies and
@@ -459,15 +459,15 @@ const Page = () => (
         <li>
           <em>Log and Usage Data.</em> Log and usage data is service-related,
           diagnostic, usage, and performance information our servers
-          automatically collect when you access or use our Services and which
-          we record in log files. Depending on how you interact with us, this
-          log data may include your IP address, device information, browser
-          type, and settings and information about your activity in the
-          Services (such as the date/time stamps associated with your usage,
-          pages and files viewed, searches, and other actions you take such as
-          which features you use), device event information (such as system
-          activity, error reports (sometimes called &apos;crash dumps&apos;),
-          and hardware settings).
+          automatically collect when you access or use our Services and which we
+          record in log files. Depending on how you interact with us, this log
+          data may include your IP address, device information, browser type,
+          and settings and information about your activity in the Services (such
+          as the date/time stamps associated with your usage, pages and files
+          viewed, searches, and other actions you take such as which features
+          you use), device event information (such as system activity, error
+          reports (sometimes called &apos;crash dumps&apos;), and hardware
+          settings).
         </li>
       </ul>
 
@@ -489,11 +489,11 @@ const Page = () => (
         and services to you and update our records, we may obtain information
         about you from other sources, such as public databases, joint marketing
         partners, affiliate programs, data providers, and from other third
-        parties. This information includes mailing addresses, job titles,
-        email addresses, phone numbers, intent data (or user behaviour data),
-        Internet Protocol (IP) addresses, social media profiles, social media
-        URLs, and custom profiles, for purposes of targeted advertising and
-        event promotion.
+        parties. This information includes mailing addresses, job titles, email
+        addresses, phone numbers, intent data (or user behaviour data), Internet
+        Protocol (IP) addresses, social media profiles, social media URLs, and
+        custom profiles, for purposes of targeted advertising and event
+        promotion.
       </p>
     </div>
 
@@ -508,9 +508,9 @@ const Page = () => (
         <em>
           <strong className="text-slate-800">In Short:</strong> We process your
           information to provide, improve, and administer our Services,
-          communicate with you, for security and fraud prevention, and to
-          comply with law. We may also process your information for other
-          purposes with your consent.
+          communicate with you, for security and fraud prevention, and to comply
+          with law. We may also process your information for other purposes with
+          your consent.
         </em>
       </p>
       <p className="mb-4">
@@ -583,18 +583,17 @@ const Page = () => (
       </p>
       <ul className="list-disc pl-5 mb-4 space-y-2">
         <li>
-          <strong className="text-slate-800">Business Transfers.</strong> We
-          may share or transfer your information in connection with, or during
+          <strong className="text-slate-800">Business Transfers.</strong> We may
+          share or transfer your information in connection with, or during
           negotiations of, any merger, sale of company assets, financing, or
           acquisition of all or a portion of our business to another company.
         </li>
         <li>
           <strong className="text-slate-800">Affiliates.</strong> We may share
           your information with our affiliates, in which case we will require
-          those affiliates to honour this Privacy Notice. Affiliates include
-          our parent company and any subsidiaries, joint venture partners, or
-          other companies that we control or that are under common control with
-          us.
+          those affiliates to honour this Privacy Notice. Affiliates include our
+          parent company and any subsidiaries, joint venture partners, or other
+          companies that we control or that are under common control with us.
         </li>
       </ul>
     </div>
@@ -625,8 +624,8 @@ const Page = () => (
         tracking technologies on our Services for analytics and advertising,
         including to help manage and display advertisements or to tailor
         advertisements to your interests. The third parties and service
-        providers use their technology to provide advertising about products
-        and services tailored to your interests which may appear either on our
+        providers use their technology to provide advertising about products and
+        services tailored to your interests which may appear either on our
         Services or on other websites.
       </p>
       <p className="mb-4">
@@ -637,10 +636,10 @@ const Page = () => (
         Google Analytics
       </h3>
       <p className="mb-4">
-        We may share your information with Google Analytics to track and
-        analyse the use of the Services. The Google Analytics Advertising
-        Features that we may use include: Remarketing with Google Analytics. To
-        opt out of being tracked by Google Analytics across the Services, visit{" "}
+        We may share your information with Google Analytics to track and analyse
+        the use of the Services. The Google Analytics Advertising Features that
+        we may use include: Remarketing with Google Analytics. To opt out of
+        being tracked by Google Analytics across the Services, visit{" "}
         <a
           href="https://tools.google.com/dlpage/gaoptout"
           target="_blank"
@@ -708,17 +707,17 @@ const Page = () => (
         We will only keep your personal information for as long as it is
         necessary for the purposes set out in this Privacy Notice, unless a
         longer retention period is required or permitted by law (such as tax,
-        accounting, or other legal requirements). No purpose in this notice
-        will require us keeping your personal information for longer than the
-        period of time in which users have an account with us.
+        accounting, or other legal requirements). No purpose in this notice will
+        require us keeping your personal information for longer than the period
+        of time in which users have an account with us.
       </p>
       <p className="mb-4">
         When we have no ongoing legitimate business need to process your
         personal information, we will either delete or anonymise such
         information, or, if this is not possible (for example, because your
         personal information has been stored in backup archives), then we will
-        securely store your personal information and isolate it from any
-        further processing until deletion is possible.
+        securely store your personal information and isolate it from any further
+        processing until deletion is possible.
       </p>
     </div>
 
@@ -738,17 +737,17 @@ const Page = () => (
       </p>
       <p className="mb-4">
         We have implemented appropriate and reasonable technical and
-        organisational security measures designed to protect the security of
-        any personal information we process. However, despite our safeguards
-        and efforts to secure your information, no electronic transmission over
-        the Internet or information storage technology can be guaranteed to be
-        100% secure, so we cannot promise or guarantee that hackers,
-        cybercriminals, or other unauthorised third parties will not be able to
-        defeat our security and improperly collect, access, steal, or modify
-        your information. Although we will do our best to protect your personal
+        organisational security measures designed to protect the security of any
+        personal information we process. However, despite our safeguards and
+        efforts to secure your information, no electronic transmission over the
+        Internet or information storage technology can be guaranteed to be 100%
+        secure, so we cannot promise or guarantee that hackers, cybercriminals,
+        or other unauthorised third parties will not be able to defeat our
+        security and improperly collect, access, steal, or modify your
+        information. Although we will do our best to protect your personal
         information, transmission of personal information to and from our
-        Services is at your own risk. You should only access the Services
-        within a secure environment.
+        Services is at your own risk. You should only access the Services within
+        a secure environment.
       </p>
     </div>
 
@@ -799,10 +798,9 @@ const Page = () => (
         <strong className="text-slate-800">
           <u>Opting out of marketing and promotional communications:</u>
         </strong>{" "}
-        You can unsubscribe from our marketing and promotional communications
-        at any time by clicking on the unsubscribe link in the emails that we
-        send, or by contacting us using the details provided in the section
-        &apos;
+        You can unsubscribe from our marketing and promotional communications at
+        any time by clicking on the unsubscribe link in the emails that we send,
+        or by contacting us using the details provided in the section &apos;
         <a
           href="#contact"
           className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
@@ -823,16 +821,14 @@ const Page = () => (
         your account or terminate your account, you can:
       </p>
       <ul className="list-disc pl-5 mb-4 space-y-2">
-        <li>
-          Log in to your account settings and update your user account.
-        </li>
+        <li>Log in to your account settings and update your user account.</li>
       </ul>
       <p className="mb-4">
         Upon your request to terminate your account, we will deactivate or
         delete your account and information from our active databases. However,
         we may retain some information in our files to prevent fraud,
-        troubleshoot problems, assist with any investigations, enforce our
-        legal terms and/or comply with applicable legal requirements.
+        troubleshoot problems, assist with any investigations, enforce our legal
+        terms and/or comply with applicable legal requirements.
       </p>
       <p className="mb-4">
         <strong className="text-slate-800">
@@ -865,16 +861,16 @@ const Page = () => (
     <div className="text-base text-slate-600 leading-relaxed">
       <p className="mb-4">
         Most web browsers and some mobile operating systems and mobile
-        applications include a Do-Not-Track (&apos;DNT&apos;) feature or
-        setting you can activate to signal your privacy preference not to have
-        data about your online browsing activities monitored and collected. At
-        this stage, no uniform technology standard for recognising and
-        implementing DNT signals has been finalised. As such, we do not
-        currently respond to DNT browser signals or any other mechanism that
-        automatically communicates your choice not to be tracked online. If a
-        standard for online tracking is adopted that we must follow in the
-        future, we will inform you about that practice in a revised version of
-        this Privacy Notice.
+        applications include a Do-Not-Track (&apos;DNT&apos;) feature or setting
+        you can activate to signal your privacy preference not to have data
+        about your online browsing activities monitored and collected. At this
+        stage, no uniform technology standard for recognising and implementing
+        DNT signals has been finalised. As such, we do not currently respond to
+        DNT browser signals or any other mechanism that automatically
+        communicates your choice not to be tracked online. If a standard for
+        online tracking is adopted that we must follow in the future, we will
+        inform you about that practice in a revised version of this Privacy
+        Notice.
       </p>
     </div>
 
@@ -892,13 +888,13 @@ const Page = () => (
         </em>
       </p>
       <p className="mb-4">
-        We may update this Privacy Notice from time to time. The updated
-        version will be indicated by an updated &apos;Revised&apos; date at the
-        top of this Privacy Notice. If we make material changes to this Privacy
-        Notice, we may notify you either by prominently posting a notice of
-        such changes or by directly sending you a notification. We encourage
-        you to review this Privacy Notice frequently to be informed of how we
-        are protecting your information.
+        We may update this Privacy Notice from time to time. The updated version
+        will be indicated by an updated &apos;Revised&apos; date at the top of
+        this Privacy Notice. If we make material changes to this Privacy Notice,
+        we may notify you either by prominently posting a notice of such changes
+        or by directly sending you a notification. We encourage you to review
+        this Privacy Notice frequently to be informed of how we are protecting
+        your information.
       </p>
     </div>
 
@@ -910,8 +906,7 @@ const Page = () => (
     </h2>
     <div className="text-base text-slate-600 leading-relaxed">
       <p className="mb-4">
-        If you have questions or comments about this notice, you may email us
-        at{" "}
+        If you have questions or comments about this notice, you may email us at{" "}
         <a
           href="mailto:support@pocketwise.xyz"
           className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
@@ -921,15 +916,31 @@ const Page = () => (
         or contact us by post at:
       </p>
       <p className="mb-4 whitespace-pre-line">
-        <strong className="text-slate-800">USEPOCKETWISE LTD</strong>
+        <strong className="text-slate-800">{COMPANY.name}</strong>
         {"\n"}
-        No 2 Love Road Alabidn Ibadan Oyo State
+        Trading as {COMPANY.tradingName} ({COMPANY.registration})
         {"\n"}
-        Ibadan
+        {COMPANY.addressLine1}
         {"\n"}
-        OYO STATE
+        {COMPANY.addressLine2}
         {"\n"}
-        Nigeria
+        {COMPANY.country}
+        {"\n"}
+        Phone:{" "}
+        <a
+          href={COMPANY.phoneHref}
+          className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
+        >
+          {COMPANY.phoneDisplay}
+        </a>
+        {"\n"}
+        Email:{" "}
+        <a
+          href={`mailto:${COMPANY.email}`}
+          className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
+        >
+          {COMPANY.email}
+        </a>
       </p>
     </div>
 
@@ -943,8 +954,8 @@ const Page = () => (
       <p className="mb-4">
         You have the right to request access to the personal information we
         collect from you, details about how we have processed it, correct
-        inaccuracies, or delete your personal information. You may also have
-        the right to withdraw your consent to our processing of your personal
+        inaccuracies, or delete your personal information. You may also have the
+        right to withdraw your consent to our processing of your personal
         information. These rights may be limited in some circumstances by
         applicable law. To request to review, update, or delete your personal
         information, please fill out and submit a{" "}

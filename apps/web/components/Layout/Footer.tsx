@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Mail, ArrowRight, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
+import { COMPANY } from "../../libs/company";
 
 const footerLinks: Record<string, { title: string; href: string }[]> = {
   Product: [
@@ -15,8 +16,8 @@ const footerLinks: Record<string, { title: string; href: string }[]> = {
   ],
   Company: [
     { title: "About Us", href: "/about" },
+    // { title: "Team", href: "/team" },
     { title: "Contact", href: "mailto:support@pocketwise.xyz" },
-{title:".", href:"/login"},
   ],
   Legal: [
     { title: "Privacy Policy", href: "/privacy" },
@@ -138,6 +139,26 @@ background:
               <Mail size={16} />
               support@pocketwise.xyz
             </a>
+            <p className="text-[#6b7280] text-xs leading-relaxed">
+              {COMPANY.name} ({COMPANY.registration}), trading as{" "}
+              {COMPANY.tradingName}.
+              <br />
+              {COMPANY.addressLine1}, {COMPANY.addressLine2},{" "}
+              {COMPANY.country} ·{" "}
+              <a
+                href={COMPANY.phoneHref}
+                className="hover:text-white transition-colors duration-200"
+              >
+                {COMPANY.phoneDisplay}
+              </a>{" "}
+              ·{" "}
+              <a
+                href={`mailto:${COMPANY.email}`}
+                className="hover:text-white transition-colors duration-200"
+              >
+                {COMPANY.email}
+              </a>
+            </p>
           </motion.div>
 
           {/* Link Columns */}
@@ -191,14 +212,19 @@ background:
                 Join the waitlist and get ₦1000 credit on launch day.
               </p>
             </div>
-            <Link
-              href="/waitlist"
-className="flex items-center gap-2 px-5 py-3 rounded-xl font-jakarta font-semibold text-sm text-white whitespace-nowrap hover:scale-105 transition-transform cursor-pointer"
-            style={{ background: "#4f46e5" }}
-            >
-              Join Waitlist
-              <ArrowRight size={16} />
-            </Link>
+            <div className="flex flex-col items-center gap-1.5">
+              <Link
+                href="/waitlist"
+                className="flex items-center gap-2 px-5 py-3 rounded-xl font-jakarta font-semibold text-sm text-white whitespace-nowrap hover:scale-105 transition-transform cursor-pointer"
+                style={{ background: "#4f46e5" }}
+              >
+                Join Waitlist
+                <ArrowRight size={16} />
+              </Link>
+              {/* <span className="text-[11px] text-[#9ca3af]">
+                Get ₦1,000 credit on launch day
+              </span> */}
+            </div>
           </div>
         </motion.div>
 
@@ -217,7 +243,8 @@ className="flex items-center gap-2 px-5 py-3 rounded-xl font-jakarta font-semibo
           className="flex flex-col sm:flex-row justify-between items-center gap-4"
         >
           <span className="text-[#6b7280] text-sm">
-            © 2026 PocketWise. All rights reserved.
+            © 2026 {COMPANY.name}, trading as {COMPANY.tradingName}. All rights
+            reserved.
           </span>
 
           {/* Social Icons */}

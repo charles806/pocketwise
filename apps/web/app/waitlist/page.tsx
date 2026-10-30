@@ -14,6 +14,7 @@ import {
   Shield,
 
 } from "lucide-react";
+import { COMPANY } from "../../libs/company";
 
 const benefits = [
   { icon: Lock, text: "₦1000 welcome credit on launch" },
@@ -258,6 +259,9 @@ export default function WaitlistPage() {
                 >
                   <Lock size={12} className="inline mr-1" />
                   No spam. Your data is protected. Unsubscribe anytime.
+                  <br />
+                  Operated by {COMPANY.name} ({COMPANY.registration}), trading
+                  as {COMPANY.tradingName}.
                 </motion.p>
               </motion.div>
             )}

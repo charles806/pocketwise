@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { WalletHeader } from "../../UI/Header";
 import { RequireKyc } from "../../UI/RequireKyc";
 import { useAuth } from "../../../../../context/AuthContext";
@@ -8,6 +8,8 @@ import { useWallet } from "../../../../../hooks/useWallet";
 import { useToast } from "../../../../../context/ToastContext";
 import { ArrowLeft, Loader2, Search, CheckCircle, Copy } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { ReasonChipPicker } from "../../../../../components/UI/ReasonChipPicker";
+import { getReasonLabel } from "@repo/ui/transfer-reasons";
 
 type Step = "select-bank" | "verify-account" | "transfer" | "success";
 
@@ -68,7 +70,9 @@ const Page = () => {
   const [verifyError, setVerifyError] = useState("");
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
-  const [reason, setReason] = useState("");
+  const [reasonId, setReasonId] = useState("");
+  const [note, setNote] = useState("");
+  const [recentReasonIds, setRecentReasonIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [transferRef, setTransferRef] = useState("");
@@ -100,6 +104,34 @@ const Page = () => {
       })
       .finally(() => setBanksLoading(false));
   }, [accessToken, API_BASE]);
+
+  // Fetch user's recent reason IDs from past transfers
+  const fetchRecentReasonIds = useCallback(async () => {
+    if (!accessToken) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/transactions?page=1&type=sent`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (data.success && Array.isArray(data.data?.transactions)) {
+        // Extract reasonIds from recent transfers (most recent first)
+        // Only take transfers that have reasonId (new format)
+        const reasonIds = data.data.transactions
+          .filter((tx: any) => tx.reasonId)
+          .map((tx: any) => tx.reasonId as string);
+        // Deduplicate while preserving order (most recent first)
+        const uniqueReasonIds = [...new Set(reasonIds)];
+        setRecentReasonIds(uniqueReasonIds.slice(0, 20)); // Keep more for filling gaps
+      }
+    } catch {
+      // Silently fail - recent reasons are optional enhancement
+    }
+  }, [accessToken, API_BASE]);
+
+  useEffect(() => {
+    fetchRecentReasonIds();
+  }, [fetchRecentReasonIds]);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -200,8 +232,8 @@ const Page = () => {
       return;
     }
 
-    if (!reason.trim()) {
-      toast("Please enter a reason for this transfer", { type: "warning" });
+    if (!reasonId) {
+      toast("Please select a reason for this transfer", { type: "warning" });
       return;
     }
 
@@ -219,7 +251,8 @@ const Page = () => {
           accountNumber,
           accountName: verifiedName,
           amount: Number(amount),
-          reason: reason.trim(),
+          reasonId,
+          note: note.trim(),
           pin,
         }),
       });
@@ -249,7 +282,8 @@ const Page = () => {
     setVerifiedBankName("");
     setAmount("");
     setPin("");
-    setReason("");
+    setReasonId("");
+    setNote("");
     setTransferRef("");
     setTransferFee(0);
     setTotalDeduction(0);
@@ -516,12 +550,12 @@ const Page = () => {
                       <label className="text-xs font-semibold text-slate-700 min-[480px]:text-sm">
                         Reason
                       </label>
-                      <input
-                        type="text"
-                        value={reason}
-                        onChange={(e) => setReason(e.target.value)}
-                        placeholder="What's this for?"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm transition-all placeholder:text-slate-400 focus:border-[#4f46e5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/10 min-[480px]:text-base"
+                      <ReasonChipPicker
+                        value={reasonId}
+                        onChange={setReasonId}
+                        onNoteChange={setNote}
+                        recentReasonIds={recentReasonIds}
+                        disabled={loading}
                       />
                     </div>
 
@@ -556,7 +590,7 @@ const Page = () => {
                         disabled={
                           !amount ||
                           Number(amount) <= 0 ||
-                          !reason.trim() ||
+                          !reasonId ||
                           pin.length < 4 ||
                           loading
                         }
@@ -654,6 +688,24 @@ const Page = () => {
                       {formatTodayDate()}
                     </p>
                   </div>
+                  {reasonId && (
+                    <div>
+                      <span className="text-xs font-semibold uppercase text-slate-500 tracking-wide">
+                        Reason
+                      </span>
+                      <p className="text-sm text-slate-700">
+                        {getReasonLabel(reasonId) || reasonId}
+                      </p>
+                    </div>
+                  )}
+                  {note && (
+                    <div>
+                      <span className="text-xs font-semibold uppercase text-slate-500 tracking-wide">
+                        Note
+                      </span>
+                      <p className="text-sm text-slate-700">{note}</p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-2 flex w-full max-w-md gap-3">

@@ -468,7 +468,7 @@ const Signup = () => {
                 {termsAccepted && <Check size={12} color="#fff" />}
               </View>
               <Text style={styles.termsText}>
-                I confirm that I am at least 16 years old and I agree to the{" "}
+                I confirm that I am at least 18 years old and I agree to the{" "}
                 <Text style={styles.linkText}>Terms of Service</Text> and{" "}
                 <Text style={styles.linkText}>Privacy Policy</Text>.
               </Text>

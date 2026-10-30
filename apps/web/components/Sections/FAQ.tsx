@@ -4,11 +4,18 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Sparkles } from "lucide-react";
 
+// These questions start open when the FAQ loads.
+const defaultOpenQuestions = [
+  "Is my money real?",
+  "Is PocketWise free?",
+  "Can I change the 50/30/10/10 split?",
+];
+
 const faqs = [
-  {
-    q: "Is PocketWise a bank?",
-    a: "No. PocketWise is a smart wallet powered by Anchor BaaS, which holds a CBN license. Your money is held in a regulated environment — we just make it smarter.",
-  },
+  // {
+  //   q: "Is PocketWise a bank?",
+  //   a: "No. PocketWise is a smart wallet powered by Anchor BaaS, which holds a CBN license. Your money is held in a regulated environment — we just make it smarter.",
+  // },
   {
     q: "What happens to my money if PocketWise shuts down?",
     a: "Your money is held directly by Anchor, a CBN-licensed bank — not by PocketWise. If PocketWise shuts down tomorrow, your funds remain safe in your Anchor account and you can withdraw them in full.",
@@ -19,7 +26,7 @@ const faqs = [
   },
   {
     q: "Can I change the 50/30/10/10 split?",
-    a: "Yes — you can change your split percentages anytime from your wallet settings. The default 50/30/10/10 is a solid starting point, but you're free to adjust it to what works for you.",
+    a: "Yes — your split is fully customizable. You can change your percentages anytime from your wallet settings; the 50/30/10/10 is just the default starting point.",
   },
   {
     q: "What's the minimum amount I can deposit?",
@@ -31,11 +38,12 @@ const faqs = [
   },
   {
     q: "Is PocketWise free?",
-    a: "Yes — PocketWise launches completely free. We earn a small transaction fee (0.5–1%) on transfers above ₦10,000. No hidden charges.",
+    // TODO: Replace the placeholder below with the real revenue model description before launch.
+    a: "Yes — PocketWise is free to use. How we make money: [TODO: describe the real revenue model, e.g. interchange fees or premium features].",
   },
   {
     q: "Who is PocketWise for?",
-    a: "PocketWise is for everyone, of all ages. The goal is simple — help you manage your money better.",
+    a: "PocketWise is for young adults aged 18 and above. The goal is simple — help you manage your money better.",
   },
 ];
 
@@ -62,9 +70,18 @@ const itemVariants = {
 };
 
 export default function FAQSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndices, setOpenIndices] = useState<number[]>(
+    faqs.reduce<number[]>(
+      (acc, faq, i) =>
+        defaultOpenQuestions.includes(faq.q) ? [...acc, i] : acc,
+      [],
+    ),
+  );
 
-  const toggle = (i: number) => setOpenIndex(openIndex === i ? null : i);
+  const toggle = (i: number) =>
+    setOpenIndices((prev) =>
+      prev.includes(i) ? prev.filter((index) => index !== i) : [...prev, i],
+    );
 
   return (
     <section
@@ -125,7 +142,7 @@ export default function FAQSection() {
           className="flex flex-col gap-3"
         >
           {faqs.map((faq, i) => {
-            const isOpen = openIndex === i;
+            const isOpen = openIndices.includes(i);
             return (
               <motion.div
                 key={i}

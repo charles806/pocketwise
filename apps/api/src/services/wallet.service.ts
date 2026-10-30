@@ -59,12 +59,15 @@ const BANK_CODES: Record<string, string> = {
   "999993": "Kuda Bank",
 };
 
+import { getReasonLabel, NOTE_MAX_LENGTH } from "../constants/transfer-reasons.js";
+
 interface BankTransferInterface {
   bankCode: string;
   accountNumber: string;
   amount: number;
   accountName: string;
-  reason: string;
+  reasonId: string;
+  note: string | undefined;
   pin: string;
 }
 
@@ -653,6 +656,9 @@ export const bankTransferService = {
     // 2. Single DB transaction: lock the Spend wallet, verify balance, deduct
     // the amount + fee, and record a PENDING transaction. Nothing is credited
     // or marked successful here — the Anchor call happens after commit.
+    // Get reason label for Anchor (which expects a string reason)
+    const reasonLabel = getReasonLabel(data.reasonId) ?? data.reasonId;
+
     const result = await prisma.$transaction(async (tx) => {
       await tx.$queryRawUnsafe(
         `SELECT id FROM wallets WHERE user_id = $1::uuid AND type = 'spend' FOR UPDATE`,
@@ -687,7 +693,9 @@ export const bankTransferService = {
           type: "transfer",
           amount: -totalDeduction,
           status: "pending",
-          reason: data.reason,
+          reason: reasonLabel, // Keep for backward compatibility - store the label
+          reasonId: data.reasonId,
+          note: data.note?.trim().slice(0, NOTE_MAX_LENGTH) ?? null,
           reference,
         },
       });
@@ -705,7 +713,7 @@ export const bankTransferService = {
         getUser.baasAccountId,
         counterPartyId,
         amountInKobo,
-        data.reason,
+        reasonLabel,
         anchorReference,
       );
     } catch (error) {

@@ -107,6 +107,8 @@ model Transaction {
   type             TransactionType
   amount           Decimal           @db.Decimal(12, 2)
   reason           String?
+  reasonId         String?           @map("reason_id")
+  note             String?
   baasRef        String?           @unique @map("baas_ref")
   feeRef         String?           @map("fee_ref")
   feeSettledAt   DateTime?         @map("fee_settled_at")

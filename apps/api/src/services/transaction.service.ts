@@ -9,6 +9,8 @@ interface EnrichedTransaction {
   direction: Direction;
   amount: number;
   reason: string | null;
+  reasonId: string | null;
+  note: string | null;
   status: string;
   createdAt: Date;
   counterpartyName: string | null;
@@ -77,6 +79,8 @@ export const transactionService = {
       type: string;
       amount: number;
       reason: string | null;
+      reasonId: string | null;
+      note: string | null;
       status: string;
       createdAt: Date;
       reference: string;
@@ -173,6 +177,8 @@ export const transactionService = {
         direction,
         amount: Number(tx.amount),
         reason: tx.reason,
+        reasonId: tx.reasonId,
+        note: tx.note,
         status: tx.status,
         createdAt: tx.createdAt,
         counterpartyName,

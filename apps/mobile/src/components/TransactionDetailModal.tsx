@@ -9,6 +9,7 @@ import {
 } from "lucide-react-native";
 import { useState } from "react";
 import { SlideUpContainer } from "./SlideUpContainer";
+import { getReasonLabel } from "@repo/ui/transfer-reasons";
 
 type Direction = "sent" | "received" | "deposit";
 
@@ -18,6 +19,8 @@ interface Transaction {
   direction: Direction;
   amount: number;
   reason: string | null;
+  reasonId: string | null;
+  note: string | null;
   status: string;
   createdAt: string;
   counterpartyName: string | null;
@@ -203,17 +206,24 @@ export const TransactionDetailModal = ({ transaction, onClose }: Props) => {
                   paddingTop: 12,
                 }}
               >
-                {[
-                  { label: "Counterparty", value: counterpartyLabel },
-                  {
-                    label: "Date & Time",
-                    value: formatDateFull(transaction.createdAt),
-                  },
-                  { label: "Reference", value: transaction.id, copy: true },
-                  ...(transaction.reason
-                    ? [{ label: "Reason", value: transaction.reason }]
-                    : []),
-                ].map((row, idx) => (
+                {(() => {
+                  // Determine reason display: use reasonId label for new transfers, fall back to reason for old
+                  const reasonDisplay = transaction.reasonId
+                    ? getReasonLabel(transaction.reasonId) ?? transaction.reasonId
+                    : transaction.reason;
+
+                  const rows = [
+                    { label: "Counterparty", value: counterpartyLabel },
+                    {
+                      label: "Date & Time",
+                      value: formatDateFull(transaction.createdAt),
+                    },
+                    { label: "Reference", value: transaction.id, copy: true },
+                    ...(reasonDisplay ? [{ label: "Reason", value: reasonDisplay }] : []),
+                    ...(transaction.note ? [{ label: "Note", value: transaction.note }] : []),
+                  ];
+
+                  return rows.map((row, idx) => (
                   <View
                     key={idx}
                     style={{
@@ -267,7 +277,8 @@ export const TransactionDetailModal = ({ transaction, onClose }: Props) => {
                       )}
                     </View>
                   </View>
-                ))}
+                ));
+              })}}
               </View>
 
               <TouchableOpacity

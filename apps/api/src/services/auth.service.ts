@@ -103,7 +103,7 @@ const authService = {
 
     if (age < 16) {
       const error = new Error(
-        "You must be at least 16 years old to create an account",
+        "You must be at least 18 years old to create an account",
       ) as any;
       error.statusCode = 400;
       throw error;
