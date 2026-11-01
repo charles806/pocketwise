@@ -635,7 +635,7 @@ export default function SignUp() {
                           </div>
                         </div>
                         <span className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed select-none">
-                          I confirm that I am at least 16 years old and I agree
+                          I confirm that I am at least 18 years old and I agree
                           to the{" "}
                           <Link
                             href="/terms"

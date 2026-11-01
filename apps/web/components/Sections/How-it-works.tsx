@@ -215,7 +215,12 @@ export default function HowItWorksSection() {
           transition={{ duration: 0.5, delay: 0.8 }}
           className="mt-12 flex justify-center"
         >
-          <div className="inline-flex items-center gap-3 text-sm font-medium px-6 py-3 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+          {/* #security anchor target — the header badge links here.
+              TODO: Replace this anchor with a dedicated Security section when one exists. */}
+          <div
+            id="security"
+            className="inline-flex items-center gap-3 text-sm font-medium px-6 py-3 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow scroll-mt-28"
+          >
             <Shield className="w-4 h-4 text-indigo-600" />
             <span className="text-gray-600">
               Powered by <strong className="text-gray-900">Anchor BaaS</strong>{" "}

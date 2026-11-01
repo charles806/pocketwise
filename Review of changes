@@ -31,3 +31,12 @@ Scope: apps/mobile
 The `signal` branch is primarily a mobile UI and onboarding upgrade. It adds custom typography, standardizes headers and spacing, improves the Goals, Transactions, Notifications, and Profile workflows, and introduces address collection. The largest functional change is the unconditional Wallet redirect, which replaces the previous authentication-aware entry flow. When the backend has been wired up, visit apps/mobile/src/index.tsx, comment out the current code and apply the commented code as the working code.
 
 ## By Signal
+
+
+
+
+
+
+
+
+

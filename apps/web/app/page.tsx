@@ -5,6 +5,7 @@ import Hero from "../components/Sections/Hero";
 import HowItWorksSection from "../components/Sections/How-it-works";
 import WhySection from "../components/Sections/WhyPocketWise";
 import ScrollRevealInit from "../components/Sections/ScrollRevealInit";
+import StickyWaitlistCTA from "../components/Sections/StickyWaitlistCTA";
 import Header from "../components/Layout/Header";
 import Footer from "../components/Layout/Footer";
 
@@ -22,6 +23,8 @@ const App = () => {
         <ScrollRevealInit />
       </main>
       <Footer />
+      {/* Mobile-only sticky waitlist CTA */}
+      <StickyWaitlistCTA />
     </>
   );
 };

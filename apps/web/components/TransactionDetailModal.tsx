@@ -10,6 +10,7 @@ import {
   Check,
 } from "lucide-react";
 import { useToast } from "../context/ToastContext";
+import { getReasonLabel } from "@repo/ui/transfer-reasons";
 
 type Direction = "sent" | "received" | "deposit";
 
@@ -19,6 +20,8 @@ interface Transaction {
   direction: Direction;
   amount: number;
   reason: string | null;
+  reasonId: string | null;
+  note: string | null;
   status: string;
   createdAt: string;
   counterpartyName: string | null;
@@ -219,13 +222,25 @@ const TransactionDetailModal = ({ transaction, onClose }: Props) => {
               </div>
             </div>
 
-            {transaction.reason && (
+            {(transaction.reasonId || transaction.reason) && (
               <div className="flex items-center justify-between py-3">
                 <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">
                   Reason
                 </span>
                 <span className="max-w-[200px] truncate text-right text-sm text-slate-700">
-                  {transaction.reason}
+                  {transaction.reasonId
+                    ? getReasonLabel(transaction.reasonId) ?? transaction.reasonId
+                    : transaction.reason}
+                </span>
+              </div>
+            )}
+            {transaction.note && (
+              <div className="flex items-center justify-between py-3">
+                <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">
+                  Note
+                </span>
+                <span className="max-w-[200px] truncate text-right text-sm text-slate-700">
+                  {transaction.note}
                 </span>
               </div>
             )}

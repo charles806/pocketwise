@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalDocument from "../../components/Legal/LegalDocument";
+import { COMPANY } from "../../libs/company";
 
 export const metadata: Metadata = {
   title: "Cookie Policy | PocketWise",
@@ -15,7 +16,7 @@ const Page = () => (
     <div className="mt-10 text-base md:text-lg text-slate-600 leading-relaxed">
       <p className="mb-4">
         This Cookie Policy explains how{" "}
-        <strong className="text-slate-800">USEPOCKETWISE LTD</strong> (
+        <strong className="text-slate-800">NOMOS AI LIMITED</strong> (
         &quot;Company,&quot; &quot;we,&quot; &quot;us,&quot; and
         &quot;our&quot;) uses cookies and similar technologies to recognize you
         when you visit our website at{" "}
@@ -49,14 +50,14 @@ const Page = () => (
       </p>
       <p className="mb-4">
         Cookies set by the website owner (in this case,{" "}
-        <strong className="text-slate-800">USEPOCKETWISE LTD</strong>) are
-        called &quot;first-party cookies.&quot; Cookies set by parties other
-        than the website owner are called &quot;third-party cookies.&quot;
-        Third-party cookies enable third-party features or functionality to be
-        provided on or through the website (e.g., advertising, interactive
-        content, and analytics). The parties that set these third-party
-        cookies can recognize your computer both when it visits the website in
-        question and also when it visits certain other websites.
+        <strong className="text-slate-800">NOMOS AI LIMITED</strong>) are called
+        &quot;first-party cookies.&quot; Cookies set by parties other than the
+        website owner are called &quot;third-party cookies.&quot; Third-party
+        cookies enable third-party features or functionality to be provided on
+        or through the website (e.g., advertising, interactive content, and
+        analytics). The parties that set these third-party cookies can recognize
+        your computer both when it visits the website in question and also when
+        it visits certain other websites.
       </p>
     </div>
 
@@ -85,13 +86,13 @@ const Page = () => (
         can exercise your cookie rights by setting your preferences in the
         Cookie Preference Center. The Cookie Preference Center allows you to
         select which categories of cookies you accept or reject. Essential
-        cookies cannot be rejected as they are strictly necessary to provide
-        you with services.
+        cookies cannot be rejected as they are strictly necessary to provide you
+        with services.
       </p>
       <p className="mb-4">
-        The Cookie Preference Center can be found in the notification banner
-        and on our Website. If you choose to reject cookies, you may still use
-        our Website though your access to some functionality and areas of our
+        The Cookie Preference Center can be found in the notification banner and
+        on our Website. If you choose to reject cookies, you may still use our
+        Website though your access to some functionality and areas of our
         Website may be restricted. You may also set or amend your web browser
         controls to accept or refuse cookies.
       </p>
@@ -117,9 +118,7 @@ const Page = () => (
         </div>
         <div className="grid grid-cols-1 gap-1 py-1.5 border-t border-slate-100 sm:grid-cols-[150px_1fr]">
           <dt className="text-sm font-semibold text-slate-900">Provider:</dt>
-          <dd className="text-sm text-slate-600 break-all">
-            pocketwise.xyz
-          </dd>
+          <dd className="text-sm text-slate-600 break-all">pocketwise.xyz</dd>
         </div>
         <div className="grid grid-cols-1 gap-1 py-1.5 border-t border-slate-100 sm:grid-cols-[150px_1fr]">
           <dt className="text-sm font-semibold text-slate-900">Type:</dt>
@@ -128,9 +127,7 @@ const Page = () => (
           </dd>
         </div>
         <div className="grid grid-cols-1 gap-1 py-1.5 border-t border-slate-100 sm:grid-cols-[150px_1fr]">
-          <dt className="text-sm font-semibold text-slate-900">
-            Expires in:
-          </dt>
+          <dt className="text-sm font-semibold text-slate-900">Expires in:</dt>
           <dd className="text-sm text-slate-600 break-all">Session</dd>
         </div>
       </dl>
@@ -254,18 +251,17 @@ const Page = () => (
       <p className="mb-4">
         Cookies are not the only way to recognize or track visitors to a
         website. We may use other, similar technologies from time to time, like
-        web beacons (sometimes called &quot;tracking pixels&quot; or
-        &quot;clear gifs&quot;). These are tiny graphics files that contain a
-        unique identifier that enables us to recognize when someone has visited
-        our Website or opened an email including them. This allows us, for
-        example, to monitor the traffic patterns of users from one page within
-        a website to another, to deliver or communicate with cookies, to
-        understand whether you have come to the website from an online
-        advertisement displayed on a third-party website, to improve site
-        performance, and to measure the success of email marketing campaigns.
-        In many instances, these technologies are reliant on cookies to
-        function properly, and so declining cookies will impair their
-        functioning.
+        web beacons (sometimes called &quot;tracking pixels&quot; or &quot;clear
+        gifs&quot;). These are tiny graphics files that contain a unique
+        identifier that enables us to recognize when someone has visited our
+        Website or opened an email including them. This allows us, for example,
+        to monitor the traffic patterns of users from one page within a website
+        to another, to deliver or communicate with cookies, to understand
+        whether you have come to the website from an online advertisement
+        displayed on a third-party website, to improve site performance, and to
+        measure the success of email marketing campaigns. In many instances,
+        these technologies are reliant on cookies to function properly, and so
+        declining cookies will impair their functioning.
       </p>
     </div>
 
@@ -274,15 +270,15 @@ const Page = () => (
     </h2>
     <div className="text-base text-slate-600 leading-relaxed">
       <p className="mb-4">
-        Websites may also use so-called &quot;Flash Cookies&quot; (also known
-        as Local Shared Objects or &quot;LSOs&quot;) to, among other things,
+        Websites may also use so-called &quot;Flash Cookies&quot; (also known as
+        Local Shared Objects or &quot;LSOs&quot;) to, among other things,
         collect and store information about your use of our services, fraud
         prevention, and for other site operations.
       </p>
       <p className="mb-4">
-        If you do not want Flash Cookies stored on your computer, you can
-        adjust the settings of your Flash player to block Flash Cookies storage
-        using the tools contained in the{" "}
+        If you do not want Flash Cookies stored on your computer, you can adjust
+        the settings of your Flash player to block Flash Cookies storage using
+        the tools contained in the{" "}
         <a
           href="http://www.macromedia.com/support/documentation/en/flashplayer/help/settings_manager07.html"
           target="_blank"
@@ -310,8 +306,8 @@ const Page = () => (
       <p className="mb-4">
         Please note that setting the Flash Player to restrict or limit
         acceptance of Flash Cookies may reduce or impede the functionality of
-        some Flash applications, including, potentially, Flash applications
-        used in connection with our services or online content.
+        some Flash applications, including, potentially, Flash applications used
+        in connection with our services or online content.
       </p>
     </div>
 
@@ -323,15 +319,15 @@ const Page = () => (
         Third parties may serve cookies on your computer or mobile device to
         serve advertising through our Website. These companies may use
         information about your visits to this and other websites in order to
-        provide relevant advertisements about goods and services that you may
-        be interested in. They may also employ technology that is used to
-        measure the effectiveness of advertisements. They can accomplish this
-        by using cookies or web beacons to collect information about your
-        visits to this and other sites in order to provide relevant
-        advertisements about goods and services of potential interest to you.
-        The information collected through this process does not enable us or
-        them to identify your name, contact details, or other details that
-        directly identify you unless you choose to provide these.
+        provide relevant advertisements about goods and services that you may be
+        interested in. They may also employ technology that is used to measure
+        the effectiveness of advertisements. They can accomplish this by using
+        cookies or web beacons to collect information about your visits to this
+        and other sites in order to provide relevant advertisements about goods
+        and services of potential interest to you. The information collected
+        through this process does not enable us or them to identify your name,
+        contact details, or other details that directly identify you unless you
+        choose to provide these.
       </p>
     </div>
 
@@ -361,21 +357,30 @@ const Page = () => (
         technologies, please contact us at:
       </p>
       <p className="mb-4 whitespace-pre-line">
-        <strong className="text-slate-800">USEPOCKETWISE LTD</strong>
+        <strong className="text-slate-800">{COMPANY.name}</strong>
         {"\n"}
-        No 2 Love Road Alabidn Ibadan Oyo State
+        Trading as {COMPANY.tradingName} ({COMPANY.registration})
         {"\n"}
-        Ibadan,
+        {COMPANY.addressLine1}
         {"\n"}
-        OYO STATE
+        {COMPANY.addressLine2}
         {"\n"}
-        Nigeria
+        {COMPANY.country}
         {"\n"}
-        Phone: <a
-          href="tel:07032355643"
+        Phone:{" "}
+        <a
+          href={COMPANY.phoneHref}
           className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
         >
-          07032355643
+          {COMPANY.phoneDisplay}
+        </a>
+        {"\n"}
+        Email:{" "}
+        <a
+          href={`mailto:${COMPANY.email}`}
+          className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
+        >
+          {COMPANY.email}
         </a>
       </p>
     </div>

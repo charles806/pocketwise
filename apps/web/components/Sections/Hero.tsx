@@ -271,6 +271,18 @@ export default function Hero() {
               the moment it enters.
             </h1>
 
+            {/* Split note (50/30/10/10 below stays as the default example) */}
+            <p
+              className={`text-sm text-gray-500 font-medium mb-3 transform transition-all duration-700 ${
+                visible
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-4"
+              }`}
+              style={{ transitionDelay: "100ms" }}
+            >
+              Set your own split, or start with our default.
+            </p>
+
             {/* Subheadline */}
             <p
               className={`text-gray-500 leading-relaxed mb-6 transform transition-all duration-700 ${
@@ -330,13 +342,18 @@ export default function Hero() {
                   : "opacity-0 translate-y-4"
               }`}
             >
-              <a
-                href="#waitlist"
-                className="inline-flex items-center gap-2 font-jakarta font-semibold text-base px-8 py-4 rounded-xl text-white bg-primary hover:bg-primary-dark shadow-lg shadow-indigo-600/20 hover:shadow-xl hover:shadow-indigo-600/30 transition-all duration-200"
-              >
-                <Sparkles className="w-4 h-4" />
-                Join the Waitlist
-              </a>
+              <div className="flex flex-col items-start gap-1.5">
+                <a
+                  href="#waitlist"
+                  className="inline-flex items-center gap-2 font-jakarta font-semibold text-base px-8 py-4 rounded-xl text-white bg-primary hover:bg-primary-dark shadow-lg shadow-indigo-600/20 hover:shadow-xl hover:shadow-indigo-600/30 transition-all duration-200"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Join the Waitlist
+                </a>
+                {/* <span className="text-xs text-gray-500">
+                  Get ₦1,000 credit on launch day
+                </span> */}
+              </div>
               <a
                 href="#how-it-works"
                 className="inline-flex items-center gap-2 font-jakarta font-semibold text-base px-6 py-4 rounded-xl text-gray-600 hover:text-gray-900 transition-colors"
@@ -354,20 +371,30 @@ export default function Hero() {
                   : "opacity-0 translate-y-4"
               }`}
             >
-              <p className="flex items-center gap-2 text-sm text-gray-500">
-                <span className="text-lg">🚀</span>
-                <span>
-                  <strong
-                    id="waitlistCount"
-                    className="text-gray-900 font-semibold"
-                  >
-                    {countLoaded && waitlistCount != null
-                      ? waitlistCount.toLocaleString()
-                      : "..."}
-                  </strong>{" "}
-                  people joined the waitlist
-                </span>
-              </p>
+              {/* Waitlist counter — hidden entirely if the count never loads; small skeleton while loading. Never show "..." */}
+              {!countLoaded && (
+                <p className="flex items-center gap-2 text-sm text-gray-500">
+                  <span className="text-lg">🚀</span>
+                  <span className="flex items-center gap-2">
+                    <span className="inline-block h-4 w-14 rounded bg-gray-200 animate-pulse" />
+                    people joined the waitlist
+                  </span>
+                </p>
+              )}
+              {countLoaded && waitlistCount != null && (
+                <p className="flex items-center gap-2 text-sm text-gray-500">
+                  <span className="text-lg">🚀</span>
+                  <span>
+                    <strong
+                      id="waitlistCount"
+                      className="text-gray-900 font-semibold"
+                    >
+                      {waitlistCount.toLocaleString()}
+                    </strong>{" "}
+                    people joined the waitlist
+                  </span>
+                </p>
+              )}
               <p className="flex items-center gap-2 text-sm text-gray-400 mt-1">
                 <Shield className="w-4 h-4" />
                 Bank-level security. Your money is safe.

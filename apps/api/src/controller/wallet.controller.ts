@@ -60,14 +60,15 @@ export const bankTransfer = async (req: Request, res: Response) => {
       return sendError(res, parsed.error?.issues[0]?.message ?? "Invalid request", 400);
     }
 
-    const { bankCode, accountNumber, accountName, amount, reason, pin } = parsed.data
+    const { bankCode, accountNumber, accountName, amount, reasonId, note, pin } = parsed.data
 
     const result = await bankTransferService.sendToBank(userId, {
       bankCode,
       accountNumber,
       accountName,
       amount,
-      reason,
+      reasonId,
+      note,
       pin,
     })
 

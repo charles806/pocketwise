@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalDocument from "../../components/Legal/LegalDocument";
+import { COMPANY } from "../../libs/company";
 
 export const metadata: Metadata = {
   title: "Terms of Service | PocketWise",
@@ -17,10 +18,10 @@ const Page = () => (
     </h2>
     <div className="text-base md:text-lg text-slate-600 leading-relaxed">
       <p className="mb-4">
-        We are <strong className="text-slate-800">USEPOCKETWISE LTD</strong> (
+        We are <strong className="text-slate-800">{COMPANY.name}</strong> (
         &apos;Company&apos;, &apos;we&apos;, &apos;us&apos;, or
-        &apos;our&apos;), a company registered in Nigeria at No 2 Love Road
-        Alabidn Ibadan Oyo State, Ibadan, OYO STATE.
+        &apos;our&apos;), a company registered in Nigeria at{" "}
+        {COMPANY.addressLine1}, {COMPANY.addressLine2}, {COMPANY.country}.
       </p>
       <p className="mb-4">
         We operate the website{" "}
@@ -38,20 +39,27 @@ const Page = () => (
         (collectively, the &apos;Services&apos;).
       </p>
       <p className="mb-4">
-        You can contact us by phone at 07032355643, email at{" "}
+        You can contact us by phone at{" "}
         <a
-          href="mailto:support@pocketwise.xyz"
+          href={COMPANY.phoneHref}
           className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
         >
-          support@pocketwise.xyz
+          {COMPANY.phoneDisplay}
         </a>
-        , or by mail to No 2 Love Road Alabidn Ibadan Oyo State, Ibadan, OYO
-        STATE, Nigeria.
+        , email at{" "}
+        <a
+          href={`mailto:${COMPANY.email}`}
+          className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
+        >
+          {COMPANY.email}
+        </a>
+        , or by mail to {COMPANY.addressLine1}, {COMPANY.addressLine2},{" "}
+        {COMPANY.country}.
       </p>
       <p className="mb-4">
         These Legal Terms constitute a legally binding agreement made between
         you, whether personally or on behalf of an entity (&apos;you&apos;),
-        and <strong className="text-slate-800">USEPOCKETWISE LTD</strong>,
+        and <strong className="text-slate-800">{COMPANY.name}</strong>,
         concerning your access to and use of the Services. You agree that by
         accessing the Services, you have read, understood, and agreed to be
         bound by all of these Legal Terms. IF YOU DO NOT AGREE WITH ALL OF
@@ -73,12 +81,9 @@ const Page = () => (
         modified terms.
       </p>
       <p className="mb-4">
-        The Services are intended for users who are at least 13 years of age.
-        All users who are minors in the jurisdiction in which they reside
-        (generally under the age of 18) must have the permission of, and be
-        directly supervised by, their parent or guardian to use the Services.
-        If you are a minor, you must have your parent or guardian read and
-        agree to these Legal Terms prior to you using the Services.
+        The Services are intended for users who are at least 18 years of age.
+        Accounts are for individuals aged 18 and above only, and users under
+        the age of 18 are not permitted to use the Services.
       </p>
       <p className="mb-4">
         We recommend that you print a copy of these Legal Terms for your
@@ -478,10 +483,9 @@ const Page = () => (
           you have the legal capacity and you agree to comply with these Legal
           Terms;
         </li>
-        <li>you are not under the age of 13;</li>
+        <li>you are at least 18 years of age;</li>
         <li>
-          you are not a minor in the jurisdiction in which you reside, or if a
-          minor, you have received parental permission to use the Services;
+          you are not a minor in the jurisdiction in which you reside;
         </li>
         <li>
           you will not access the Services through automated or non-human
@@ -1005,7 +1009,7 @@ const Page = () => (
     <div className="text-base text-slate-600 leading-relaxed">
       <p className="mb-4">
         These Legal Terms shall be governed by and defined following the laws
-        of Nigeria. <strong className="text-slate-800">USEPOCKETWISE LTD</strong>{" "}
+        of Nigeria. <strong className="text-slate-800">{COMPANY.name}</strong>{" "}
         and yourself irrevocably consent that the courts of Nigeria shall have
         exclusive jurisdiction to resolve any dispute which may arise in
         connection with these Legal Terms.
@@ -1042,7 +1046,7 @@ const Page = () => (
         accordance with the United Nations Commission on International Trade
         Law Arbitration Rules in force at the time of commencement of the
         arbitration. The number of arbitrators shall be two (2). The seat, or
-        legal place, or arbitration shall be Ibadan, Nigeria. The language of
+        legal place, or arbitration shall be Port Harcourt, Nigeria. The language of
         the proceedings shall be English. The governing law of these Legal
         Terms shall be substantive law of Nigeria.
       </p>
@@ -1279,7 +1283,7 @@ const Page = () => (
         >
           support@pocketwise.xyz
         </a>{" "}
-        or call at 07032355643.
+        or call at {COMPANY.phoneDisplay}.
       </p>
     </div>
 
@@ -1327,21 +1331,30 @@ const Page = () => (
         at:
       </p>
       <p className="mb-4 whitespace-pre-line">
-        <strong className="text-slate-800">USEPOCKETWISE LTD</strong>
+        <strong className="text-slate-800">{COMPANY.name}</strong>
         {"\n"}
-        No 2 Love Road Alabidn Ibadan Oyo State
+        Trading as {COMPANY.tradingName} ({COMPANY.registration})
         {"\n"}
-        Ibadan
+        {COMPANY.addressLine1}
         {"\n"}
-        OYO STATE
+        {COMPANY.addressLine2}
         {"\n"}
-        Nigeria
+        {COMPANY.country}
         {"\n"}
-        Phone: <a
-          href="tel:07032355643"
+        Phone:{" "}
+        <a
+          href={COMPANY.phoneHref}
           className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
         >
-          07032355643
+          {COMPANY.phoneDisplay}
+        </a>
+        {"\n"}
+        Email:{" "}
+        <a
+          href={`mailto:${COMPANY.email}`}
+          className="text-[#4f46e5] hover:text-[#4338ca] underline underline-offset-2"
+        >
+          {COMPANY.email}
         </a>
       </p>
     </div>
