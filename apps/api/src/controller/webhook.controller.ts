@@ -162,11 +162,13 @@ export const webhook = async (req: Request, res: Response) => {
     const rawBody = req.body.toString();
     const secret = process.env.ANCHOR_WEBHOOK_SECRET!;
 
-    console.log('[webhook-diag] body type:', typeof req.body, '| is Buffer:', Buffer.isBuffer(req.body));
-    console.log('[webhook-diag] body preview:', Buffer.isBuffer(req.body) ? req.body.toString('utf8').slice(0, 100) : String(req.body).slice(0, 100));
-    console.log('[webhook-diag] received signature:', req.headers['x-anchor-signature']);
-    console.log('[webhook-diag] computed signature:', crypto.createHmac('sha256', secret).update(rawBody).digest('hex'));
-    console.log('[webhook-diag] secret length:', process.env.ANCHOR_WEBHOOK_SECRET?.length ?? 'undefined');
+    if (process.env.NODE_ENV !== "production") {
+      console.log('[webhook-diag] body type:', typeof req.body, '| is Buffer:', Buffer.isBuffer(req.body));
+      console.log('[webhook-diag] body preview:', Buffer.isBuffer(req.body) ? req.body.toString('utf8').slice(0, 100) : String(req.body).slice(0, 100));
+      console.log('[webhook-diag] received signature:', req.headers['x-anchor-signature']);
+      console.log('[webhook-diag] computed signature:', crypto.createHmac('sha256', secret).update(rawBody).digest('hex'));
+      console.log('[webhook-diag] secret length:', process.env.ANCHOR_WEBHOOK_SECRET?.length ?? 'undefined');
+    }
 
     if (!signature || !verifyAnchorSignature(rawBody, signature, secret)) {
       return sendError(res, "Invalid signature", 401);
