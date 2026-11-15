@@ -10,12 +10,7 @@
 # Vercel
 *.pem
 .DS_Store
-.env
-.env.development.local
-.env.local
-.env.production.local
-.env.test.local
-env/*.env
+.env*
 .next
 .next/
 .pnp
@@ -40,4 +35,3 @@ test.yml
 docs
 Review of changes
 .claude
-.env*
