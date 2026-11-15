@@ -53,7 +53,7 @@ function prompt(question: string, { silent = false } = {}): Promise<string> {
     if (silent) {
       // Suppress echo so the password is not written to terminal scrollback.
       const onData = (char: string) => {
-        if (["\n", "\r", ""].includes(char)) {
+        if (["\n", "\r", "\u0004"].includes(char)) {
           process.stdin.removeListener("data", onData);
         } else {
           readline.clearLine(process.stdout, 0);

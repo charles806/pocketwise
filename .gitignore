@@ -34,9 +34,10 @@ yarn-error.log*
 
 
 # Foglamp scan state (edit token is a secret)
-.foglamp
+.foglamp/
 handoff.md
 test.yml
 docs
 Review of changes
 .claude
+.env*

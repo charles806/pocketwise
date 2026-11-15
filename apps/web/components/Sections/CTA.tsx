@@ -133,7 +133,7 @@ const socialPills = [
         >
           PocketWise is almost ready. Join the waitlist and get early access
           before the public launch — plus{" "}
-          <span className="text-white font-semibold">₦1000 wallet credit</span>{" "}
+          <span className="text-white font-semibold">₦1,000 wallet credit</span>{" "}
           when you sign up on launch day.
         </motion.p>
 
@@ -212,7 +212,7 @@ const socialPills = [
                 You&apos;re on the list!
               </p>
               <p className="text-white/60 text-sm">
-                Watch your inbox for your launch-day invite + ₦100 credit.
+                Watch your inbox for your launch-day invite + ₦1,000 credit.
               </p>
             </motion.div>
           )}

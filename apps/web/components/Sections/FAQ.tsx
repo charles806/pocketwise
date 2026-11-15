@@ -30,7 +30,7 @@ const faqs = [
   },
   {
     q: "What's the minimum amount I can deposit?",
-    a: "₦1000. PocketWise is built for how Nigerian youth actually transact — not around foreign minimums.",
+    a: "₦1,000. PocketWise is built for how Nigerian youth actually transact — not around foreign minimums.",
   },
   {
     q: "What's the Emergency wallet lock?",

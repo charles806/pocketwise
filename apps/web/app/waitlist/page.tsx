@@ -17,7 +17,7 @@ import {
 import { COMPANY } from "../../libs/company";
 
 const benefits = [
-  { icon: Lock, text: "₦1000 welcome credit on launch" },
+  { icon: Lock, text: "₦1,000 welcome credit on launch" },
   { icon: Sparkles, text: "Early access before public launch" },
   { icon: Shield, text: "Priority support for founding members" },
 ];
@@ -124,7 +124,7 @@ export default function WaitlistPage() {
           </h1>
           <p className="text-gray-500 text-lg leading-relaxed max-w-lg mx-auto">
             PocketWise launches soon. Join the founding members and get
-            exclusive early access + ₦1000 wallet credit.
+            exclusive early access + ₦1,000 wallet credit.
           </p>
         </motion.div>
 
