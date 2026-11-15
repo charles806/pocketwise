@@ -71,7 +71,7 @@ app.use(
         ],
         frameAncestors: ["'none'"],
         imgSrc: ["'self'", "data:"],
-        styleSrc: ["'self'", "'unsafe-inline'"],
+        // styleSrc omitted: API returns JSON, no styles needed
       },
     },
     crossOriginOpenerPolicy: { policy: "same-origin" },
@@ -100,7 +100,7 @@ if (!FRONTEND_URL) {
  * empty origin, which the cors package treats as "reflect anything".
  */
 function parseOrigins(value?: string): string[] {
-  if (!value) return [];
+  if (!value || !value.trim()) return [];
   return value
     .split(",")
     .map((origin) => origin.trim())
@@ -128,9 +128,11 @@ app.get("/", (req: Request, res: Response) => {
   }
 });
 
-app.get("/debug-sentry", function mainHandler(req, res) {
-  throw new Error("My first Sentry error!");
-});
+if (process.env.NODE_ENV !== "production") {
+  app.get("/debug-sentry", function mainHandler(req, res) {
+    throw new Error("My first Sentry error!");
+  });
+}
 
 app.get("/api/v1/health", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "PocketWise API is running" });
