@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
+    "@types/pg": "^8.23.1",
     "@types/react": "~19.2.2",
     "@types/react-dom": "~19.2.2",
     "patch-package": "^8.0.1",
@@ -36,6 +37,8 @@
     "packages/*"
   ],
   "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "pg": "^8.23.1",
     "react-native-screens": "~4.26.0"
   }
 }

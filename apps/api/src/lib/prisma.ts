@@ -1,10 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../generated/prisma/client"; // Matches the schema output path
+import { PrismaPg } from "@prisma/adapter-pg";
 import "dotenv/config";
 
-// Use the direct (non-pooled) connection to avoid P2028 "Transaction not found"
-// errors on interactive transactions (FOR UPDATE locks, atomic claims) that break
-// over the Neon `-pooler` endpoint.
-// Prisma 7 reads datasource URL from prisma.config.ts during generation.
-const prisma = new PrismaClient();
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const prisma = new PrismaClient({ adapter });
 
 export default prisma;
