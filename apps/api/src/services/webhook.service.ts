@@ -136,9 +136,12 @@ export const webhookService = {
       // Amount is in KOBO — divide by 100.
       const amountInNaira = amount / 100;
 
-      // 3. Idempotency Check (outside transaction — optimization to avoid work)
+      // 3. Idempotency Check (outside transaction — optimization to avoid work).
+      // Deposit transactions are created with baasRef like "${anchorReference}-spend",
+      // "${anchorReference}-savings", etc. Check for any existing transaction with
+      // a baasRef starting with the anchorReference to properly detect duplicates.
       const existingTransaction = await prisma.transaction.findFirst({
-        where: { baasRef: anchorReference },
+        where: { baasRef: { startsWith: anchorReference } },
       });
 
       if (existingTransaction) {
