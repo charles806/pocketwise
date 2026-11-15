@@ -1,6 +1,5 @@
 import type { WalletSplitConfig } from "@prisma/client";
 import { Prisma, WalletType } from "@prisma/client";
-import { Decimal } from "@prisma/client/runtime/library";
 import prisma from "../lib/prisma.js";
 import { cache, CACHE_KEYS, TTL } from "../lib/cache.js";
 

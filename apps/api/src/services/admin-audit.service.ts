@@ -1,5 +1,5 @@
 import prisma from "../lib/prisma.js";
-import type { InputJsonValue } from "@prisma/client/runtime/library";
+import type { InputJsonValue } from "@prisma/client/runtime/client.js";
 
 interface AuditLogInput {
   adminUserId: string;
