@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter, type TransportOptions, type VerifyCallback } from "nodemailer";
 import { Sentry } from "./sentry.js";
 
 interface SMTPConfig {
@@ -84,7 +84,6 @@ interface EmailPayload {
     contentType: string;
   }>;
 }
-
 interface SendResult {
   success: boolean;
   messageId?: string;
@@ -93,7 +92,7 @@ interface SendResult {
 }
 
 class SMTPClient {
-  private transporter: nodemailer.Transporter | null = null;
+  private transporter: Transporter | null = null;
   private config: SMTPConfig;
   private initialized = false;
   private rateLimiter: TokenBucketRateLimiter | null = null;
@@ -130,7 +129,7 @@ class SMTPClient {
       maxMessages: this.config.maxMessages,
       rateDelta: this.config.rateDelta,
       rateLimit: this.config.rateLimit,
-    } as nodemailer.TransportOptions);
+    } as TransportOptions);
 
     this.transporter.verify((error) => {
       if (error) {

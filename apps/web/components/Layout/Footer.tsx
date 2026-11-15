@@ -209,7 +209,7 @@ background:
                 Ready to build better money habits?
               </h3>
               <p className="text-[#9ca3af] text-sm">
-                Join the waitlist and get ₦1000 credit on launch day.
+                Join the waitlist and get ₦1,000 credit on launch day.
               </p>
             </div>
             <div className="flex flex-col items-center gap-1.5">

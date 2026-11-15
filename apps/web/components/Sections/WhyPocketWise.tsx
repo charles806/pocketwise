@@ -32,7 +32,7 @@ const cards = [
   {
     icon: BarChart3,
     title: "Built for Nigerian Reality",
-    body: "Supports ₦1000 minimum transactions. Works with bank transfer and USSD. No dollar cards or foreign infrastructure needed.",
+    body: "Supports ₦1,000 minimum transactions. Works with bank transfer and USSD. No dollar cards or foreign infrastructure needed.",
     color: "#f59e0b",
     bgLight: "#FFFBEB",
     delay: 0.3,

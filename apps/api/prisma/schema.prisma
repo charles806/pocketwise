@@ -3,9 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
 }
 
 model Waitlist {
@@ -57,6 +55,11 @@ baasAccountId   String?  @unique @map("baas_account_id")
   postalCode              String?                  @map("postal_code")
   country                 String?                  @default("NG")
   isFrozen                Boolean                  @default(false) @map("is_frozen")
+  // PIN lockout fields: track failed attempts and lockout expiry
+  pinAttemptCount         Int                      @default(0) @map("pin_attempt_count")
+  pinLockedUntil          DateTime?                @map("pin_locked_until")
+  failedLoginAttempts     Int                      @default(0) @map("failed_login_attempts")
+  loginLockedUntil        DateTime?                @map("login_locked_until")
   aiInsights              AIInsight[]
   bankRecipients          BankRecipient[]
   emergencyUnlockRequests EmergencyUnlockRequest[]
@@ -121,6 +124,9 @@ model Transaction {
   user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   wallet           Wallet            @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
   @@map("transactions")
 }
 
