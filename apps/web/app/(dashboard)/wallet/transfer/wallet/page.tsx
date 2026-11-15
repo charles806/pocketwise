@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { WalletHeader } from "../../UI/Header";
 import { RequireKyc } from "../../UI/RequireKyc";
 import { useAuth } from "../../../../../context/AuthContext";
@@ -14,6 +14,8 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { ReasonChipPicker } from "../../../../../components/UI/ReasonChipPicker";
+import { getReasonLabel } from "@repo/ui/transfer-reasons";
 
 type Step = "select" | "amount" | "success";
 
@@ -63,6 +65,9 @@ const Page = () => {
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
   const [reason, setReason] = useState("");
+  const [reasonId, setReasonId] = useState("");
+  const [note, setNote] = useState("");
+  const [recentReasonIds, setRecentReasonIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [transferRef, setTransferRef] = useState("");
@@ -89,6 +94,31 @@ const Page = () => {
     };
     fetchWallets();
   }, []);
+
+  // Fetch user's recent reason IDs from past transfers
+  const fetchRecentReasonIds = useCallback(async () => {
+    if (!accessToken) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/transactions?page=1&type=sent`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (data.success && Array.isArray(data.data?.transactions)) {
+        const reasonIds: string[] = data.data.transactions
+          .filter((tx: any) => tx.reasonId)
+          .map((tx: any) => tx.reasonId as string);
+        const uniqueReasonIds = [...new Set(reasonIds)];
+        setRecentReasonIds(uniqueReasonIds.slice(0, 20));
+      }
+    } catch {
+      // Silently fail - recent reasons are optional enhancement
+    }
+  }, [accessToken, API_BASE]);
+
+  useEffect(() => {
+    fetchRecentReasonIds();
+  }, [fetchRecentReasonIds]);
 
   const handleWalletClick = (wallet: Wallet) => {
     if (!sourceWallet) {
@@ -135,8 +165,8 @@ const Page = () => {
       return;
     }
 
-    if (!reason.trim()) {
-      toast("Please enter a reason for this transfer", { type: "warning" });
+    if (!reasonId) {
+      toast("Please select a reason for this transfer", { type: "warning" });
       return;
     }
 
@@ -153,7 +183,8 @@ const Page = () => {
           fromType: sourceWallet!.type,
           toType: destWallet!.type,
           amount: Number(amount),
-          reason: reason.trim(),
+          reasonId,
+          note: note.trim(),
           pin,
         }),
       });
@@ -190,6 +221,8 @@ const Page = () => {
     setAmount("");
     setPin("");
     setReason("");
+    setReasonId("");
+    setNote("");
     setTransferRef("");
   };
 
@@ -304,7 +337,7 @@ const Page = () => {
                     <button
                       type="button"
                       onClick={() => setStep("amount")}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] transition-colors min-[480px]:text-base"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] active:scale-[0.98] transition-all duration-200 min-[480px]:text-base focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
                     >
                       Continue
                     </button>
@@ -378,12 +411,12 @@ const Page = () => {
                       <label className="text-xs font-semibold text-slate-700 min-[480px]:text-sm">
                         Reason
                       </label>
-                      <input
-                        type="text"
-                        value={reason}
-                        onChange={(e) => setReason(e.target.value)}
-                        placeholder="What's this for?"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 transition-all focus:border-[#4f46e5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/10 min-[480px]:text-base"
+                      <ReasonChipPicker
+                        value={reasonId}
+                        onChange={setReasonId}
+                        onNoteChange={setNote}
+                        recentReasonIds={recentReasonIds}
+                        disabled={loading}
                       />
                     </div>
 
@@ -408,7 +441,7 @@ const Page = () => {
                       <button
                         type="button"
                         onClick={handleResetSelection}
-                        className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors min-[480px]:text-base"
+                        className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200 min-[480px]:text-base focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:ring-offset-2"
                       >
                         <ArrowLeft className="h-4 w-4" />
                         Back
@@ -419,11 +452,11 @@ const Page = () => {
                           !amount ||
                           Number(amount) <= 0 ||
                           Number(amount) > sourceWallet.balance ||
-                          !reason.trim() ||
+                          !reasonId ||
                           pin.length < 4 ||
                           loading
                         }
-                        className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] transition-colors min-[480px]:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] active:scale-[0.98] transition-all duration-200 min-[480px]:text-base disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
                       >
                         {loading && (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -517,14 +550,14 @@ const Page = () => {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="flex-1 rounded-xl border border-slate-200 bg-white py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    className="flex-1 rounded-xl border border-slate-200 bg-white py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:ring-offset-2"
                   >
                     Send Another
                   </button>
                   <button
                     type="button"
                     onClick={() => router.push("/wallet")}
-                    className="flex-1 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] transition-colors"
+                    className="flex-1 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
                   >
                     Go to Home
                   </button>

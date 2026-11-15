@@ -60,7 +60,7 @@ const Transfer = () => {
           <button
             type="button"
             onClick={() => router.back()}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:ring-offset-2 rounded-lg px-2 py-1"
           >
             <ArrowLeft className="h-4 w-4" />
             Back
@@ -82,11 +82,11 @@ const Transfer = () => {
           <div className="w-full max-w-5xl bg-white border border-slate-200/70 rounded-2xl p-4 sm:p-6 md:p-8 lg:p-10 shadow-[0_4px_24px_rgba(15,23,42,0.06)]">
             <div className="divide-y divide-slate-100">
               {/* Pocketwise to Pocketwise */}
-              <div
+              <button
                 onClick={() => router.push("/wallet/transfer/p2p")}
-                className="flex items-center justify-between gap-3 sm:gap-4 py-4 sm:py-5 px-2 rounded-xl hover:bg-slate-50 transition-all duration-200 cursor-pointer"
+                className="w-full flex items-center justify-between gap-3 sm:gap-4 py-4 sm:py-5 px-2 rounded-xl hover:bg-slate-50 transition-all duration-200 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
               >
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 text-left">
                   <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-slate-900">
                     Pocketwise to Pocketwise
                   </h2>
@@ -95,17 +95,17 @@ const Transfer = () => {
                   </p>
                 </div>
 
-                <button className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 hover:bg-[#4f46e5] hover:border-[#4f46e5] hover:text-white active:scale-95 transition-all duration-200 cursor-pointer">
+                <span className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 hover:bg-[#4f46e5] hover:border-[#4f46e5] hover:text-white active:scale-95 transition-all duration-200">
                   <ArrowBigRight className="w-5 h-5" />
-                </button>
-              </div>
+                </span>
+              </button>
 
               {/* Any Bank */}
-              <div
+              <button
                 onClick={() => router.push("/wallet/transfer/bank")}
-                className="flex items-center justify-between gap-3 sm:gap-4 py-4 sm:py-5 px-2 rounded-xl hover:bg-slate-50 transition-all duration-200 cursor-pointer"
+                className="w-full flex items-center justify-between gap-3 sm:gap-4 py-4 sm:py-5 px-2 rounded-xl hover:bg-slate-50 transition-all duration-200 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
               >
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 text-left">
                   <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-slate-900">
                     Send to Any Bank Account
                   </h2>
@@ -114,17 +114,17 @@ const Transfer = () => {
                   </p>
                 </div>
 
-                <button className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 hover:bg-[#4f46e5] hover:border-[#4f46e5] hover:text-white active:scale-95 transition-all duration-200 cursor-pointer">
+                <span className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 hover:bg-[#4f46e5] hover:border-[#4f46e5] hover:text-white active:scale-95 transition-all duration-200">
                   <ArrowBigRight className="w-5 h-5" />
-                </button>
-              </div>
+                </span>
+              </button>
 
               {/* Inter Wallet */}
-              <div
+              <button
                 onClick={() => router.push("/wallet/transfer/wallet")}
-                className="flex items-center justify-between gap-3 sm:gap-4 py-4 sm:py-5 px-2 rounded-xl hover:bg-slate-50 transition-all duration-200 cursor-pointer"
+                className="w-full flex items-center justify-between gap-3 sm:gap-4 py-4 sm:py-5 px-2 rounded-xl hover:bg-slate-50 transition-all duration-200 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
               >
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 text-left">
                   <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-slate-900">
                     Inter Wallet Transfer
                   </h2>
@@ -133,10 +133,10 @@ const Transfer = () => {
                   </p>
                 </div>
 
-                <button className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 hover:bg-[#4f46e5] hover:border-[#4f46e5] hover:text-white active:scale-95 transition-all duration-200 cursor-pointer">
+                <span className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 hover:bg-[#4f46e5] hover:border-[#4f46e5] hover:text-white active:scale-95 transition-all duration-200">
                   <ArrowBigRight className="w-5 h-5" />
-                </button>
-              </div>
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -149,7 +149,7 @@ const Transfer = () => {
                 Recent Transactions
               </h3>
               <button
-                className="text-sm sm:text-base font-semibold text-[#4f46e5] hover:text-primary-dark transition-colors cursor-pointer"
+                className="text-sm sm:text-base font-semibold text-[#4f46e5] hover:text-primary-dark transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2 rounded px-1"
                 onClick={() => router.push("/transactions")}
               >
                 See all
@@ -218,7 +218,7 @@ const Transfer = () => {
                   Add money to your wallet to get started. Your activity will
                   appear here automatically.
                 </p>
-                <button className="inline-flex items-center gap-2 bg-[#4f46e5] hover:bg-primary-dark hover:-translate-y-0.5 active:scale-95 transition-all duration-200 text-white text-sm font-semibold px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl shadow-sm hover:shadow-md cursor-pointer">
+                <button className="inline-flex items-center gap-2 bg-[#4f46e5] hover:bg-primary-dark hover:-translate-y-0.5 active:scale-95 transition-all duration-200 text-white text-sm font-semibold px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl shadow-sm hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2">
                   Add Money
                   <ArrowRight className="w-4 h-4" />
                 </button>

@@ -1,14 +1,20 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { WalletHeader } from "../../UI/Header";
 import { RequireKyc } from "../../UI/RequireKyc";
 import { useAuth } from "../../../../../context/AuthContext";
 import { useWallet } from "../../../../../hooks/useWallet";
-import { CheckCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { CheckCircle, ArrowLeft, Loader2, Copy } from "lucide-react";
 import { useToast } from "../../../../../context/ToastContext";
+import { ReasonChipPicker } from "../../../../../components/UI/ReasonChipPicker";
+import { getReasonLabel } from "@repo/ui/transfer-reasons";
 
 type Step = "lookup" | "transfer" | "success";
+
+interface RecentReasonIds {
+  recentReasonIds: string[];
+}
 
 interface Recipient {
   id: string;
@@ -38,6 +44,9 @@ const Page = () => {
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
   const [reason, setReason] = useState("");
+  const [reasonId, setReasonId] = useState("");
+  const [note, setNote] = useState("");
+  const [recentReasonIds, setRecentReasonIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [transferRef, setTransferRef] = useState("");
   const [recentRecipients, setRecentRecipients] = useState<RecentRecipient[]>(
@@ -61,6 +70,31 @@ const Page = () => {
       .catch(() => {})
       .finally(() => setRecentLoading(false));
   }, [accessToken, API_BASE]);
+
+  // Fetch user's recent reason IDs from past transfers
+  const fetchRecentReasonIds = useCallback(async () => {
+    if (!accessToken) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/transactions?page=1&type=sent`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (data.success && Array.isArray(data.data?.transactions)) {
+        const reasonIds: string[] = data.data.transactions
+          .filter((tx: any) => tx.reasonId)
+          .map((tx: any) => tx.reasonId as string);
+        const uniqueReasonIds = [...new Set(reasonIds)];
+        setRecentReasonIds(uniqueReasonIds.slice(0, 20));
+      }
+    } catch {
+      // Silently fail - recent reasons are optional enhancement
+    }
+  }, [accessToken, API_BASE]);
+
+  useEffect(() => {
+    fetchRecentReasonIds();
+  }, [fetchRecentReasonIds]);
 
   const formConfig = {
     account: {
@@ -138,8 +172,8 @@ const Page = () => {
       return;
     }
 
-    if (!reason.trim()) {
-      toast("Please enter a reason for this transfer", { type: "warning" });
+    if (!reasonId) {
+      toast("Please select a reason for this transfer", { type: "warning" });
       return;
     }
 
@@ -155,7 +189,8 @@ const Page = () => {
         body: JSON.stringify({
           receiverUserId: recipient!.id,
           amount: Number(amount),
-          reason: reason.trim() || undefined,
+          reasonId,
+          note: note.trim(),
           pin,
         }),
       });
@@ -183,6 +218,8 @@ const Page = () => {
     setAmount("");
     setPin("");
     setReason("");
+    setReasonId("");
+    setNote("");
     setRecipient(null);
     setTransferRef("");
   };
@@ -276,7 +313,7 @@ const Page = () => {
                     <button
                       type="submit"
                       disabled={inputValue.trim() === "" || loading}
-                      className="mt-2 flex items-center justify-center gap-2 w-full rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] transition-colors min-[480px]:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="mt-2 flex items-center justify-center gap-2 w-full rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] active:scale-[0.98] transition-all duration-200 min-[480px]:text-base disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
                     >
                       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                       {loading ? "Searching..." : "Continue"}
@@ -324,12 +361,12 @@ const Page = () => {
                       <label className="text-xs font-semibold text-slate-700 min-[480px]:text-sm">
                         Reason
                       </label>
-                      <input
-                        type="text"
-                        value={reason}
-                        onChange={(e) => setReason(e.target.value)}
-                        placeholder="What's this for?"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm transition-all placeholder:text-slate-400 focus:border-[#4f46e5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/10 min-[480px]:text-base"
+                      <ReasonChipPicker
+                        value={reasonId}
+                        onChange={setReasonId}
+                        onNoteChange={setNote}
+                        recentReasonIds={recentReasonIds}
+                        disabled={loading}
                       />
                     </div>
 
@@ -354,7 +391,7 @@ const Page = () => {
                       <button
                         type="button"
                         onClick={() => setStep("lookup")}
-                        className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors min-[480px]:text-base"
+                        className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200 min-[480px]:text-base focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:ring-offset-2"
                       >
                         <ArrowLeft className="h-4 w-4" />
                         Back
@@ -364,10 +401,11 @@ const Page = () => {
                         disabled={
                           !amount ||
                           Number(amount) <= 0 ||
+                          !reasonId ||
                           pin.length < 4 ||
                           loading
                         }
-                        className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] transition-colors min-[480px]:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] active:scale-[0.98] transition-all duration-200 min-[480px]:text-base disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
                       >
                         {loading && (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -384,27 +422,105 @@ const Page = () => {
 
             {step === "success" && (
               <div className="mt-8 flex flex-col items-center gap-4 py-8">
-                <CheckCircle className="h-16 w-16 text-green-500" />
+                <div className="animate-bounce">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
+                    <CheckCircle className="h-10 w-10 text-green-600" />
+                  </div>
+                </div>
+
                 <h3 className="text-xl font-bold text-slate-900">
                   Transfer Successful!
                 </h3>
-                {recipient && (
-                  <p className="text-sm text-slate-500">
-                    Sent to {recipient.firstName} {recipient.lastName}
-                  </p>
-                )}
-                {transferRef && (
-                  <p className="text-xs text-slate-400 font-mono">
-                    Ref: {transferRef}
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="mt-4 rounded-xl bg-[#4f46e5] px-6 py-3 text-sm font-semibold text-white shadow-md hover:bg-[#4338ca] transition-colors"
-                >
-                  Send Another Payment
-                </button>
+
+                <div className="w-full max-w-md space-y-3 rounded-xl bg-slate-50 border border-slate-100 p-4">
+                  <div>
+                    <span className="text-xs font-semibold uppercase text-slate-500 tracking-wide">
+                      Amount Sent
+                    </span>
+                    <p className="text-lg font-bold text-slate-900">
+                      ₦{Number(amount).toLocaleString()}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-xs font-semibold uppercase text-slate-500 tracking-wide">
+                      Transfer Fee
+                    </span>
+                    <p className="text-sm font-semibold text-emerald-600">Free</p>
+                  </div>
+                  <div>
+                    <span className="text-xs font-semibold uppercase text-slate-500 tracking-wide">
+                      Recipient
+                    </span>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {recipient?.firstName} {recipient?.lastName}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      @{recipient?.userName}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-xs font-semibold uppercase text-slate-500 tracking-wide">
+                      Reference
+                    </span>
+                    <p
+                      className="flex items-center gap-1 text-xs font-mono text-slate-600 cursor-pointer hover:text-[#4f46e5] transition-colors"
+                      onClick={() => {
+                        navigator.clipboard.writeText(transferRef);
+                        toast("Copied!", { type: "success" });
+                      }}
+                    >
+                      {transferRef}
+                      <Copy className="inline h-3 w-3 shrink-0" />
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-xs font-semibold uppercase text-slate-500 tracking-wide">
+                      Date & Time
+                    </span>
+                    <p className="text-sm text-slate-700">
+                      {new Date().toLocaleDateString("en-US", {
+                        hour: "numeric",
+                        minute: "2-digit",
+                        hour12: true,
+                      })}
+                    </p>
+                  </div>
+                  {reasonId && (
+                    <div>
+                      <span className="text-xs font-semibold uppercase text-slate-500 tracking-wide">
+                        Reason
+                      </span>
+                      <p className="text-sm text-slate-700">
+                        {getReasonLabel(reasonId) || reasonId}
+                      </p>
+                    </div>
+                  )}
+                  {note && (
+                    <div>
+                      <span className="text-xs font-semibold uppercase text-slate-500 tracking-wide">
+                        Note
+                      </span>
+                      <p className="text-sm text-slate-700">{note}</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-2 flex w-full max-w-md gap-3">
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="flex-1 rounded-xl border border-slate-200 bg-white py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:ring-offset-2"
+                  >
+                    Send Another
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.location.href = "/wallet"}
+                    className="flex-1 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
+                  >
+                    Go to Home
+                  </button>
+                </div>
               </div>
             )}
           </div>

@@ -278,7 +278,7 @@ export const TransactionDetailModal = ({ transaction, onClose }: Props) => {
                     </View>
                   </View>
                 ));
-              })}}
+              })}
               </View>
 
               <TouchableOpacity

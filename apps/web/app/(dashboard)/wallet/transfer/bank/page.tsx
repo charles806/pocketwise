@@ -388,7 +388,7 @@ const Page = () => {
                           key={bank.bankCode}
                           type="button"
                           onClick={() => goToVerifyAccount(bank)}
-                          className="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left text-sm font-medium text-slate-900 transition-all hover:border-[#4f46e5] hover:bg-white hover:shadow-sm active:scale-[0.99] min-[480px]:text-base"
+                          className="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left text-sm font-medium text-slate-900 transition-all hover:border-[#4f46e5] hover:bg-white hover:shadow-sm active:scale-[0.98] min-[480px]:text-base focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
                         >
                           {bank.bankName}
                         </button>
@@ -418,7 +418,7 @@ const Page = () => {
                       setVerifiedBankName("");
                       setStep("select-bank");
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#4f46e5] hover:bg-slate-50 transition-colors"
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#4f46e5] hover:bg-slate-50 active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
                   >
                     Change
                   </button>
@@ -479,7 +479,7 @@ const Page = () => {
                       type="button"
                       disabled={!verifiedName || verifying}
                       onClick={() => setStep("transfer")}
-                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] transition-colors min-[480px]:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] active:scale-[0.98] transition-all duration-200 min-[480px]:text-base disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
                     >
                       Confirm & Continue
                     </button>
@@ -526,22 +526,32 @@ const Page = () => {
                         />
                       </div>
                       {numAmount > 0 && (
-                        <div className="space-y-0.5">
-                          <p className="text-xs text-slate-500">
-                            Fee: ₦
-                            {fee.toLocaleString(undefined, {
+                        <div className="space-y-1.5 pt-1 border-t border-slate-100">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-slate-500">Transfer Fee</span>
+                            <span className="font-medium text-slate-700">
+                              {fee === 0 ? (
+                                <span className="text-emerald-600">Free</span>
+                              ) : (
+                                <>
+                                  ₦{fee.toLocaleString(undefined, {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                  })}
+                                  <span className="text-slate-400 ml-1.5">
+                                    ({getFeePercentage(numAmount)})
+                                  </span>
+                                </>
+                              )}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm font-semibold text-slate-900">
+                            <span>Total Deducted</span>
+                            <span>₦{total.toLocaleString(undefined, {
                               minimumFractionDigits: 2,
                               maximumFractionDigits: 2,
-                            })}{" "}
-                            ({getFeePercentage(numAmount)})
-                          </p>
-                          <p className="text-xs font-medium text-slate-500">
-                            Total deducted: ₦
-                            {total.toLocaleString(undefined, {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })}
-                          </p>
+                            })}</span>
+                          </div>
                         </div>
                       )}
                     </div>
@@ -580,7 +590,7 @@ const Page = () => {
                       <button
                         type="button"
                         onClick={() => setStep("verify-account")}
-                        className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors min-[480px]:text-base"
+                        className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200 min-[480px]:text-base focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:ring-offset-2"
                       >
                         <ArrowLeft className="h-4 w-4" />
                         Back
@@ -594,7 +604,7 @@ const Page = () => {
                           pin.length < 4 ||
                           loading
                         }
-                        className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] transition-colors min-[480px]:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] active:scale-[0.98] transition-all duration-200 min-[480px]:text-base disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
                       >
                         {loading && (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -635,11 +645,17 @@ const Page = () => {
                       Transfer Fee
                     </span>
                     <p className="text-sm font-semibold text-slate-700">
-                      ₦
-                      {transferFee.toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
+                      {transferFee === 0 ? (
+                        <span className="text-emerald-600">Free</span>
+                      ) : (
+                        <>
+                          ₦
+                          {transferFee.toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
+                        </>
+                      )}
                     </p>
                   </div>
                   <div>
@@ -712,14 +728,14 @@ const Page = () => {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="flex-1 rounded-xl border border-slate-200 bg-white py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    className="flex-1 rounded-xl border border-slate-200 bg-white py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:ring-offset-2"
                   >
                     Send Another
                   </button>
                   <button
                     type="button"
                     onClick={() => router.push("/wallet")}
-                    className="flex-1 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] transition-colors"
+                    className="flex-1 rounded-xl bg-[#4f46e5] py-3 text-sm font-semibold text-white shadow-md shadow-indigo-600/10 hover:bg-[#4338ca] active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#4f46e5]/30 focus:ring-offset-2"
                   >
                     Go to Home
                   </button>
