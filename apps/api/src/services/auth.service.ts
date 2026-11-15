@@ -27,6 +27,9 @@ interface LoginInput {
 }
 
 const OTP_MAX_ATTEMPTS = 5;
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOGIN_LOCKOUT_MINUTES = 30;
+const NOW = () => new Date();
 
 const safeCompare = (a: string, b: string): boolean => {
   const bufA = Buffer.from(a);
@@ -101,7 +104,7 @@ const authService = {
       age--;
     }
 
-    if (age < 16) {
+    if (age < 18) {
       const error = new Error(
         "You must be at least 18 years old to create an account",
       ) as any;
@@ -183,6 +186,8 @@ const authService = {
         onboardingComplete: true,
         primaryGoal: true,
         transferPin: true,
+        failedLoginAttempts: true,
+        loginLockedUntil: true,
       },
     });
     if (!user) {
@@ -191,11 +196,59 @@ const authService = {
       throw error;
     }
 
+    // Check if account is locked due to failed login attempts
+    if (user.loginLockedUntil && user.loginLockedUntil > NOW()) {
+      const minutesLeft = Math.ceil(
+        (user.loginLockedUntil.getTime() - Date.now()) / (1000 * 60),
+      );
+      const error = new Error(
+        `Account locked due to too many failed login attempts. Try again in ${minutesLeft} minutes.`,
+      ) as any;
+      error.statusCode = 429;
+      throw error;
+    }
+
     const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
     if (!isPasswordValid) {
-      const error = new Error("Invalid credentials") as any;
+      // Atomically increment attempt counter and conditionally set lockout
+      const updated = await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginAttempts: { increment: 1 },
+          // Set lockout only when crossing the threshold
+          loginLockedUntil: {
+            set:
+              user.failedLoginAttempts + 1 >= MAX_LOGIN_ATTEMPTS
+                ? new Date(Date.now() + LOGIN_LOCKOUT_MINUTES * 60 * 1000)
+                : null,
+          },
+        },
+        select: { failedLoginAttempts: true, loginLockedUntil: true },
+      });
+
+      const newAttemptCount = updated.failedLoginAttempts;
+
+      if (newAttemptCount >= MAX_LOGIN_ATTEMPTS) {
+        const error = new Error(
+          `Too many failed login attempts. Account locked for ${LOGIN_LOCKOUT_MINUTES} minutes. Try again later.`,
+        ) as any;
+        error.statusCode = 429;
+        throw error;
+      }
+
+      const error = new Error(
+        `Invalid credentials. ${MAX_LOGIN_ATTEMPTS - newAttemptCount} attempts remaining.`,
+      ) as any;
       error.statusCode = 401;
       throw error;
+    }
+
+    // Password is valid - atomically reset counter and lockout if either was set
+    if (user.failedLoginAttempts > 0 || user.loginLockedUntil) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { failedLoginAttempts: 0, loginLockedUntil: null },
+      });
     }
 
     const accessToken = jwt.sign(
@@ -447,7 +500,11 @@ const authService = {
     const hashedPin = await bcrypt.hash(newPin, 10);
     await prisma.user.update({
       where: { id: userId },
-      data: { transferPin: hashedPin },
+      data: {
+        transferPin: hashedPin,
+        pinAttemptCount: 0,
+        pinLockedUntil: null,
+      },
     });
 
     await cache.del(CACHE_KEYS.userProfile(userId));
@@ -557,7 +614,11 @@ const authService = {
     const passwordHash = await bcrypt.hash(newPassword, 12);
     await prisma.user.update({
       where: isEmail ? { email: key } : { phone: identifier },
-      data: { passwordHash },
+      data: {
+        passwordHash,
+        pinAttemptCount: 0,
+        pinLockedUntil: null,
+      },
     });
 
     await cache.del(CACHE_KEYS.resetToken(key));
@@ -869,7 +930,11 @@ const authService = {
     const hashedPin = await bcrypt.hash(newPin, 10);
     await prisma.user.update({
       where: { phone },
-      data: { transferPin: hashedPin },
+      data: {
+        transferPin: hashedPin,
+        pinAttemptCount: 0,
+        pinLockedUntil: null,
+      },
     });
 
     await cache.del(CACHE_KEYS.pinResetToken(phone));
