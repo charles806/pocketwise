@@ -74,6 +74,8 @@ app.use(
         styleSrc: ["'self'", "'unsafe-inline'"],
       },
     },
+    crossOriginOpenerPolicy: { policy: "same-origin" },
+    crossOriginResourcePolicy: { policy: "same-origin" },
   }),
 );
 app.use(cookieParser());
