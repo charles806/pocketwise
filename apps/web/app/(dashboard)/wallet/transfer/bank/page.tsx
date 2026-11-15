@@ -103,7 +103,7 @@ const Page = () => {
         toast("Couldn't load banks. Please try again.", { type: "warning" });
       })
       .finally(() => setBanksLoading(false));
-  }, [accessToken, API_BASE]);
+  }, [accessToken, API_BASE, toast]);
 
   // Fetch user's recent reason IDs from past transfers
   const fetchRecentReasonIds = useCallback(async () => {
@@ -117,7 +117,7 @@ const Page = () => {
       if (data.success && Array.isArray(data.data?.transactions)) {
         // Extract reasonIds from recent transfers (most recent first)
         // Only take transfers that have reasonId (new format)
-        const reasonIds = data.data.transactions
+        const reasonIds: string[] = data.data.transactions
           .filter((tx: any) => tx.reasonId)
           .map((tx: any) => tx.reasonId as string);
         // Deduplicate while preserving order (most recent first)
