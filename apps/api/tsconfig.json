@@ -38,5 +38,5 @@
     "skipLibCheck": true
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["dist", "node_modules", "prisma.config.ts", "api", "scripts"]
+  "exclude": ["dist", "node_modules", "prisma.config.ts", "scripts"]
 }

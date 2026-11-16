@@ -128,11 +128,11 @@ app.get("/", (req: Request, res: Response) => {
   }
 });
 
-if (process.env.NODE_ENV !== "production") {
-  app.get("/debug-sentry", function mainHandler(req, res) {
-    throw new Error("My first Sentry error!");
-  });
-}
+// if (process.env.NODE_ENV !== "production") {
+//   app.get("/debug-sentry", function mainHandler(req, res) {
+//     throw new Error("My first Sentry error!");
+//   });
+// }
 
 app.get("/api/v1/health", (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "PocketWise API is running" });
