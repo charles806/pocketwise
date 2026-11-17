@@ -45,10 +45,10 @@ const consumeOtpAttempt = async (
   try {
     const count = await redis.incr(attemptsKey);
     if (count === 1) {
-      await redis.expire(attemptsKey, TTL.OTP).catch(() => {});
+      await redis.expire(attemptsKey, TTL.OTP).catch(() => { });
     }
     if (count > OTP_MAX_ATTEMPTS) {
-      await redis.del(attemptsKey).catch(() => {});
+      await redis.del(attemptsKey).catch(() => { });
       await cache.del(otpKey);
       return false;
     }
@@ -80,6 +80,19 @@ const authService = {
     });
     if (existingEmail) {
       const error = new Error("Email already in use") as any;
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const existingPhoneNumber = await prisma.user.findUnique({
+      where: {
+        email
+      },
+      select: { id: true },
+    })
+
+     if (existingPhoneNumber) {
+      const error = new Error("Phone Number already in use") as any;
       error.statusCode = 409;
       throw error;
     }
@@ -581,7 +594,7 @@ const authService = {
     }
 
     await cache.del(otpKey);
-    await redis.del(attemptsKey).catch(() => {});
+    await redis.del(attemptsKey).catch(() => { });
 
     const resetToken = crypto.randomBytes(32).toString("hex");
     await cache.set(CACHE_KEYS.resetToken(key), resetToken, TTL.RESET_TOKEN);
@@ -680,17 +693,17 @@ const authService = {
     if (oldUser?.userName) {
       await cache
         .del(CACHE_KEYS.userLookup("username", oldUser.userName))
-        .catch(() => {});
+        .catch(() => { });
     }
     if (oldUser?.phone) {
       await cache
         .del(CACHE_KEYS.userLookup("phone", oldUser.phone))
-        .catch(() => {});
+        .catch(() => { });
     }
     if (oldUser?.accountNumber) {
       await cache
         .del(CACHE_KEYS.userLookup("account", oldUser.accountNumber))
-        .catch(() => {});
+        .catch(() => { });
     }
 
     return { ...updated, requiresPinSetup: false };
@@ -893,7 +906,7 @@ const authService = {
     }
 
     await cache.del(otpKey);
-    await redis.del(attemptsKey).catch(() => {});
+    await redis.del(attemptsKey).catch(() => { });
 
     const resetToken = crypto.randomBytes(32).toString("hex");
     await cache.set(

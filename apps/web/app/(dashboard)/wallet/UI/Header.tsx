@@ -7,7 +7,6 @@ import { useAuth } from "../../../../context/AuthContext";
 import { Greeting } from "../../../../libs/utils";
 import { useFcmToken } from "../../../../hooks/useFcmToken";
 import { useState, useEffect } from "react";
-import Image from "next/image";
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
 
@@ -37,7 +36,11 @@ export const WalletHeader = () => {
     return () => controller.abort();
   }, [accessToken]);
 
-  const greeting = Greeting();
+  const [greeting, setGreeting] = useState("Good day");
+
+  useEffect(() => {
+    return setGreeting(Greeting());
+  }, []);
 
   return (
     <header className="flex items-center justify-between px-4 sm:px-6 h-16 sm:h-20 border-b border-gray-200 bg-white sticky top-0 z-10">
@@ -90,14 +93,14 @@ export const WalletHeader = () => {
         </div>
         {/* Avatar */}
         <Button
-            className="bg-white hover:bg-gray-100  active:scale-95 transition-all duration-200 shadow-sm border border-gray-200"
-            onClick={() => router.push("/profile")}
-            style={{
-              height: "40px",
-              minWidth: "40px",
-              borderRadius: "9999px",
-            }}
-          >
+          className="bg-white hover:bg-gray-100  active:scale-95 transition-all duration-200 shadow-sm border border-gray-200"
+          onClick={() => router.push("/profile")}
+          style={{
+            height: "40px",
+            minWidth: "40px",
+            borderRadius: "9999px",
+          }}
+        >
           <Settings className="w-5 h-5 text-gray-600" />
         </Button>
       </div>

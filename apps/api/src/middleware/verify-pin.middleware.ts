@@ -93,7 +93,7 @@ export const verifyTransferPin = async (
       );
     }
 
-    return sendError(res, `Invalid PIN. ${MAX_PIN_ATTEMPTS - newAttemptCount} attempts remaining.`, 401);
+    return sendError(res, `Invalid PIN. ${MAX_PIN_ATTEMPTS - newAttemptCount} attempts remaining.`, 400);
   }
 
   // PIN is valid - atomically reset counter and lockout if either was set
