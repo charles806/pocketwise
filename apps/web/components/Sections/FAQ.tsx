@@ -16,10 +16,12 @@ const faqs = [
   //   q: "Is PocketWise a bank?",
   //   a: "No. PocketWise is a smart wallet powered by Anchor BaaS, which holds a CBN license. Your money is held in a regulated environment — we just make it smarter.",
   // },
-  {
-    q: "What happens to my money if PocketWise shuts down?",
-    a: "Your money is held directly by Anchor, a CBN-licensed bank — not by PocketWise. If PocketWise shuts down tomorrow, your funds remain safe in your Anchor account and you can withdraw them in full.",
-  },
+  // REMOVED: Answer claimed Anchor is a CBN-licensed bank holding funds directly.
+  // {/* Anchor relationship wording removed pending legal approval - see docs/ANCHOR_WORDING_REMOVAL.md */}
+  // {
+  //   q: "What happens to my money if PocketWise shuts down?",
+  //   a: "Your money is held directly by Anchor, a CBN-licensed bank — not by PocketWise. If PocketWise shuts down tomorrow, your funds remain safe in your Anchor account and you can withdraw them in full.",
+  // },
   {
     q: "Is my money real?",
     a: "Yes, completely. PocketWise uses real money from day one. No simulated balances. Every deposit and transfer is a real financial transaction.",

@@ -128,7 +128,7 @@ const TransactionDetailModal = ({ transaction, onClose }: Props) => {
 
   const counterpartyLabel = (() => {
     if (transaction.counterpartyName) return transaction.counterpartyName;
-    if (transaction.direction === "deposit") return "Deposit via Anchor";
+    if (transaction.direction === "deposit") return "Deposit via bank partner";
     if (transaction.direction === "sent") return "PocketWise User";
     if (transaction.direction === "received") return "PocketWise User";
     return "-";
