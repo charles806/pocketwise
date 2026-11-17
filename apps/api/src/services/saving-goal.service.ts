@@ -98,7 +98,9 @@ export const savingsGoalService = {
         id: goalId,
         userId: userId,
         isCompleted: false,
-        status: "ACTIVE",
+        status: {
+          in: ["ACTIVE", "PAUSED"],
+        },
         deletedAt: null,
       },
     });

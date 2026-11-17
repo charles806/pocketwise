@@ -8,7 +8,6 @@ import {
   Menu,
   X,
   // ChevronDown,
-  Shield,
   // CreditCard,
   Sparkles,
 } from "lucide-react";
@@ -127,14 +126,15 @@ export default function Header() {
         </div>
         <div className="mt-auto pt-6 flex flex-col items-center gap-3 text-sm text-gray-500">
           {/* TODO: Confirm exact wording of this badge before launch. */}
-          <a
+          {/* Anchor relationship wording removed pending legal approval - see docs/ANCHOR_WORDING_REMOVAL.md */}
+          {/* <a
             href="#security"
             onClick={() => setMenuOpen(false)}
             className="flex items-center gap-1.5 hover:text-indigo-600 transition-colors"
           >
             <Shield className="w-4 h-4" />
             <span>Funds held with Anchor, a CBN-licensed partner</span>
-          </a>
+          </a> */}
           <Link
             href="/team"
             onClick={() => setMenuOpen(false)}

@@ -44,6 +44,7 @@ export const updateSavingsGoalSchema = z
   .object({
     title: z.string().trim().min(3).max(100).optional(),
     targetAmount: z.number().min(MIN_GOAL_TARGET_AMOUNT).optional(),
+    status: z.enum(["ACTIVE", "PAUSED"]).optional(),
     deadline: z.coerce
       .date()
       .superRefine((value, ctx) => {

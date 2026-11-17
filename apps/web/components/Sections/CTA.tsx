@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   Rocket,
   Smartphone,
-  Building2,
   Globe2,
   Check,
   Mail,
@@ -53,11 +52,13 @@ export default function WaitlistSection() {
     }
   };
 
-const socialPills = [
-  { icon: Smartphone, text: "Mobile App — September 2026" },
-  { icon: Building2, text: "Real Money via Anchor BaaS" },
-  { icon: Globe2, text: "Built in Nigeria, for Nigeria" },
-];
+  const socialPills = [
+    { icon: Smartphone, text: "Mobile App — September 2026" },
+    // REMOVED: "Real Money via Anchor BaaS" — implied Anchor holds funds directly
+    // {/* Anchor relationship wording removed pending legal approval - see docs/ANCHOR_WORDING_REMOVAL.md */}
+    // { icon: Building2, text: "Real Money via Anchor BaaS" },
+    { icon: Globe2, text: "Built in Nigeria, for Nigeria" },
+  ];
 
   return (
     <section
@@ -227,11 +228,22 @@ const socialPills = [
             </motion.p>
           )}
 
-          {status !== "success" && (
-            // TODO: Replace [TODO: partner name] with the real custody partner name before launch.
-            <p className="mt-4 text-white/40 text-xs">
+          {/* Anchor relationship wording removed pending legal approval - see docs/ANCHOR_WORDING_REMOVAL.md */}
+          {/* <p className="mt-4 text-white/40 text-xs">
               No spam. Your funds are held by Anchor, and we never
               share your data. See our{" "}
+              <Link
+                href="/privacy"
+                className="underline underline-offset-2 hover:text-white/60 transition-colors"
+              >
+                Privacy Policy
+              </Link>
+              .
+            </p> */}
+            
+          {status !== "success" && (
+            <p className="mt-4 text-white/40 text-xs">
+              No spam. We never share your data. See our{" "}
               <Link
                 href="/privacy"
                 className="underline underline-offset-2 hover:text-white/60 transition-colors"

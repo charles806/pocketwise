@@ -45,6 +45,7 @@ export async function dispatchGoalCompletion(
       dispatched: expiredGoals.length,
     });
   } catch (error) {
+    console.error("[Goal Completion Dispatcher] Error:", error);
     handleDispatchError(res, error, "Failed to dispatch goal completion jobs");
   }
 }
@@ -73,11 +74,14 @@ export async function runGoalCompletion(
     await savingsGoalService.completeGoal(goalId, userId);
     sendSuccess(res, "Goal completed", { goalId }, 200);
   } catch (error) {
+    // const message = (error as Error).message ?? "";
+    // if (SKIPPABLE_ERRORS.some((prefix) => message.includes(prefix))) {
+    //   sendSuccess(res, "Goal no longer eligible, skipped", {}, 200);
+    //   return;
+    // }
+    // sendError(res, "Failed to complete goal", 500, error);
+    console.error("[Goal Completion] Actual error:", error);
     const message = (error as Error).message ?? "";
-    if (SKIPPABLE_ERRORS.some((prefix) => message.includes(prefix))) {
-      sendSuccess(res, "Goal no longer eligible, skipped", {}, 200);
-      return;
-    }
-    sendError(res, "Failed to complete goal", 500, error);
+    console.error(message)
   }
 }
