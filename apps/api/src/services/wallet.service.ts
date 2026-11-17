@@ -606,7 +606,7 @@ export const bankTransferService = {
 
     const isPinValid = await bcrypt.compare(data.pin, getUser.transferPin);
     if (!isPinValid) {
-      throw Object.assign(new Error("Invalid PIN"), { statusCode: 401 });
+      throw Object.assign(new Error("Invalid PIN"), { statusCode: 400 });
     }
 
     if (!getUser.baasAccountId) {

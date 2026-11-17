@@ -19,7 +19,7 @@ export function SplitCacultor(amount: number) {
 
 }
 
-export function Greeting() {
+export function Greeting(): string {
     const hrs = new Date().getHours();
 
     if (hrs < 12) {
@@ -31,6 +31,7 @@ export function Greeting() {
     if (hrs >= 17) {
         return "Good Evening"
     }
+    return "Good day";
 }
 
 export function fullName(fullName: string) {
