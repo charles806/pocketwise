@@ -1,0 +1,1528 @@
+{
+  "version": "2.25",
+  "children": [
+    {
+      "type": "frame",
+      "id": "Y38Z5I",
+      "x": 0,
+      "y": 0,
+      "name": "Pocketwise Transfer Mobile",
+      "clip": true,
+      "width": 390,
+      "height": 861,
+      "fill": "$bg",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "ellipse",
+          "id": "s9SRH",
+          "layoutPosition": "absolute",
+          "x": 225,
+          "y": -100,
+          "name": "Ambient Glow Top",
+          "opacity": 0.8,
+          "fill": "#E9E2FF",
+          "width": 260,
+          "height": 260,
+          "effect": {
+            "type": "blur",
+            "radius": 64
+          }
+        },
+        {
+          "type": "ellipse",
+          "id": "g9SFNm",
+          "layoutPosition": "absolute",
+          "x": -90,
+          "y": 650,
+          "name": "Ambient Glow Bottom",
+          "opacity": 0.55,
+          "fill": "#E7F0FF",
+          "width": 240,
+          "height": 240,
+          "effect": {
+            "type": "blur",
+            "radius": 70
+          }
+        },
+        {
+          "type": "frame",
+          "id": "GFStT",
+          "name": "Status Bar",
+          "width": "fill_container",
+          "height": 54,
+          "padding": [
+            16,
+            24,
+            0,
+            24
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "q5QnKg",
+              "name": "Time",
+              "fill": "$ink",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600",
+              "letterSpacing": 0.1
+            },
+            {
+              "type": "frame",
+              "id": "Y9xQSj",
+              "name": "System Icons",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "KvuxC",
+                  "name": "Signal",
+                  "width": 15,
+                  "height": 15,
+                  "icon": "signal",
+                  "library": "lucide",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "L1bEr2",
+                  "name": "Wi-Fi",
+                  "width": 15,
+                  "height": 15,
+                  "icon": "wifi",
+                  "library": "lucide",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "pBRiP",
+                  "name": "Battery",
+                  "width": 19,
+                  "height": 19,
+                  "icon": "battery-full",
+                  "library": "lucide",
+                  "fill": "$ink"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "B2ODH",
+              "layoutPosition": "absolute",
+              "x": 143,
+              "y": 11,
+              "name": "Dynamic Island",
+              "width": 104,
+              "height": 26,
+              "fill": "#111019",
+              "cornerRadius": 13
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "niJUh",
+          "name": "Content",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": [
+            4,
+            20,
+            20,
+            20
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "Zp6NE",
+              "name": "Header",
+              "width": "fill_container",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "lRRWi",
+                  "name": "Back Button",
+                  "width": 40,
+                  "height": 40,
+                  "fill": "#ffffff",
+                  "cornerRadius": 14,
+                  "stroke": "#e2e8f0",
+                  "strokeWidth": 1,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "VsKpT",
+                      "name": "Back Icon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$ink"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qp7lt",
+                  "name": "Title Block",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 1,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "dZzy8",
+                      "name": "Page Title",
+                      "fill": "$ink",
+                      "content": "Transfer",
+                      "fontFamily": "Inter",
+                      "fontSize": 25,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.6
+                    },
+                    {
+                      "type": "text",
+                      "id": "ju2zI",
+                      "name": "Page Subtitle",
+                      "fill": "$muted",
+                      "content": "Move money in a few taps",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Xyfpb",
+                  "name": "History Button",
+                  "width": 40,
+                  "height": 40,
+                  "fill": "#ffffff",
+                  "cornerRadius": 14,
+                  "stroke": "#e2e8f0",
+                  "strokeWidth": 1,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "e98um",
+                      "name": "History Icon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "history",
+                      "library": "lucide",
+                      "fill": "$ink-soft"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "fO00g",
+              "name": "Available Balance Strip",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 24,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0f172a0F",
+                "offset": {
+                  "x": 0,
+                  "y": 8
+                },
+                "blur": 24
+              },
+              "gap": 12,
+              "padding": [
+                12,
+                14
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "L7TTM3",
+                  "name": "Balance Icon Badge",
+                  "width": 38,
+                  "height": 38,
+                  "fill": "$accent-soft",
+                  "cornerRadius": 12,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "B4Wl7t",
+                      "name": "Wallet Icon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "wallet",
+                      "library": "lucide",
+                      "fill": "$accent"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Qj4Vp",
+                  "name": "Balance Block",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PGlwc",
+                      "name": "Balance Label",
+                      "fill": "$muted",
+                      "content": "AVAILABLE TO TRANSFER",
+                      "fontFamily": "Inter",
+                      "fontSize": 8.5,
+                      "fontWeight": "600",
+                      "letterSpacing": 1.2
+                    },
+                    {
+                      "type": "text",
+                      "id": "p33aed",
+                      "name": "Balance Amount",
+                      "fill": "$ink",
+                      "content": "₦10,500.00",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.4
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GFzfR",
+                  "name": "From Block",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "WbttC",
+                      "name": "From Label",
+                      "fill": "$faint",
+                      "content": "FROM",
+                      "fontFamily": "Inter",
+                      "fontSize": 8,
+                      "fontWeight": "600",
+                      "letterSpacing": 1
+                    },
+                    {
+                      "type": "text",
+                      "id": "s8Gb7",
+                      "name": "From Wallet",
+                      "fill": "$ink-soft",
+                      "content": "Spend Wallet",
+                      "fontFamily": "Inter",
+                      "fontSize": 10.5,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "URDBz",
+              "name": "Transfer Types Section",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "kCpJi",
+                  "name": "Transfer Types Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "X7HG1",
+                      "name": "Transfer Types Title",
+                      "fill": "$ink",
+                      "content": "Choose transfer type",
+                      "fontFamily": "Inter",
+                      "fontSize": 18,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.4
+                    },
+                    {
+                      "type": "text",
+                      "id": "upAvY",
+                      "name": "Transfer Types Count",
+                      "fill": "$muted",
+                      "content": "3 options",
+                      "fontFamily": "Inter",
+                      "fontSize": 10.5,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QzSV4",
+                  "name": "Transfer Options",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "IrOnk",
+                      "name": "Pocketwise To Pocketwise Card",
+                      "clip": true,
+                      "width": "fill_container",
+                      "fill": "#4f46e5",
+                      "cornerRadius": 24,
+                      "stroke": "#ffffff",
+                      "strokeWidth": 1,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#4f46e51A",
+                        "offset": {
+                          "x": 0,
+                          "y": 20
+                        },
+                        "blur": 48
+                      },
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": [
+                        16,
+                        24,
+                        24,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "L5Etv",
+                          "layoutPosition": "absolute",
+                          "x": 236,
+                          "y": -64,
+                          "name": "Card Ring Large",
+                          "width": 170,
+                          "height": 170,
+                          "stroke": "#FFFFFF17",
+                          "strokeWidth": 1
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "iNAZU",
+                          "layoutPosition": "absolute",
+                          "x": 292,
+                          "y": -6,
+                          "name": "Card Ring Small",
+                          "width": 90,
+                          "height": 90,
+                          "stroke": "#FFFFFF24",
+                          "strokeWidth": 1
+                        },
+                        {
+                          "type": "frame",
+                          "id": "I4zHXo",
+                          "name": "Featured Card Top",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pYvlx",
+                              "name": "Featured Icon Badge",
+                              "width": 40,
+                              "height": 40,
+                              "fill": "#FFFFFF1F",
+                              "cornerRadius": 14,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "ShYYe",
+                                  "name": "Featured Icon",
+                                  "width": 19,
+                                  "height": 19,
+                                  "icon": "send",
+                                  "library": "lucide",
+                                  "fill": "#FFFFFF"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pCLQZ",
+                              "name": "Featured Details",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "kfyv1",
+                                  "name": "Featured Title",
+                                  "fill": "#FFFFFF",
+                                  "content": "Pocketwise → Pocketwise",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15.5,
+                                  "fontWeight": "700",
+                                  "letterSpacing": -0.3
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "kLyP9",
+                                  "name": "Featured Subtitle",
+                                  "fill": "#FFFFFFB8",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Instant, free transfers to any Pocketwise user",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 10.5,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "P8KU6r",
+                          "name": "Featured Card Bottom",
+                          "width": "fill_container",
+                          "gap": 8,
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "kFVNn",
+                              "name": "Featured Tags",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "JfrMN",
+                                  "name": "Instant Tag",
+                                  "fill": "#eef2ff",
+                                  "cornerRadius": 20,
+                                  "padding": [
+                                    5,
+                                    9
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "CdB14",
+                                      "name": "Instant Tag Label",
+                                      "fill": "#4f46e5",
+                                      "content": "Instant",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "b3zmZM",
+                                  "name": "No fees Tag",
+                                  "fill": "#eef2ff",
+                                  "cornerRadius": 20,
+                                  "padding": [
+                                    5,
+                                    9
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "m98ds",
+                                      "name": "No fees Tag Label",
+                                      "fill": "#4f46e5",
+                                      "content": "No fees",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Pn2Ot",
+                              "name": "Featured Continue Button",
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 12,
+                              "gap": 5,
+                              "padding": [
+                                9,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "TIV0H",
+                                  "name": "Featured Button Icon",
+                                  "width": 13,
+                                  "height": 13,
+                                  "icon": "arrow-up-right",
+                                  "library": "lucide",
+                                  "fill": "$accent"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "loEDK",
+                      "name": "Pocketwise To Other Banks Card",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#0f172a0F",
+                        "offset": {
+                          "x": 0,
+                          "y": 8
+                        },
+                        "blur": 24
+                      },
+                      "gap": 12,
+                      "padding": 14,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "yPVWh",
+                          "name": "Banks Icon Badge",
+                          "width": 42,
+                          "height": 42,
+                          "fill": "$blue-soft",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "t5vdy9",
+                              "name": "Banks Icon",
+                              "width": 19,
+                              "height": 19,
+                              "icon": "building-2",
+                              "library": "lucide",
+                              "fill": "$blue"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lVDVx",
+                          "name": "Banks Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kKVF6",
+                              "name": "Banks Title",
+                              "fill": "$ink",
+                              "content": "Pocketwise to Other Banks",
+                              "fontFamily": "Inter",
+                              "fontSize": 14.5,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "efo28",
+                              "name": "Banks Subtitle",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Any Nigerian bank · 1–3 min",
+                              "fontFamily": "Inter",
+                              "fontSize": 10,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Haakp",
+                          "name": "Banks Continue Button",
+                          "fill": "$blue-soft",
+                          "cornerRadius": 12,
+                          "gap": 4,
+                          "padding": [
+                            9,
+                            11
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "LRxfS",
+                              "name": "Banks Button Icon",
+                              "width": 13,
+                              "height": 13,
+                              "icon": "chevron-right",
+                              "library": "lucide",
+                              "fill": "$blue"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p7aIWU",
+                      "name": "Internal Wallet Transfer Card",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#0f172a0F",
+                        "offset": {
+                          "x": 0,
+                          "y": 8
+                        },
+                        "blur": 24
+                      },
+                      "gap": 12,
+                      "padding": 14,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "CiK2H",
+                          "name": "Wallet Icon Badge",
+                          "width": 42,
+                          "height": 42,
+                          "fill": "$green-soft",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "UMAVN",
+                              "name": "Wallet Transfer Icon",
+                              "width": 19,
+                              "height": 19,
+                              "icon": "arrow-left-right",
+                              "library": "lucide",
+                              "fill": "$green"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "CA6xc",
+                          "name": "Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mjqgc",
+                              "name": "Wallet Title",
+                              "fill": "$ink",
+                              "content": "Internal Wallet Transfer",
+                              "fontFamily": "Inter",
+                              "fontSize": 14.5,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.3
+                            },
+                            {
+                              "type": "text",
+                              "id": "tDw0W",
+                              "name": "Wallet Subtitle",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Between your 4 wallets · Instant",
+                              "fontFamily": "Inter",
+                              "fontSize": 10,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "m4R89e",
+                          "name": "Wallet Continue Button",
+                          "fill": "$green-soft",
+                          "cornerRadius": 12,
+                          "gap": 4,
+                          "padding": [
+                            9,
+                            11
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "RSzUn",
+                              "name": "Wallet Button Icon",
+                              "width": 13,
+                              "height": 13,
+                              "icon": "chevron-right",
+                              "library": "lucide",
+                              "fill": "$green"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "H9xUJ",
+              "name": "Recent Transactions Section",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "nMmjU",
+                  "name": "Recent Transactions Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "YboWI",
+                      "name": "Recent Transactions Title",
+                      "fill": "$ink",
+                      "content": "Recent transactions",
+                      "fontFamily": "Inter",
+                      "fontSize": 18,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.4
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LdErk",
+                      "name": "See All",
+                      "gap": 1,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "iXv1K",
+                          "name": "See All Label",
+                          "fill": "$accent",
+                          "content": "See all",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "edkgT",
+                          "name": "See All Chevron",
+                          "width": 13,
+                          "height": 13,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$accent"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "b15L6",
+                  "name": "Recent Transactions Panel",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 24,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#0f172a0F",
+                    "offset": {
+                      "x": 0,
+                      "y": 8
+                    },
+                    "blur": 24
+                  },
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    14
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "hjrZE",
+                      "name": "Ada Nwosu Transaction",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        9,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "xkQfd",
+                          "name": "Transaction Icon Badge",
+                          "width": 36,
+                          "height": 36,
+                          "fill": "#eef2ff",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "GmUxc",
+                              "name": "Transaction Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "send",
+                              "library": "lucide",
+                              "fill": "$accent"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KiYv2",
+                          "name": "Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "AohW1",
+                              "name": "Transaction Title",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Ada Nwosu",
+                              "fontFamily": "Inter",
+                              "fontSize": 12.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "Yv2EH",
+                              "name": "Transaction Meta",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Pocketwise · Today, 09:41",
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KIAZ2",
+                          "name": "Transaction Amount Block",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "gTA5v",
+                              "name": "Transaction Amount",
+                              "fill": "#f43f5e",
+                              "content": "-₦2,500.00",
+                              "fontFamily": "Inter",
+                              "fontSize": 13.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2
+                            },
+                            {
+                              "type": "text",
+                              "id": "sgP5o",
+                              "name": "Transaction Status",
+                              "fill": "#475569",
+                              "content": "Completed",
+                              "fontFamily": "Inter",
+                              "fontSize": 8.5,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zfbqE",
+                      "name": "Transaction Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        48
+                      ],
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "d1DTT",
+                          "name": "Divider Line",
+                          "fill": "$divider",
+                          "width": "fill_container",
+                          "height": 1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ijEZQ",
+                      "name": "GTBank ••4421 Transaction",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        9,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "j8u94",
+                          "name": "Transaction Icon Badge",
+                          "width": 36,
+                          "height": 36,
+                          "fill": "$blue-soft",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "yuBKu",
+                              "name": "Transaction Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "building-2",
+                              "library": "lucide",
+                              "fill": "$blue"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "DRyEm",
+                          "name": "Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "XCzdI",
+                              "name": "Transaction Title",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "GTBank ••4421",
+                              "fontFamily": "Inter",
+                              "fontSize": 12.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "Jl1MZ",
+                              "name": "Transaction Meta",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Other bank · Yesterday, 16:20",
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "M4qwc",
+                          "name": "Transaction Amount Block",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "dAJhn",
+                              "name": "Transaction Amount",
+                              "fill": "#f43f5e",
+                              "content": "-₦12,000.00",
+                              "fontFamily": "Inter",
+                              "fontSize": 13.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2
+                            },
+                            {
+                              "type": "text",
+                              "id": "HLkMX",
+                              "name": "Transaction Status",
+                              "fill": "#475569",
+                              "content": "Pending",
+                              "fontFamily": "Inter",
+                              "fontSize": 8.5,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "M5sJAj",
+                      "name": "Transaction Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        48
+                      ],
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "OL9xl",
+                          "name": "Divider Line",
+                          "fill": "$divider",
+                          "width": "fill_container",
+                          "height": 1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RTwKD",
+                      "name": "Savings Wallet Transaction",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        9,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "tPgSB",
+                          "name": "Transaction Icon Badge",
+                          "width": 36,
+                          "height": 36,
+                          "fill": "#ecfdf5",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "xg2Qm",
+                              "name": "Transaction Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "piggy-bank",
+                              "library": "lucide",
+                              "fill": "$green"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RmxES",
+                          "name": "Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kfCu9",
+                              "name": "Transaction Title",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Savings Wallet",
+                              "fontFamily": "Inter",
+                              "fontSize": 12.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "Y7kvE",
+                              "name": "Transaction Meta",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Internal transfer · Mon, 08:15",
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "M8CuV",
+                          "name": "Transaction Amount Block",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "j8jx6H",
+                              "name": "Transaction Amount",
+                              "fill": "#10b981",
+                              "content": "+₦5,000.00",
+                              "fontFamily": "Inter",
+                              "fontSize": 13.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2
+                            },
+                            {
+                              "type": "text",
+                              "id": "nh51L",
+                              "name": "Transaction Status",
+                              "fill": "#475569",
+                              "content": "Completed",
+                              "fontFamily": "Inter",
+                              "fontSize": 8.5,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "e2rWD",
+                      "name": "Transaction Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        48
+                      ],
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "Lt7Gi",
+                          "name": "Divider Line",
+                          "fill": "$divider",
+                          "width": "fill_container",
+                          "height": 1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "igqeq",
+                      "name": "Chinedu Okafor Transaction",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        9,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "R4MtFr",
+                          "name": "Transaction Icon Badge",
+                          "width": 36,
+                          "height": 36,
+                          "fill": "#eef2ff",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "TK9Z9",
+                              "name": "Transaction Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "send",
+                              "library": "lucide",
+                              "fill": "$accent"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c3gxXr",
+                          "name": "Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "D5cIKR",
+                              "name": "Transaction Title",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Chinedu Okafor",
+                              "fontFamily": "Inter",
+                              "fontSize": 12.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "dxAxD",
+                              "name": "Transaction Meta",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Pocketwise · Sun, 19:02",
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fNCvZ",
+                          "name": "Transaction Amount Block",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "VJaII",
+                              "name": "Transaction Amount",
+                              "fill": "#f43f5e",
+                              "content": "-₦800.00",
+                              "fontFamily": "Inter",
+                              "fontSize": 13.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2
+                            },
+                            {
+                              "type": "text",
+                              "id": "RyTHZ",
+                              "name": "Transaction Status",
+                              "fill": "#475569",
+                              "content": "Completed",
+                              "fontFamily": "Inter",
+                              "fontSize": 8.5,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "WcvVD",
+              "name": "Security Footer",
+              "width": "fill_container",
+              "height": "fit_content(15)",
+              "gap": 5,
+              "padding": [
+                2,
+                0
+              ],
+              "alignItems": "center"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "DY91q",
+          "layoutPosition": "absolute",
+          "x": 128,
+          "y": 846,
+          "name": "Home Indicator",
+          "opacity": 0.18,
+          "width": 134,
+          "height": 5,
+          "fill": "#141225",
+          "cornerRadius": 3
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "bg": {
+      "type": "color",
+      "value": "#F7F7FB"
+    },
+    "surface": {
+      "type": "color",
+      "value": "#FFFFFF"
+    },
+    "ink": {
+      "type": "color",
+      "value": "#141225"
+    },
+    "ink-soft": {
+      "type": "color",
+      "value": "#3D3B50"
+    },
+    "muted": {
+      "type": "color",
+      "value": "#74728A"
+    },
+    "faint": {
+      "type": "color",
+      "value": "#A6A4B4"
+    },
+    "accent": {
+      "type": "color",
+      "value": "#4E3DDF"
+    },
+    "accent-soft": {
+      "type": "color",
+      "value": "#EDE9FF"
+    },
+    "border": {
+      "type": "color",
+      "value": "#ECEBF3"
+    },
+    "divider": {
+      "type": "color",
+      "value": "#F1F0F6"
+    },
+    "success": {
+      "type": "color",
+      "value": "#12965A"
+    },
+    "success-soft": {
+      "type": "color",
+      "value": "#E9F8EF"
+    },
+    "danger": {
+      "type": "color",
+      "value": "#DF3D45"
+    },
+    "danger-soft": {
+      "type": "color",
+      "value": "#FFF0F0"
+    },
+    "warning": {
+      "type": "color",
+      "value": "#D97706"
+    },
+    "warning-soft": {
+      "type": "color",
+      "value": "#FFF4E5"
+    },
+    "blue": {
+      "type": "color",
+      "value": "#3178F6"
+    },
+    "blue-soft": {
+      "type": "color",
+      "value": "#EDF4FF"
+    },
+    "green": {
+      "type": "color",
+      "value": "#12965A"
+    },
+    "green-soft": {
+      "type": "color",
+      "value": "#EAF9F1"
+    },
+    "orange": {
+      "type": "color",
+      "value": "#E8890C"
+    },
+    "orange-soft": {
+      "type": "color",
+      "value": "#FFF4E6"
+    },
+    "pink": {
+      "type": "color",
+      "value": "#E6458F"
+    },
+    "pink-soft": {
+      "type": "color",
+      "value": "#FFF0F7"
+    },
+    "font-display": {
+      "type": "string",
+      "value": "Inter Tight"
+    },
+    "font-body": {
+      "type": "string",
+      "value": "Inter"
+    }
+  },
+  "fileToken": "928a2d18-5a82-41ba-8065-62b070fb9660"
+}

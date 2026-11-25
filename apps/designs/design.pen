@@ -1,0 +1,4845 @@
+{
+  "version": "2.25",
+  "children": [
+    {
+      "type": "frame",
+      "id": "ykzrp",
+      "x": 80,
+      "y": 80,
+      "name": "Pocketwise Wallet Home Mobile",
+      "clip": true,
+      "width": 390,
+      "fill": "$bg",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "ellipse",
+          "id": "QkiGj",
+          "layoutPosition": "absolute",
+          "x": 215,
+          "y": -105,
+          "name": "Ambient Glow",
+          "opacity": 0.75,
+          "fill": "#E9E2FF",
+          "width": 270,
+          "height": 270,
+          "effect": {
+            "type": "blur",
+            "radius": 62
+          }
+        },
+        {
+          "type": "frame",
+          "id": "mexiE",
+          "name": "Status Bar",
+          "width": "fill_container",
+          "height": 54,
+          "padding": [
+            16,
+            24,
+            0,
+            24
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "r4wF5",
+              "name": "Time",
+              "fill": "$ink",
+              "content": "9:41",
+              "fontFamily": "$font-body",
+              "fontSize": 13,
+              "fontWeight": "600",
+              "letterSpacing": 0.1
+            },
+            {
+              "type": "frame",
+              "id": "M3bxo0",
+              "name": "System Icons",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "MTyPC",
+                  "name": "Signal",
+                  "width": 15,
+                  "height": 15,
+                  "icon": "signal",
+                  "library": "lucide",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "r2P9Cj",
+                  "name": "Wi-Fi",
+                  "width": 15,
+                  "height": 15,
+                  "icon": "wifi",
+                  "library": "lucide",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "J5MlY",
+                  "name": "Battery",
+                  "width": 19,
+                  "height": 19,
+                  "icon": "battery-full",
+                  "library": "lucide",
+                  "fill": "$ink"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "rcuLf",
+              "layoutPosition": "absolute",
+              "x": 143,
+              "y": 11,
+              "name": "Dynamic Island",
+              "width": 104,
+              "height": 26,
+              "fill": "#111019",
+              "cornerRadius": 13
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ah1wg",
+          "name": "Content",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 18,
+          "padding": [
+            6,
+            20,
+            8,
+            20
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "vMgR7",
+              "name": "Header",
+              "width": "fill_container",
+              "gap": 10,
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ze5Ah",
+                  "name": "User Block",
+                  "gap": 11,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UEdqV",
+                      "name": "Avatar",
+                      "width": 46,
+                      "height": 46,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "47254523-273b-4ba9-8329-e023764c940f.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 23,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "KqS4T",
+                          "layoutPosition": "absolute",
+                          "x": 34,
+                          "y": 34,
+                          "name": "Online Dot",
+                          "fill": "$success",
+                          "width": 11,
+                          "height": 11,
+                          "stroke": "#FFFFFF",
+                          "strokeWidth": 2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pTgcf",
+                      "name": "Greeting",
+                      "layout": "vertical",
+                      "gap": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ipEuQ",
+                          "name": "Greeting Label",
+                          "fill": "$muted",
+                          "content": "Good Afternoon",
+                          "fontFamily": "$font-body",
+                          "fontSize": 11.5,
+                          "fontWeight": "500",
+                          "letterSpacing": 0.1
+                        },
+                        {
+                          "type": "text",
+                          "id": "DzzTV",
+                          "name": "User Name",
+                          "fill": "$ink",
+                          "content": "Agnes 👋",
+                          "fontFamily": "$font-display",
+                          "fontSize": 21,
+                          "fontWeight": "700",
+                          "letterSpacing": -0.4
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Y7vHv",
+                  "name": "Header Actions",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UhrPG",
+                      "name": "Notifications",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "$surface",
+                      "cornerRadius": 13,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "p8JxTU",
+                          "name": "Bell",
+                          "width": 17,
+                          "height": 17,
+                          "icon": "bell",
+                          "library": "lucide",
+                          "fill": "$ink-soft"
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "A1ksS",
+                          "layoutPosition": "absolute",
+                          "x": 27,
+                          "y": 8,
+                          "name": "Unread Dot",
+                          "fill": "$accent",
+                          "width": 7,
+                          "height": 7,
+                          "stroke": "#FFFFFF",
+                          "strokeWidth": 1.5
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "B1doYc",
+                      "name": "Settings",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "$surface",
+                      "cornerRadius": 13,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "wu22d",
+                          "name": "Settings Icon",
+                          "width": 17,
+                          "height": 17,
+                          "icon": "settings",
+                          "library": "lucide",
+                          "fill": "$ink-soft"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "e8DfTQ",
+              "name": "Total Balance Card",
+              "clip": true,
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 135,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#4f46e5",
+                    "position": 0
+                  },
+                  {
+                    "color": "#4E3DDF",
+                    "position": 0.58
+                  },
+                  {
+                    "color": "#4338ca",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 28,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#4E3DDF33",
+                "offset": {
+                  "x": 0,
+                  "y": 14
+                },
+                "blur": 30
+              },
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                20,
+                20,
+                16,
+                20
+              ],
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "Gk8eh",
+                  "layoutPosition": "absolute",
+                  "x": 205,
+                  "y": -120,
+                  "name": "Ring Large",
+                  "width": 278,
+                  "height": 278,
+                  "stroke": "#FFFFFF17",
+                  "strokeWidth": 1
+                },
+                {
+                  "type": "ellipse",
+                  "id": "q3zrzR",
+                  "layoutPosition": "absolute",
+                  "x": 262,
+                  "y": -62,
+                  "name": "Ring Small",
+                  "width": 166,
+                  "height": 166,
+                  "stroke": "#FFFFFF24",
+                  "strokeWidth": 1
+                },
+                {
+                  "type": "ellipse",
+                  "id": "le19d",
+                  "layoutPosition": "absolute",
+                  "x": 238,
+                  "y": -18,
+                  "name": "Light Orb",
+                  "fill": "#FFFFFF14",
+                  "width": 128,
+                  "height": 128,
+                  "effect": {
+                    "type": "blur",
+                    "radius": 32
+                  }
+                },
+                {
+                  "type": "ellipse",
+                  "id": "gdAsB",
+                  "layoutPosition": "absolute",
+                  "x": 300,
+                  "y": 42,
+                  "name": "Sparkle Dot",
+                  "fill": "#FFFFFF99",
+                  "width": 5,
+                  "height": 5
+                },
+                {
+                  "type": "frame",
+                  "id": "u2qjnm",
+                  "name": "Balance Block",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "VVNQ3",
+                      "name": "Balance Label Row",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "t8OJed",
+                          "name": "Balance Label",
+                          "fill": "#FFFFFFB8",
+                          "content": "TOTAL BALANCE",
+                          "fontFamily": "$font-body",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "letterSpacing": 1.6
+                        },
+                        {
+                          "type": "frame",
+                          "id": "a7BVMi",
+                          "name": "Toggle Balance",
+                          "width": 26,
+                          "height": 26,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "i4YcAC",
+                              "name": "Eye Icon",
+                              "width": 15,
+                              "height": 15,
+                              "icon": "eye",
+                              "library": "lucide",
+                              "fill": "#FFFFFFA6"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "ANcxk",
+                      "name": "Balance Amount",
+                      "fill": "#FFFFFF",
+                      "content": "₦10,500.00",
+                      "fontFamily": "Inter",
+                      "fontSize": 38,
+                      "fontWeight": "700",
+                      "letterSpacing": -1.4
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "X8iT6",
+                  "name": "Quick Actions",
+                  "width": "fill_container",
+                  "height": 70,
+                  "fill": "#FFFFFF14",
+                  "cornerRadius": 18,
+                  "padding": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "oCNXA",
+                      "name": "Send Action",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "lGjep",
+                          "name": "Send Icon Circle",
+                          "width": 32,
+                          "height": 32,
+                          "fill": "#FFFFFF1F",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Jd7G9",
+                              "name": "Send Icon",
+                              "width": 15,
+                              "height": 15,
+                              "icon": "arrow-up-right",
+                              "library": "lucide",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "kR0cT",
+                          "name": "Send Label",
+                          "fill": "#FFFFFFE0",
+                          "content": "Send",
+                          "fontFamily": "$font-body",
+                          "fontSize": 10,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I5u5m",
+                      "name": "Action Divider",
+                      "width": 1,
+                      "height": 26,
+                      "fill": "#FFFFFF24"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kAVBF",
+                      "name": "Receive Action",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "O5p4E",
+                          "name": "Receive Icon Circle",
+                          "width": 32,
+                          "height": 32,
+                          "fill": "#FFFFFF1F",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "RDlRY",
+                              "name": "Receive Icon",
+                              "width": 15,
+                              "height": 15,
+                              "icon": "arrow-down-left",
+                              "library": "lucide",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "czhtB",
+                          "name": "Receive Label",
+                          "fill": "#FFFFFFE0",
+                          "content": "Receive",
+                          "fontFamily": "$font-body",
+                          "fontSize": 10,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wetbh",
+                      "name": "Action Divider",
+                      "width": 1,
+                      "height": 26,
+                      "fill": "#FFFFFF24"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "b7HKw",
+                      "name": "Top Up Action",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Vvd5p",
+                          "name": "Top Up Icon Circle",
+                          "width": 32,
+                          "height": 32,
+                          "fill": "#FFFFFF1F",
+                          "cornerRadius": 16,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "caUJ5",
+                              "name": "Top Up Icon",
+                              "width": 15,
+                              "height": 15,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "s8LvS",
+                          "name": "Top Up Label",
+                          "fill": "#FFFFFFE0",
+                          "content": "Top Up",
+                          "fontFamily": "$font-body",
+                          "fontSize": 10,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "yniCY",
+              "name": "My Wallets Section",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "GUCGC",
+                  "name": "Wallets Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "pnaDp",
+                      "name": "Wallets Title",
+                      "fill": "$ink",
+                      "content": "My Wallets",
+                      "fontFamily": "$font-display",
+                      "fontSize": 18,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.4
+                    },
+                    {
+                      "type": "text",
+                      "id": "K8Wl6",
+                      "name": "Wallets Count",
+                      "fill": "$muted",
+                      "content": "4 accounts",
+                      "fontFamily": "$font-body",
+                      "fontSize": 10.5,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "R3VIg",
+                  "name": "Wallets Panel",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 24,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "NCho3",
+                      "name": "Spend Wallet",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        10,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "F7Nvp",
+                          "name": "Wallet Icon Badge",
+                          "width": 36,
+                          "height": 36,
+                          "fill": "$blue-soft",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "B59pzI",
+                              "name": "Spend Icon",
+                              "width": 17,
+                              "height": 17,
+                              "icon": "wallet",
+                              "library": "lucide",
+                              "fill": "$blue"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "pbWM6",
+                          "name": "Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "zYnza",
+                              "name": "Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "JkUru",
+                                  "name": "Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Spend",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 13.5,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "e9sUbZ",
+                              "name": "Allocation",
+                              "fill": "$muted",
+                              "content": "65% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "FVFnZ",
+                          "name": "Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦6,150.00",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "ELEKj",
+                      "name": "Wallet Divider",
+                      "fill": "$divider",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lKi5j",
+                      "name": "Savings Wallet",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        10,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "EJRxi",
+                          "name": "Wallet Icon Badge",
+                          "width": 36,
+                          "height": 36,
+                          "fill": "$green-soft",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "G3hGd",
+                              "name": "Savings Icon",
+                              "width": 17,
+                              "height": 17,
+                              "icon": "piggy-bank",
+                              "library": "lucide",
+                              "fill": "$green"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OHtRL",
+                          "name": "Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "NPkvL",
+                              "name": "Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "imOeW",
+                                  "name": "Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Savings",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 13.5,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "p1MzP",
+                              "name": "Allocation",
+                              "fill": "$muted",
+                              "content": "30% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "r35M4k",
+                          "name": "Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦2,350.00",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "ujW6N",
+                      "name": "Wallet Divider",
+                      "fill": "$divider",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "g1FUR1",
+                      "name": "Emergency Wallet",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        10,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "l1h0vV",
+                          "name": "Wallet Icon Badge",
+                          "width": 36,
+                          "height": 36,
+                          "fill": "$orange-soft",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "gv7sB",
+                              "name": "Emergency Icon",
+                              "width": 17,
+                              "height": 17,
+                              "icon": "shield",
+                              "library": "lucide",
+                              "fill": "$orange"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "obVsj",
+                          "name": "Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "LheDd",
+                              "name": "Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "rHND0",
+                                  "name": "Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Emergency",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 13.5,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Zd0jB",
+                                  "name": "Locked Tag",
+                                  "fill": "$warning-soft",
+                                  "cornerRadius": 6,
+                                  "gap": 3,
+                                  "padding": [
+                                    2,
+                                    5
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "AOJ6y",
+                                      "name": "Lock Icon",
+                                      "width": 9,
+                                      "height": 9,
+                                      "icon": "lock",
+                                      "library": "lucide",
+                                      "fill": "$warning"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "CyCnb",
+                                      "name": "Locked Label",
+                                      "fill": "$warning",
+                                      "content": "Locked",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 8.5,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "e5XNq",
+                              "name": "Allocation",
+                              "fill": "$muted",
+                              "content": "10% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "SRNSk",
+                          "name": "Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦2,000.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "LjVtU",
+                      "name": "Wallet Divider",
+                      "fill": "$divider",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TPjGl",
+                      "name": "Flex Wallet",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        10,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "GNezQ",
+                          "name": "Wallet Icon Badge",
+                          "width": 36,
+                          "height": 36,
+                          "fill": "$pink-soft",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "IkxSu",
+                              "name": "Flex Icon",
+                              "width": 17,
+                              "height": 17,
+                              "icon": "sparkles",
+                              "library": "lucide",
+                              "fill": "$pink"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Jgpqo",
+                          "name": "Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "nq6kF",
+                              "name": "Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Wf6cG",
+                                  "name": "Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Flex",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 13.5,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "AiWDq",
+                              "name": "Allocation",
+                              "fill": "$muted",
+                              "content": "0% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "OKyRh",
+                          "name": "Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦0.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "p2zkVX",
+              "name": "Recent Transactions Section",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "o7xke",
+                  "name": "Transactions Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "UXtuT",
+                      "name": "Transactions Title",
+                      "fill": "$ink",
+                      "content": "Recent Transactions",
+                      "fontFamily": "$font-display",
+                      "fontSize": 18,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.4
+                    },
+                    {
+                      "type": "frame",
+                      "id": "L05fWX",
+                      "name": "See All",
+                      "gap": 1,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "M4rU8a",
+                          "name": "See All Label",
+                          "fill": "$accent",
+                          "content": "See all",
+                          "fontFamily": "$font-body",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "od2pp",
+                          "name": "See All Chevron",
+                          "width": 13,
+                          "height": 13,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$accent"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iD1F4",
+                  "name": "Transactions List",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "nlmvS",
+                      "name": "Debit Transaction",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        8,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "rKqXD",
+                          "name": "Transaction Icon Badge",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "$danger-soft",
+                          "cornerRadius": 13,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "g5M9ft",
+                              "name": "Debit Icon",
+                              "width": 17,
+                              "height": 17,
+                              "icon": "credit-card",
+                              "library": "lucide",
+                              "fill": "$danger"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v4uoe",
+                          "name": "Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Ca9xa",
+                              "name": "Transaction Title",
+                              "fill": "$ink",
+                              "content": "Debit",
+                              "fontFamily": "$font-body",
+                              "fontSize": 13.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "l9IKJS",
+                              "name": "Transaction Time",
+                              "fill": "$muted",
+                              "content": "Tue 13:22",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "y7c7i",
+                          "name": "Transaction Amount",
+                          "fill": "$danger",
+                          "content": "-₦2,000.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KJkj9",
+                      "name": "Transaction Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        52
+                      ],
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "vYbJ9",
+                          "name": "Divider Line",
+                          "fill": "$divider",
+                          "width": "fill_container",
+                          "height": 1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kkVQO",
+                      "name": "Top Up Transaction",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        8,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ntkwY",
+                          "name": "Transaction Icon Badge",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "$success-soft",
+                          "cornerRadius": 13,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "bdUeU",
+                              "name": "Top Up Icon",
+                              "width": 17,
+                              "height": 17,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$success"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GIobi",
+                          "name": "Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hZSNN",
+                              "name": "Transaction Title",
+                              "fill": "$ink",
+                              "content": "Top Up",
+                              "fontFamily": "$font-body",
+                              "fontSize": 13.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "p6Zc8",
+                              "name": "Transaction Time",
+                              "fill": "$muted",
+                              "content": "Tue 09:08",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "X8LEn",
+                          "name": "Transaction Amount",
+                          "fill": "$success",
+                          "content": "+₦12,500.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "gxF7h",
+          "name": "Tab Bar Area",
+          "width": "fill_container",
+          "layout": "vertical",
+          "padding": [
+            12,
+            16
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "q3XBX",
+              "name": "Tab Bar",
+              "width": "fill_container",
+              "height": 64,
+              "fill": "#FFFFFFD9",
+              "cornerRadius": 32,
+              "stroke": "#FFFFFF",
+              "strokeWidth": 1,
+              "effect": [
+                {
+                  "type": "background_blur",
+                  "radius": 24
+                },
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "#2B23501A",
+                  "offset": {
+                    "x": 0,
+                    "y": 10
+                  },
+                  "blur": 28
+                }
+              ],
+              "padding": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Zc409",
+                  "name": "Home Tab",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "fill": "$accent-soft",
+                  "cornerRadius": 26,
+                  "layout": "vertical",
+                  "gap": 2,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "f2fgU",
+                      "name": "Home Icon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "house",
+                      "library": "lucide",
+                      "fill": "$accent"
+                    },
+                    {
+                      "type": "text",
+                      "id": "K1cUfH",
+                      "name": "Home Label",
+                      "fill": "$accent",
+                      "content": "Home",
+                      "fontFamily": "$font-body",
+                      "fontSize": 9.5,
+                      "fontWeight": "600",
+                      "letterSpacing": 0.1
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "D95d1l",
+                  "name": "History Tab",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "fill": "#00000000",
+                  "cornerRadius": 26,
+                  "layout": "vertical",
+                  "gap": 2,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "gjcgb",
+                      "name": "History Icon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "history",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "u0bBxl",
+                      "name": "History Label",
+                      "fill": "$muted",
+                      "content": "History",
+                      "fontFamily": "$font-body",
+                      "fontSize": 9.5,
+                      "fontWeight": "500",
+                      "letterSpacing": 0.1
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vl6Ki",
+                  "name": "Goals Tab",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "fill": "#00000000",
+                  "cornerRadius": 26,
+                  "layout": "vertical",
+                  "gap": 2,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "a9slX",
+                      "name": "Goals Icon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "target",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "BDtkU",
+                      "name": "Goals Label",
+                      "fill": "$muted",
+                      "content": "Goals",
+                      "fontFamily": "$font-body",
+                      "fontSize": 9.5,
+                      "fontWeight": "500",
+                      "letterSpacing": 0.1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "efCDC",
+      "x": 550,
+      "y": 80,
+      "name": "Pocketwise Tablet 1024",
+      "clip": true,
+      "width": 1024,
+      "height": 1366,
+      "fill": "$bg",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "ellipse",
+          "id": "sXVwf",
+          "layoutPosition": "absolute",
+          "x": 690,
+          "y": -150,
+          "name": "Tablet Ambient Glow",
+          "opacity": 0.72,
+          "fill": "#E9E2FF",
+          "width": 430,
+          "height": 430,
+          "effect": {
+            "type": "blur",
+            "radius": 96
+          }
+        },
+        {
+          "type": "frame",
+          "id": "aTowl",
+          "name": "Tablet Status Bar",
+          "width": "fill_container",
+          "height": 32,
+          "padding": [
+            10,
+            28,
+            0,
+            28
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "RkzDM",
+              "name": "Tablet Time",
+              "fill": "$ink",
+              "content": "9:41",
+              "fontFamily": "$font-body",
+              "fontSize": 12,
+              "fontWeight": "600",
+              "letterSpacing": 0.1
+            },
+            {
+              "type": "frame",
+              "id": "jEz2g",
+              "name": "Tablet System Icons",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "M0GIVX",
+                  "name": "Tablet Signal",
+                  "width": 14,
+                  "height": 14,
+                  "icon": "signal",
+                  "library": "lucide",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "HrrR1",
+                  "name": "Tablet Wi-Fi",
+                  "width": 14,
+                  "height": 14,
+                  "icon": "wifi",
+                  "library": "lucide",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "VWgDx",
+                  "name": "Tablet Battery",
+                  "width": 18,
+                  "height": 18,
+                  "icon": "battery-full",
+                  "library": "lucide",
+                  "fill": "$ink"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "TAQCV",
+          "name": "Tablet Content",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 32,
+          "padding": [
+            56,
+            112,
+            36,
+            112
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "hntNN",
+              "name": "Tablet Header",
+              "width": "fill_container",
+              "gap": 16,
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "HxFtl",
+                  "name": "Tablet User Block",
+                  "gap": 13,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UzHfP",
+                      "name": "Tablet Avatar",
+                      "width": 50,
+                      "height": 50,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "47254523-273b-4ba9-8329-e023764c940f.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 25,
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "D0pIe",
+                          "layoutPosition": "absolute",
+                          "x": 37,
+                          "y": 37,
+                          "name": "Tablet Online Dot",
+                          "fill": "$success",
+                          "width": 11,
+                          "height": 11,
+                          "stroke": "#FFFFFF",
+                          "strokeWidth": 2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "m3Tci",
+                      "name": "Tablet Greeting",
+                      "layout": "vertical",
+                      "gap": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "vlvUh",
+                          "name": "Tablet Greeting Label",
+                          "fill": "$muted",
+                          "content": "Good Afternoon",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "letterSpacing": 0.1
+                        },
+                        {
+                          "type": "text",
+                          "id": "h9lu7",
+                          "name": "Tablet User Name",
+                          "fill": "$ink",
+                          "content": "Agnes 👏",
+                          "fontFamily": "$font-display",
+                          "fontSize": 24,
+                          "fontWeight": "700",
+                          "letterSpacing": -0.5
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ue6pG",
+                  "name": "Tablet Header Actions",
+                  "gap": 9,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "eY0om",
+                      "name": "Tablet Notifications",
+                      "width": 40,
+                      "height": 40,
+                      "fill": "$surface",
+                      "cornerRadius": 14,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "x6DFOS",
+                          "name": "Tablet Bell",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "bell",
+                          "library": "lucide",
+                          "fill": "$ink-soft"
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "yUgWT",
+                          "layoutPosition": "absolute",
+                          "x": 28,
+                          "y": 9,
+                          "name": "Tablet Unread Dot",
+                          "fill": "$accent",
+                          "width": 7,
+                          "height": 7,
+                          "stroke": "#FFFFFF",
+                          "strokeWidth": 1.5
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "X0dVo",
+                      "name": "Tablet Settings",
+                      "width": 40,
+                      "height": 40,
+                      "fill": "$surface",
+                      "cornerRadius": 14,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "CKh1K",
+                          "name": "Tablet Settings Icon",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "settings",
+                          "library": "lucide",
+                          "fill": "$ink-soft"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "S7DQx",
+              "name": "Tablet Balance Card",
+              "clip": true,
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 135,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#6C5BFF",
+                    "position": 0
+                  },
+                  {
+                    "color": "#4E3DDF",
+                    "position": 0.58
+                  },
+                  {
+                    "color": "#3522B8",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 32,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#4E3DDF30",
+                "offset": {
+                  "x": 0,
+                  "y": 18
+                },
+                "blur": 38
+              },
+              "layout": "vertical",
+              "gap": 22,
+              "padding": [
+                26,
+                28,
+                22,
+                28
+              ],
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "Cx3VO",
+                  "layoutPosition": "absolute",
+                  "x": 560,
+                  "y": -170,
+                  "name": "Tablet Ring Large",
+                  "width": 360,
+                  "height": 360,
+                  "stroke": "#FFFFFF17",
+                  "strokeWidth": 1
+                },
+                {
+                  "type": "ellipse",
+                  "id": "s74Zs",
+                  "layoutPosition": "absolute",
+                  "x": 650,
+                  "y": -46,
+                  "name": "Tablet Ring Small",
+                  "width": 220,
+                  "height": 220,
+                  "stroke": "#FFFFFF24",
+                  "strokeWidth": 1
+                },
+                {
+                  "type": "ellipse",
+                  "id": "S8vE9",
+                  "layoutPosition": "absolute",
+                  "x": 610,
+                  "y": -20,
+                  "name": "Tablet Light Orb",
+                  "fill": "#FFFFFF14",
+                  "width": 180,
+                  "height": 180,
+                  "effect": {
+                    "type": "blur",
+                    "radius": 42
+                  }
+                },
+                {
+                  "type": "ellipse",
+                  "id": "doG1k",
+                  "layoutPosition": "absolute",
+                  "x": 730,
+                  "y": 54,
+                  "name": "Tablet Sparkle Dot",
+                  "fill": "#FFFFFF99",
+                  "width": 5,
+                  "height": 5
+                },
+                {
+                  "type": "frame",
+                  "id": "E0kXP",
+                  "name": "Tablet Balance Block",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "R89u6",
+                      "name": "Tablet Balance Label Row",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "cmlVR",
+                          "name": "Tablet Balance Label",
+                          "fill": "#FFFFFFB8",
+                          "content": "TOTAL BALANCE",
+                          "fontFamily": "$font-body",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "letterSpacing": 1.8
+                        },
+                        {
+                          "type": "frame",
+                          "id": "elgM5",
+                          "name": "Tablet Toggle Balance",
+                          "width": 30,
+                          "height": 30,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "p7C1Tj",
+                              "name": "Tablet Eye Icon",
+                              "width": 17,
+                              "height": 17,
+                              "icon": "eye",
+                              "library": "lucide",
+                              "fill": "#FFFFFFA6"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "JfCG3",
+                      "name": "Tablet Balance Amount",
+                      "fill": "#FFFFFF",
+                      "content": "₦10,500.00",
+                      "fontFamily": "$font-display",
+                      "fontSize": 50,
+                      "fontWeight": "700",
+                      "letterSpacing": -1.9
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Tquan",
+                  "name": "Tablet Quick Actions",
+                  "width": "fill_container",
+                  "height": 86,
+                  "fill": "#FFFFFF14",
+                  "cornerRadius": 22,
+                  "padding": [
+                    7,
+                    10
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "WZpH3",
+                      "name": "Tablet Send Action",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 5,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "lDrKp",
+                          "name": "Tablet Send Icon Circle",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#FFFFFF1F",
+                          "cornerRadius": 19,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "UxGee",
+                              "name": "Tablet Send Icon",
+                              "width": 17,
+                              "height": 17,
+                              "icon": "arrow-up-right",
+                              "library": "lucide",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "CvmVX",
+                          "name": "Tablet Send Label",
+                          "fill": "#FFFFFFE0",
+                          "content": "Send",
+                          "fontFamily": "$font-body",
+                          "fontSize": 11,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x8Jzwn",
+                      "name": "Tablet Action Divider",
+                      "width": 1,
+                      "height": 32,
+                      "fill": "#FFFFFF24"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PA7XH",
+                      "name": "Tablet Receive Action",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 5,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "WIHMX",
+                          "name": "Tablet Receive Icon Circle",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#FFFFFF1F",
+                          "cornerRadius": 19,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "n4TMD",
+                              "name": "Tablet Receive Icon",
+                              "width": 17,
+                              "height": 17,
+                              "icon": "arrow-down-left",
+                              "library": "lucide",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "rIvJx",
+                          "name": "Tablet Receive Label",
+                          "fill": "#FFFFFFE0",
+                          "content": "Receive",
+                          "fontFamily": "$font-body",
+                          "fontSize": 11,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xj8xW",
+                      "name": "Tablet Action Divider",
+                      "width": 1,
+                      "height": 32,
+                      "fill": "#FFFFFF24"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gKwng",
+                      "name": "Tablet Top Up Action",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 5,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "T56mv",
+                          "name": "Tablet Top Up Icon Circle",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#FFFFFF1F",
+                          "cornerRadius": 19,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "s2ELX5",
+                              "name": "Tablet Top Up Icon",
+                              "width": 17,
+                              "height": 17,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "OFiT4",
+                          "name": "Tablet Top Up Label",
+                          "fill": "#FFFFFFE0",
+                          "content": "Top Up",
+                          "fontFamily": "$font-body",
+                          "fontSize": 11,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "q2eRjH",
+              "name": "Tablet Wallets Card",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 28,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "padding": [
+                22,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "TlrU0",
+                  "name": "Tablet Wallets Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MmVDJ",
+                      "name": "Tablet Wallets Title",
+                      "fill": "$ink",
+                      "content": "My Wallets",
+                      "fontFamily": "$font-display",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.4
+                    },
+                    {
+                      "type": "text",
+                      "id": "jFymX",
+                      "name": "Tablet Wallets Count",
+                      "fill": "$muted",
+                      "content": "4 accounts",
+                      "fontFamily": "$font-body",
+                      "fontSize": 11,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "C2l2c",
+                  "name": "Tablet Wallets List",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "padding": [
+                    16,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BKxa5",
+                      "name": "Tablet Spend Wallet",
+                      "width": "fill_container",
+                      "gap": 14,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "h9eHI2",
+                          "name": "Tablet Wallet Icon Badge",
+                          "width": 42,
+                          "height": 42,
+                          "fill": "$blue-soft",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "TPjYE",
+                              "name": "Tablet Spend Icon",
+                              "width": 19,
+                              "height": 19,
+                              "icon": "wallet",
+                              "library": "lucide",
+                              "fill": "$blue"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "AlhRD",
+                          "name": "Tablet Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "RPFBr",
+                              "name": "Tablet Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 7,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Kx7Pk",
+                                  "name": "Tablet Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Spend",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "Olzf6",
+                              "name": "Tablet Allocation",
+                              "fill": "$muted",
+                              "content": "65% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "D4LKNp",
+                          "name": "Tablet Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦6,150.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15.5,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "RVnM0",
+                      "name": "Tablet Wallet Divider",
+                      "fill": "$divider",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SGv2Y",
+                      "name": "Tablet Savings Wallet",
+                      "width": "fill_container",
+                      "gap": 14,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "A3eFm",
+                          "name": "Tablet Wallet Icon Badge",
+                          "width": 42,
+                          "height": 42,
+                          "fill": "$green-soft",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "avUXi",
+                              "name": "Tablet Savings Icon",
+                              "width": 19,
+                              "height": 19,
+                              "icon": "piggy-bank",
+                              "library": "lucide",
+                              "fill": "$green"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "b1PVXM",
+                          "name": "Tablet Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "OWKsz",
+                              "name": "Tablet Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 7,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "FzuaR",
+                                  "name": "Tablet Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Savings",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "ygZO7",
+                              "name": "Tablet Allocation",
+                              "fill": "$muted",
+                              "content": "30% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "SMeAh",
+                          "name": "Tablet Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦2,350.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15.5,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "iLWtT",
+                      "name": "Tablet Wallet Divider",
+                      "fill": "$divider",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "DmGoX",
+                      "name": "Tablet Emergency Wallet",
+                      "width": "fill_container",
+                      "gap": 14,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "iOYyi",
+                          "name": "Tablet Wallet Icon Badge",
+                          "width": 42,
+                          "height": 42,
+                          "fill": "$orange-soft",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "jJV4F",
+                              "name": "Tablet Emergency Icon",
+                              "width": 19,
+                              "height": 19,
+                              "icon": "shield",
+                              "library": "lucide",
+                              "fill": "$orange"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MTyP1",
+                          "name": "Tablet Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "V3orH",
+                              "name": "Tablet Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 7,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "u2X0oZ",
+                                  "name": "Tablet Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Emergency",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "OvrMV",
+                                  "name": "Tablet Locked Tag",
+                                  "fill": "$warning-soft",
+                                  "cornerRadius": 7,
+                                  "gap": 3,
+                                  "padding": [
+                                    3,
+                                    6
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "RkpaC",
+                                      "name": "Tablet Lock Icon",
+                                      "width": 10,
+                                      "height": 10,
+                                      "icon": "lock",
+                                      "library": "lucide",
+                                      "fill": "$warning"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "hmBBi",
+                                      "name": "Tablet Locked Label",
+                                      "fill": "$warning",
+                                      "content": "Locked",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 9,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "BAt1e",
+                              "name": "Tablet Allocation",
+                              "fill": "$muted",
+                              "content": "10% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "EpAgA",
+                          "name": "Tablet Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦2,000.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15.5,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "vjQf3",
+                      "name": "Tablet Wallet Divider",
+                      "fill": "$divider",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s91On",
+                      "name": "Tablet Flex Wallet",
+                      "width": "fill_container",
+                      "gap": 14,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "E56ne",
+                          "name": "Tablet Wallet Icon Badge",
+                          "width": 42,
+                          "height": 42,
+                          "fill": "$pink-soft",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "M8YS2",
+                              "name": "Tablet Flex Icon",
+                              "width": 19,
+                              "height": 19,
+                              "icon": "sparkles",
+                              "library": "lucide",
+                              "fill": "$pink"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dzIrs",
+                          "name": "Tablet Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "f8TpGr",
+                              "name": "Tablet Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 7,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "a0Ekf",
+                                  "name": "Tablet Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Flex",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "S1LN10",
+                              "name": "Tablet Allocation",
+                              "fill": "$muted",
+                              "content": "0% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 11
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "yCKYi",
+                          "name": "Tablet Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦0.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15.5,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "rUO4y",
+              "name": "Tablet Transactions Card",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 28,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "padding": [
+                22,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Qco35",
+                  "name": "Tablet Transactions Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "iVWsb",
+                      "name": "Tablet Transactions Title",
+                      "fill": "$ink",
+                      "content": "Recent Transactions",
+                      "fontFamily": "$font-display",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.4
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HFGqu",
+                      "name": "Tablet See All",
+                      "gap": 2,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qob2w",
+                          "name": "Tablet See All Label",
+                          "fill": "$accent",
+                          "content": "See all",
+                          "fontFamily": "$font-body",
+                          "fontSize": 11.5,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "ehyIC",
+                          "name": "Tablet See All Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$accent"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "K9TIrm",
+                  "name": "Tablet Transactions List",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "padding": [
+                    10,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "pAma1",
+                      "name": "Tablet Debit Transaction",
+                      "width": "fill_container",
+                      "gap": 14,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "lM3wZ",
+                          "name": "Tablet Transaction Icon Badge",
+                          "width": 42,
+                          "height": 42,
+                          "fill": "$danger-soft",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "kvhLZ",
+                              "name": "Tablet Debit Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "credit-card",
+                              "library": "lucide",
+                              "fill": "$danger"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "r2DMi6",
+                          "name": "Tablet Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "InueR",
+                              "name": "Tablet Transaction Title",
+                              "fill": "$ink",
+                              "content": "Debit",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "ZoyBs",
+                              "name": "Tablet Transaction Time",
+                              "fill": "$muted",
+                              "content": "Tue 13:22",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "GBXUh",
+                          "name": "Tablet Transaction Amount",
+                          "fill": "$danger",
+                          "content": "-₦2,000.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QohjX",
+                      "name": "Tablet Transaction Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        56
+                      ],
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "L4Fh3n",
+                          "name": "Tablet Divider Line",
+                          "fill": "$divider",
+                          "width": "fill_container",
+                          "height": 1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NO1Oa",
+                      "name": "Tablet Top Up Transaction",
+                      "width": "fill_container",
+                      "gap": 14,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "SmT6d",
+                          "name": "Tablet Transaction Icon Badge",
+                          "width": 42,
+                          "height": 42,
+                          "fill": "$success-soft",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "jlgP2",
+                              "name": "Tablet Top Up Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$success"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "pVnJD",
+                          "name": "Tablet Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ewpeQ",
+                              "name": "Tablet Transaction Title",
+                              "fill": "$ink",
+                              "content": "Top Up",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "V0lSP3",
+                              "name": "Tablet Transaction Time",
+                              "fill": "$muted",
+                              "content": "Tue 09:08",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "aCMa2",
+                          "name": "Tablet Transaction Amount",
+                          "fill": "$success",
+                          "content": "+₦12,500.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vI2bI",
+                      "name": "Tablet Transaction Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        56
+                      ],
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "dXKA6",
+                          "name": "Tablet Divider Line",
+                          "fill": "$divider",
+                          "width": "fill_container",
+                          "height": 1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "U9dKmh",
+                      "name": "Tablet Transfer Transaction",
+                      "width": "fill_container",
+                      "gap": 14,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "VAZuj",
+                          "name": "Tablet Transaction Icon Badge",
+                          "width": 42,
+                          "height": 42,
+                          "fill": "$danger-soft",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "OCaJC",
+                              "name": "Tablet Transfer Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "send",
+                              "library": "lucide",
+                              "fill": "$danger"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "f1VjTW",
+                          "name": "Tablet Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Z4YB1",
+                              "name": "Tablet Transaction Title",
+                              "fill": "$ink",
+                              "content": "Transfer",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14.5,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "FUqcC",
+                              "name": "Tablet Transaction Time",
+                              "fill": "$muted",
+                              "content": "Mon 18:45",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "T4q9Lx",
+                          "name": "Tablet Transaction Amount",
+                          "fill": "$danger",
+                          "content": "-₦1,250.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "RPGps",
+              "name": "Tablet Tab Bar Area",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "P1MnSq",
+                  "name": "Tablet Tab Bar",
+                  "width": 660,
+                  "height": 72,
+                  "fill": "#FFFFFFD9",
+                  "cornerRadius": 36,
+                  "stroke": "#FFFFFF",
+                  "strokeWidth": 1,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "#2B23501A",
+                      "offset": {
+                        "x": 0,
+                        "y": 12
+                      },
+                      "blur": 32
+                    }
+                  ],
+                  "padding": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "bxvJO",
+                      "name": "Tablet Home Tab",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "$accent-soft",
+                      "cornerRadius": 30,
+                      "layout": "vertical",
+                      "gap": 3,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "WmKvR",
+                          "name": "Tablet Home Icon",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "house",
+                          "library": "lucide",
+                          "fill": "$accent"
+                        },
+                        {
+                          "type": "text",
+                          "id": "N5Chuf",
+                          "name": "Tablet Home Label",
+                          "fill": "$accent",
+                          "content": "Home",
+                          "fontFamily": "$font-body",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "letterSpacing": 0.1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xgcYe",
+                      "name": "Tablet History Tab",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "#00000000",
+                      "cornerRadius": 30,
+                      "layout": "vertical",
+                      "gap": 3,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "FG4RB",
+                          "name": "Tablet History Icon",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "history",
+                          "library": "lucide",
+                          "fill": "$muted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "XFuWB",
+                          "name": "Tablet History Label",
+                          "fill": "$muted",
+                          "content": "History",
+                          "fontFamily": "$font-body",
+                          "fontSize": 10,
+                          "fontWeight": "500",
+                          "letterSpacing": 0.1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QzJIN",
+                      "name": "Tablet Goals Tab",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "#00000000",
+                      "cornerRadius": 30,
+                      "layout": "vertical",
+                      "gap": 3,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "HhVCI",
+                          "name": "Tablet Goals Icon",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "target",
+                          "library": "lucide",
+                          "fill": "$muted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "V6iAtb",
+                          "name": "Tablet Goals Label",
+                          "fill": "$muted",
+                          "content": "Goals",
+                          "fontFamily": "$font-body",
+                          "fontSize": 10,
+                          "fontWeight": "500",
+                          "letterSpacing": 0.1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kr18l",
+              "name": "Tablet Sync Note",
+              "width": "fill_container",
+              "gap": 7,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "xS4za",
+                  "name": "Tablet Sync Dot",
+                  "fill": "$success",
+                  "width": 6,
+                  "height": 6
+                },
+                {
+                  "type": "text",
+                  "id": "OgUW1",
+                  "name": "Tablet Sync Text",
+                  "fill": "$muted",
+                  "content": "All accounts synced just now",
+                  "fontFamily": "$font-body",
+                  "fontSize": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "K80CB",
+          "layoutPosition": "absolute",
+          "x": 432,
+          "y": 1347,
+          "name": "Tablet Home Indicator",
+          "width": 160,
+          "height": 5,
+          "fill": "#D7D4E3",
+          "cornerRadius": 3
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "LSx5R",
+      "x": 1674,
+      "y": 80,
+      "name": "Pocketwise Tablet 768",
+      "clip": true,
+      "width": 768,
+      "height": 1024,
+      "fill": "$bg",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "ellipse",
+          "id": "Y63cA9",
+          "layoutPosition": "absolute",
+          "x": 470,
+          "y": -150,
+          "name": "T768 Ambient Glow",
+          "opacity": 0.72,
+          "fill": "#E9E2FF",
+          "width": 390,
+          "height": 390,
+          "effect": {
+            "type": "blur",
+            "radius": 92
+          }
+        },
+        {
+          "type": "frame",
+          "id": "DWHNe",
+          "name": "T768 Status Bar",
+          "width": "fill_container",
+          "height": 30,
+          "padding": [
+            9,
+            24,
+            0,
+            24
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "e9PQPJ",
+              "name": "T768 Time",
+              "fill": "$ink",
+              "content": "9:41",
+              "fontFamily": "$font-body",
+              "fontSize": 11.5,
+              "fontWeight": "600",
+              "letterSpacing": 0.1
+            },
+            {
+              "type": "frame",
+              "id": "UISqB",
+              "name": "T768 System Icons",
+              "gap": 5,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "f3Fqn",
+                  "name": "T768 Signal",
+                  "width": 13,
+                  "height": 13,
+                  "icon": "signal",
+                  "library": "lucide",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "ozmIc",
+                  "name": "T768 Wi-Fi",
+                  "width": 13,
+                  "height": 13,
+                  "icon": "wifi",
+                  "library": "lucide",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "AwL5Z",
+                  "name": "T768 Battery",
+                  "width": 17,
+                  "height": 17,
+                  "icon": "battery-full",
+                  "library": "lucide",
+                  "fill": "$ink"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "GPpac",
+          "name": "T768 Content",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 14,
+          "padding": [
+            24,
+            40,
+            12,
+            40
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "n9tsvy",
+              "name": "T768 Header",
+              "width": "fill_container",
+              "gap": 14,
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "EQSXk",
+                  "name": "T768 User Block",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "RVtq4",
+                      "name": "T768 Avatar",
+                      "width": 46,
+                      "height": 46,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "47254523-273b-4ba9-8329-e023764c940f.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 23,
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "MrbsB",
+                          "layoutPosition": "absolute",
+                          "x": 34,
+                          "y": 34,
+                          "name": "T768 Online Dot",
+                          "fill": "$success",
+                          "width": 11,
+                          "height": 11,
+                          "stroke": "#FFFFFF",
+                          "strokeWidth": 2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jNaBG",
+                      "name": "T768 Greeting",
+                      "layout": "vertical",
+                      "gap": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xzKDY",
+                          "name": "T768 Greeting Label",
+                          "fill": "$muted",
+                          "content": "Good Afternoon",
+                          "fontFamily": "$font-body",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "letterSpacing": 0.1
+                        },
+                        {
+                          "type": "text",
+                          "id": "njwLJ",
+                          "name": "T768 User Name",
+                          "fill": "$ink",
+                          "content": "Agnes 👏",
+                          "fontFamily": "$font-display",
+                          "fontSize": 22,
+                          "fontWeight": "700",
+                          "letterSpacing": -0.5
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QUG5w",
+                  "name": "T768 Header Actions",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Edhlk",
+                      "name": "T768 Notifications",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "$surface",
+                      "cornerRadius": 13,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "bvRjR",
+                          "name": "T768 Bell",
+                          "width": 17,
+                          "height": 17,
+                          "icon": "bell",
+                          "library": "lucide",
+                          "fill": "$ink-soft"
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "QVw1f",
+                          "layoutPosition": "absolute",
+                          "x": 27,
+                          "y": 8,
+                          "name": "T768 Unread Dot",
+                          "fill": "$accent",
+                          "width": 7,
+                          "height": 7,
+                          "stroke": "#FFFFFF",
+                          "strokeWidth": 1.5
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hjI1X",
+                      "name": "T768 Settings",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "$surface",
+                      "cornerRadius": 13,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "HYHZ1",
+                          "name": "T768 Settings Icon",
+                          "width": 17,
+                          "height": 17,
+                          "icon": "settings",
+                          "library": "lucide",
+                          "fill": "$ink-soft"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kwGMU",
+              "name": "T768 Balance Card",
+              "clip": true,
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 135,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#6C5BFF",
+                    "position": 0
+                  },
+                  {
+                    "color": "#4E3DDF",
+                    "position": 0.58
+                  },
+                  {
+                    "color": "#3522B8",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 30,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#4E3DDF30",
+                "offset": {
+                  "x": 0,
+                  "y": 16
+                },
+                "blur": 34
+              },
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                20,
+                24,
+                16,
+                24
+              ],
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "P71Y1",
+                  "layoutPosition": "absolute",
+                  "x": 470,
+                  "y": -160,
+                  "name": "T768 Ring Large",
+                  "width": 330,
+                  "height": 330,
+                  "stroke": "#FFFFFF17",
+                  "strokeWidth": 1
+                },
+                {
+                  "type": "ellipse",
+                  "id": "wuZmu",
+                  "layoutPosition": "absolute",
+                  "x": 546,
+                  "y": -58,
+                  "name": "T768 Ring Small",
+                  "width": 196,
+                  "height": 196,
+                  "stroke": "#FFFFFF24",
+                  "strokeWidth": 1
+                },
+                {
+                  "type": "ellipse",
+                  "id": "lLqSC",
+                  "layoutPosition": "absolute",
+                  "x": 520,
+                  "y": -16,
+                  "name": "T768 Light Orb",
+                  "fill": "#FFFFFF14",
+                  "width": 160,
+                  "height": 160,
+                  "effect": {
+                    "type": "blur",
+                    "radius": 38
+                  }
+                },
+                {
+                  "type": "ellipse",
+                  "id": "RjIrB",
+                  "layoutPosition": "absolute",
+                  "x": 600,
+                  "y": 44,
+                  "name": "T768 Sparkle Dot",
+                  "fill": "#FFFFFF99",
+                  "width": 5,
+                  "height": 5
+                },
+                {
+                  "type": "frame",
+                  "id": "Bxwp1",
+                  "name": "T768 Balance Block",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "pbmWq",
+                      "name": "T768 Balance Label Row",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "aZUwl",
+                          "name": "T768 Balance Label",
+                          "fill": "#FFFFFFB8",
+                          "content": "TOTAL BALANCE",
+                          "fontFamily": "$font-body",
+                          "fontSize": 10.5,
+                          "fontWeight": "600",
+                          "letterSpacing": 1.7
+                        },
+                        {
+                          "type": "frame",
+                          "id": "BrIG5",
+                          "name": "T768 Toggle Balance",
+                          "width": 28,
+                          "height": 28,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "tr7gw",
+                              "name": "T768 Eye Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "eye",
+                              "library": "lucide",
+                              "fill": "#FFFFFFA6"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "t1a7C",
+                      "name": "T768 Balance Amount",
+                      "fill": "#FFFFFF",
+                      "content": "₦10,500.00",
+                      "fontFamily": "$font-display",
+                      "fontSize": 44,
+                      "fontWeight": "700",
+                      "letterSpacing": -1.7
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vjMuc",
+                  "name": "T768 Quick Actions",
+                  "width": "fill_container",
+                  "height": 74,
+                  "fill": "#FFFFFF14",
+                  "cornerRadius": 20,
+                  "padding": [
+                    6,
+                    8
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "p6jnPz",
+                      "name": "T768 Send Action",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 5,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "fJWIw",
+                          "name": "T768 Send Icon Circle",
+                          "width": 34,
+                          "height": 34,
+                          "fill": "#FFFFFF1F",
+                          "cornerRadius": 17,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "N6nyT",
+                              "name": "T768 Send Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "arrow-up-right",
+                              "library": "lucide",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "zpxsd",
+                          "name": "T768 Send Label",
+                          "fill": "#FFFFFFE0",
+                          "content": "Send",
+                          "fontFamily": "$font-body",
+                          "fontSize": 10.5,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "C1Gj3",
+                      "name": "T768 Action Divider",
+                      "width": 1,
+                      "height": 28,
+                      "fill": "#FFFFFF24"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PPI8J",
+                      "name": "T768 Receive Action",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 5,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "COIwj",
+                          "name": "T768 Receive Icon Circle",
+                          "width": 34,
+                          "height": 34,
+                          "fill": "#FFFFFF1F",
+                          "cornerRadius": 17,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "i4FF0R",
+                              "name": "T768 Receive Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "arrow-down-left",
+                              "library": "lucide",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "ifTq5",
+                          "name": "T768 Receive Label",
+                          "fill": "#FFFFFFE0",
+                          "content": "Receive",
+                          "fontFamily": "$font-body",
+                          "fontSize": 10.5,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SIha1",
+                      "name": "T768 Action Divider",
+                      "width": 1,
+                      "height": 28,
+                      "fill": "#FFFFFF24"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tvnr0",
+                      "name": "T768 Top Up Action",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 5,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "WuUsz",
+                          "name": "T768 Top Up Icon Circle",
+                          "width": 34,
+                          "height": 34,
+                          "fill": "#FFFFFF1F",
+                          "cornerRadius": 17,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "H7bp1C",
+                              "name": "T768 Top Up Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "K5WPP",
+                          "name": "T768 Top Up Label",
+                          "fill": "#FFFFFFE0",
+                          "content": "Top Up",
+                          "fontFamily": "$font-body",
+                          "fontSize": 10.5,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "lGxSv",
+              "name": "T768 Wallets Card",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 26,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "padding": [
+                18,
+                22
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "dOaFM",
+                  "name": "T768 Wallets Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MvMYO",
+                      "name": "T768 Wallets Title",
+                      "fill": "$ink",
+                      "content": "My Wallets",
+                      "fontFamily": "$font-display",
+                      "fontSize": 19,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.4
+                    },
+                    {
+                      "type": "text",
+                      "id": "mSEd8",
+                      "name": "T768 Wallets Count",
+                      "fill": "$muted",
+                      "content": "4 accounts",
+                      "fontFamily": "$font-body",
+                      "fontSize": 10.5,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yDZ83",
+                  "name": "T768 Wallets List",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "padding": [
+                    12,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "fozmh",
+                      "name": "T768 Spend Wallet",
+                      "width": "fill_container",
+                      "gap": 13,
+                      "padding": [
+                        9,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "JIqAz",
+                          "name": "T768 Wallet Icon Badge",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "$blue-soft",
+                          "cornerRadius": 13,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Z24uYH",
+                              "name": "T768 Spend Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "wallet",
+                              "library": "lucide",
+                              "fill": "$blue"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Lu3RQ",
+                          "name": "T768 Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "BnH4r",
+                              "name": "T768 Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "YnttP",
+                                  "name": "T768 Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Spend",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14.5,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "kDIyT",
+                              "name": "T768 Allocation",
+                              "fill": "$muted",
+                              "content": "65% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "f5YqG7",
+                          "name": "T768 Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦6,150.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "PNfTB",
+                      "name": "T768 Wallet Divider",
+                      "fill": "$divider",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zb81o",
+                      "name": "T768 Savings Wallet",
+                      "width": "fill_container",
+                      "gap": 13,
+                      "padding": [
+                        9,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ihIa5",
+                          "name": "T768 Wallet Icon Badge",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "$green-soft",
+                          "cornerRadius": 13,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "a9FrB",
+                              "name": "T768 Savings Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "piggy-bank",
+                              "library": "lucide",
+                              "fill": "$green"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gWr3s",
+                          "name": "T768 Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "l8uJ8",
+                              "name": "T768 Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "b2nByN",
+                                  "name": "T768 Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Savings",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14.5,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "W30D6p",
+                              "name": "T768 Allocation",
+                              "fill": "$muted",
+                              "content": "30% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "AMKiR",
+                          "name": "T768 Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦2,350.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "a6XNmy",
+                      "name": "T768 Wallet Divider",
+                      "fill": "$divider",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PDs8J",
+                      "name": "T768 Emergency Wallet",
+                      "width": "fill_container",
+                      "gap": 13,
+                      "padding": [
+                        9,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Q316bL",
+                          "name": "T768 Wallet Icon Badge",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "$orange-soft",
+                          "cornerRadius": 13,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "u15PN5",
+                              "name": "T768 Emergency Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "shield",
+                              "library": "lucide",
+                              "fill": "$orange"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "O9e7P",
+                          "name": "T768 Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "z4YY7",
+                              "name": "T768 Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Vaufj",
+                                  "name": "T768 Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Emergency",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14.5,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "R8271g",
+                                  "name": "T768 Locked Tag",
+                                  "fill": "$warning-soft",
+                                  "cornerRadius": 6,
+                                  "gap": 3,
+                                  "padding": [
+                                    2,
+                                    5
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "ANQUu",
+                                      "name": "T768 Lock Icon",
+                                      "width": 9,
+                                      "height": 9,
+                                      "icon": "lock",
+                                      "library": "lucide",
+                                      "fill": "$warning"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "h7MEf",
+                                      "name": "T768 Locked Label",
+                                      "fill": "$warning",
+                                      "content": "Locked",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 8.5,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "bzqrZ",
+                              "name": "T768 Allocation",
+                              "fill": "$muted",
+                              "content": "10% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "PeOj3",
+                          "name": "T768 Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦2,000.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "A6bXe",
+                      "name": "T768 Wallet Divider",
+                      "fill": "$divider",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "g3Ctm9",
+                      "name": "T768 Flex Wallet",
+                      "width": "fill_container",
+                      "gap": 13,
+                      "padding": [
+                        9,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "o5ZUT",
+                          "name": "T768 Wallet Icon Badge",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "$pink-soft",
+                          "cornerRadius": 13,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "FIMEE",
+                              "name": "T768 Flex Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "sparkles",
+                              "library": "lucide",
+                              "fill": "$pink"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GhJUO",
+                          "name": "T768 Wallet Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "oUjmP",
+                              "name": "T768 Wallet Name Row",
+                              "width": "fill_container",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "J0dHEV",
+                                  "name": "T768 Wallet Name",
+                                  "fill": "$ink",
+                                  "content": "Flex",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14.5,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "HFUTl",
+                              "name": "T768 Allocation",
+                              "fill": "$muted",
+                              "content": "0% of deposits",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "M2hzgd",
+                          "name": "T768 Wallet Amount",
+                          "fill": "$ink",
+                          "content": "₦0.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "B38JTm",
+              "name": "T768 Transactions Card",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 26,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "padding": [
+                18,
+                22
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "IFbJ2",
+                  "name": "T768 Transactions Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ZzLUD",
+                      "name": "T768 Transactions Title",
+                      "fill": "$ink",
+                      "content": "Recent Transactions",
+                      "fontFamily": "$font-display",
+                      "fontSize": 19,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.4
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hlg4m",
+                      "name": "T768 See All",
+                      "gap": 2,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "hQ4jw",
+                          "name": "T768 See All Label",
+                          "fill": "$accent",
+                          "content": "See all",
+                          "fontFamily": "$font-body",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "U8gXu",
+                          "name": "T768 See All Chevron",
+                          "width": 13,
+                          "height": 13,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$accent"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ZNUQD",
+                  "name": "T768 Transactions List",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "padding": [
+                    10,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "kdS06",
+                      "name": "T768 Debit Transaction",
+                      "width": "fill_container",
+                      "gap": 13,
+                      "padding": [
+                        9,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "AVnnl",
+                          "name": "T768 Transaction Icon Badge",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "$danger-soft",
+                          "cornerRadius": 13,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "lOId4",
+                              "name": "T768 Debit Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "credit-card",
+                              "library": "lucide",
+                              "fill": "$danger"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Tus6v",
+                          "name": "T768 Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "flCd4",
+                              "name": "T768 Transaction Title",
+                              "fill": "$ink",
+                              "content": "Debit",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "W4vj67",
+                              "name": "T768 Transaction Time",
+                              "fill": "$muted",
+                              "content": "Tue 13:22",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "ectaQ",
+                          "name": "T768 Transaction Amount",
+                          "fill": "$danger",
+                          "content": "-₦2,000.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 14.5,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Q53elz",
+                      "name": "T768 Transaction Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        53
+                      ],
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "LL2BS",
+                          "name": "T768 Divider Line",
+                          "fill": "$divider",
+                          "width": "fill_container",
+                          "height": 1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ot923",
+                      "name": "T768 Top Up Transaction",
+                      "width": "fill_container",
+                      "gap": 13,
+                      "padding": [
+                        9,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "tP2gM",
+                          "name": "T768 Transaction Icon Badge",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "$success-soft",
+                          "cornerRadius": 13,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "mW3rJ",
+                              "name": "T768 Top Up Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$success"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Z6YxVa",
+                          "name": "T768 Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "w4uob",
+                              "name": "T768 Transaction Title",
+                              "fill": "$ink",
+                              "content": "Top Up",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "DUKXn",
+                              "name": "T768 Transaction Time",
+                              "fill": "$muted",
+                              "content": "Tue 09:08",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "FbEem",
+                          "name": "T768 Transaction Amount",
+                          "fill": "$success",
+                          "content": "+₦12,500.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 14.5,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sSAmd",
+                      "name": "T768 Transaction Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        53
+                      ],
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "LEUME",
+                          "name": "T768 Divider Line",
+                          "fill": "$divider",
+                          "width": "fill_container",
+                          "height": 1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dJAln",
+                      "name": "T768 Transfer Transaction",
+                      "width": "fill_container",
+                      "gap": 13,
+                      "padding": [
+                        9,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "I3QX9g",
+                          "name": "T768 Transaction Icon Badge",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "$danger-soft",
+                          "cornerRadius": 13,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "LJBnF",
+                              "name": "T768 Transfer Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "send",
+                              "library": "lucide",
+                              "fill": "$danger"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Hs3qu",
+                          "name": "T768 Transaction Details",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "l2GEL",
+                              "name": "T768 Transaction Title",
+                              "fill": "$ink",
+                              "content": "Transfer",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.1
+                            },
+                            {
+                              "type": "text",
+                              "id": "e11SD",
+                              "name": "T768 Transaction Time",
+                              "fill": "$muted",
+                              "content": "Mon 18:45",
+                              "fontFamily": "$font-body",
+                              "fontSize": 10.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "HeizL",
+                          "name": "T768 Transaction Amount",
+                          "fill": "$danger",
+                          "content": "-₦1,250.00",
+                          "fontFamily": "$font-display",
+                          "fontSize": 14.5,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "pHvhF",
+              "name": "T768 Tab Bar Area",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "x09qr",
+                  "name": "T768 Tab Bar",
+                  "width": 600,
+                  "height": 68,
+                  "fill": "#FFFFFFD9",
+                  "cornerRadius": 34,
+                  "stroke": "#FFFFFF",
+                  "strokeWidth": 1,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "#2B23501A",
+                      "offset": {
+                        "x": 0,
+                        "y": 12
+                      },
+                      "blur": 30
+                    }
+                  ],
+                  "padding": 6,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "PGGZz",
+                      "name": "T768 Home Tab",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "$accent-soft",
+                      "cornerRadius": 28,
+                      "layout": "vertical",
+                      "gap": 2,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "XIkbA",
+                          "name": "T768 Home Icon",
+                          "width": 19,
+                          "height": 19,
+                          "icon": "house",
+                          "library": "lucide",
+                          "fill": "$accent"
+                        },
+                        {
+                          "type": "text",
+                          "id": "rXGU7",
+                          "name": "T768 Home Label",
+                          "fill": "$accent",
+                          "content": "Home",
+                          "fontFamily": "$font-body",
+                          "fontSize": 9.5,
+                          "fontWeight": "600",
+                          "letterSpacing": 0.1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OnI6d",
+                      "name": "T768 History Tab",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "#00000000",
+                      "cornerRadius": 28,
+                      "layout": "vertical",
+                      "gap": 2,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Ghh6h",
+                          "name": "T768 History Icon",
+                          "width": 19,
+                          "height": 19,
+                          "icon": "history",
+                          "library": "lucide",
+                          "fill": "$muted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "MXKBY",
+                          "name": "T768 History Label",
+                          "fill": "$muted",
+                          "content": "History",
+                          "fontFamily": "$font-body",
+                          "fontSize": 9.5,
+                          "fontWeight": "500",
+                          "letterSpacing": 0.1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SaFPt",
+                      "name": "T768 Goals Tab",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "#00000000",
+                      "cornerRadius": 28,
+                      "layout": "vertical",
+                      "gap": 2,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "f53lQb",
+                          "name": "T768 Goals Icon",
+                          "width": 19,
+                          "height": 19,
+                          "icon": "target",
+                          "library": "lucide",
+                          "fill": "$muted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "t3ysgR",
+                          "name": "T768 Goals Label",
+                          "fill": "$muted",
+                          "content": "Goals",
+                          "fontFamily": "$font-body",
+                          "fontSize": 9.5,
+                          "fontWeight": "500",
+                          "letterSpacing": 0.1
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rYWrt",
+                  "name": "T768 Sync Note",
+                  "gap": 6,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "OAiLU",
+                      "name": "T768 Sync Dot",
+                      "fill": "$success",
+                      "width": 6,
+                      "height": 6
+                    },
+                    {
+                      "type": "text",
+                      "id": "CidES",
+                      "name": "T768 Sync Text",
+                      "fill": "$muted",
+                      "content": "All accounts synced just now",
+                      "fontFamily": "$font-body",
+                      "fontSize": 10
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Fadfd",
+          "layoutPosition": "absolute",
+          "x": 304,
+          "y": 1009,
+          "name": "T768 Home Indicator",
+          "width": 160,
+          "height": 5,
+          "fill": "#D7D4E3",
+          "cornerRadius": 3
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "bg": {
+      "type": "color",
+      "value": "#F7F7FB"
+    },
+    "surface": {
+      "type": "color",
+      "value": "#FFFFFF"
+    },
+    "ink": {
+      "type": "color",
+      "value": "#141225"
+    },
+    "ink-soft": {
+      "type": "color",
+      "value": "#3D3B50"
+    },
+    "muted": {
+      "type": "color",
+      "value": "#74728A"
+    },
+    "faint": {
+      "type": "color",
+      "value": "#A6A4B4"
+    },
+    "accent": {
+      "type": "color",
+      "value": "#4E3DDF"
+    },
+    "accent-soft": {
+      "type": "color",
+      "value": "#EDE9FF"
+    },
+    "border": {
+      "type": "color",
+      "value": "#ECEBF3"
+    },
+    "divider": {
+      "type": "color",
+      "value": "#F1F0F6"
+    },
+    "success": {
+      "type": "color",
+      "value": "#12965A"
+    },
+    "success-soft": {
+      "type": "color",
+      "value": "#E9F8EF"
+    },
+    "danger": {
+      "type": "color",
+      "value": "#DF3D45"
+    },
+    "danger-soft": {
+      "type": "color",
+      "value": "#FFF0F0"
+    },
+    "warning": {
+      "type": "color",
+      "value": "#D97706"
+    },
+    "warning-soft": {
+      "type": "color",
+      "value": "#FFF4E5"
+    },
+    "blue": {
+      "type": "color",
+      "value": "#3178F6"
+    },
+    "blue-soft": {
+      "type": "color",
+      "value": "#EDF4FF"
+    },
+    "green": {
+      "type": "color",
+      "value": "#12965A"
+    },
+    "green-soft": {
+      "type": "color",
+      "value": "#EAF9F1"
+    },
+    "orange": {
+      "type": "color",
+      "value": "#E8890C"
+    },
+    "orange-soft": {
+      "type": "color",
+      "value": "#FFF4E6"
+    },
+    "pink": {
+      "type": "color",
+      "value": "#E6458F"
+    },
+    "pink-soft": {
+      "type": "color",
+      "value": "#FFF0F7"
+    },
+    "font-display": {
+      "type": "string",
+      "value": "Inter Tight"
+    },
+    "font-body": {
+      "type": "string",
+      "value": "Inter"
+    }
+  },
+  "fileToken": "928a2d18-5a82-41ba-8065-62b070fb9660"
+}
