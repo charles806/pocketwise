@@ -8,6 +8,7 @@ import crypto from "crypto";
 import { cache, CACHE_KEYS } from "../lib/cache.js";
 import { createReward } from "../lib/baas.js";
 import { Sentry } from "../lib/sentry.js";
+import { checkTotalBalanceCap, getTierLimits } from "../utils/tier-limits.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Waitlist signup bonus (first 100 eligible users).
@@ -224,6 +225,22 @@ export const webhookService = {
             const spendWallet = walletMap.get("spend");
             spendWalletId = spendWallet?.id;
           }
+        }
+
+        // Total balance cap check — consider deposit + potential bonus
+        const userTier = await tx.user.findUnique({
+          where: { id: userId },
+          select: { kycTier: true },
+        });
+        const totalIncoming = amountInNaira + (bonusClaimed ? WAITLIST_BONUS_NAIRA : 0);
+        const capCheck = await checkTotalBalanceCap(tx, userId, userTier!.kycTier, totalIncoming);
+        if (!capCheck.allowed) {
+          throw Object.assign(
+            new Error(
+              `Total balance cap exceeded. Cap: ₦${capCheck.cap.toLocaleString()}, current: ₦${capCheck.currentTotalBalance.toLocaleString()}, incoming: ₦${capCheck.incomingAmount.toLocaleString()}, remaining: ₦${capCheck.remaining.toLocaleString()}`,
+            ),
+            { statusCode: 400 },
+          );
         }
 
         // The claim and the deposit credit live in the SAME transaction on

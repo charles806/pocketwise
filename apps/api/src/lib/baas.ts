@@ -126,6 +126,38 @@ export async function upgradeCustomerKYC(anchorCustomerId: string, data: Upgrade
     return res.data;
 }
 
+export interface UpgradeCustomerTier2Data {
+  idDocumentType: string;
+  idDocumentFront: string;
+  idDocumentBack?: string;
+  selfie: string;
+}
+
+export async function upgradeCustomerKYCTier2(anchorCustomerId: string, data: UpgradeCustomerTier2Data) {
+  const payload = {
+    data: {
+      type: "Verification",
+      attributes: {
+        level: "TIER_3",
+        level3: {
+          idDocumentType: data.idDocumentType,
+          idDocumentFront: data.idDocumentFront,
+          idDocumentBack: data.idDocumentBack,
+          selfie: data.selfie,
+        },
+      },
+    },
+  };
+
+  const res = await baasRequest(
+    "POST",
+    `/api/v1/customers/${anchorCustomerId}/verification/individual`,
+    payload,
+  );
+
+  return res.data;
+}
+
 export async function createDepositAccount(anchorCustomerId: string, userId: string) {
     const payload = {
         data: {

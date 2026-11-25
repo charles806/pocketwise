@@ -288,7 +288,9 @@ export const webhook = async (req: Request, res: Response) => {
 
     if (eventType === "customer.identification.approved") {
       const customerId = extractCustomerId(payload);
-      console.log(`[Webhook] KYC approved for customer: ${customerId}`);
+      // Extract verification level from payload (could be TIER_2 for BVN, TIER_3 for documents)
+      const verificationLevel = payload?.data?.attributes?.level ?? payload?.attributes?.level;
+      console.log(`[Webhook] KYC approved for customer: ${customerId}, level: ${verificationLevel}`);
 
       try {
         const user = customerId
@@ -296,24 +298,36 @@ export const webhook = async (req: Request, res: Response) => {
           : null;
 
         if (user) {
-          const accountId = await createDepositAccount(customerId!, user.id);
-          console.log(
-            `[Webhook] Deposit account created for user ${user.id}: ${accountId}`,
-          );
+          // For Tier 1 (BVN verification - Anchor TIER_2), create deposit account
+          if (verificationLevel === "TIER_2" || user.kycTier === 0) {
+            const accountId = await createDepositAccount(customerId!, user.id);
+            console.log(
+              `[Webhook] Deposit account created for user ${user.id}: ${accountId}`,
+            );
 
-          await prisma.user.update({
-            where: { id: user.id },
-            data: { kycTier: 1 },
-          });
-          await cache.del(CACHE_KEYS.userProfile(user.id));
-          console.log(`[Webhook] Updated kycTier to 1 for user ${user.id}`);
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { kycTier: 1 },
+            });
+            await cache.del(CACHE_KEYS.userProfile(user.id));
+            console.log(`[Webhook] Updated kycTier to 1 for user ${user.id}`);
+          }
+          // For Tier 2 (Document verification - Anchor TIER_3)
+          else if (verificationLevel === "TIER_3") {
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { kycTier: 2 },
+            });
+            await cache.del(CACHE_KEYS.userProfile(user.id));
+            console.log(`[Webhook] Updated kycTier to 2 for user ${user.id}`);
+          }
         } else {
           console.warn(
             `[Webhook] KYC approved but no user found for baasCustomerId: ${customerId}`,
           );
         }
       } catch (error) {
-        console.error("[Webhook] Failed to create deposit account:", error);
+        console.error("[Webhook] Failed to process KYC approval:", error);
       }
 
       return sendSuccess(res, "Webhook acknowledged", null, 200);

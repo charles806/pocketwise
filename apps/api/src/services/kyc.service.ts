@@ -94,6 +94,44 @@ export const KycService = {
     } as KycApprovedResult;
   },
 
+  async completeKycTier2ForUser(userId: string, baasCustomerId: string) {
+    let approved = false;
+    for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt++) {
+      try {
+        const verification = await getCustomerVerification(baasCustomerId);
+        // Check if Tier 3 (document verification) is approved
+        if (verification?.status === "approved" && verification?.level === "TIER_3") {
+          approved = true;
+          break;
+        }
+      } catch (error) {
+        console.error("[KYC Tier 2] Error polling Anchor verification:", error);
+      }
+
+      if (attempt < POLL_ATTEMPTS - 1) {
+        await sleep(POLL_INTERVAL_MS);
+      }
+    }
+
+    if (!approved) {
+      return { status: "pending" } as KycPendingResult;
+    }
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        kycTier: 2,
+      },
+    });
+
+    await cache.del(CACHE_KEYS.userProfile(userId));
+
+    return {
+      status: "approved",
+      kycTier: 2,
+    } as KycApprovedResult;
+  },
+
   async getStatus(userId: string) {
     const user = await prisma.user.findUnique({
       where: { id: userId },

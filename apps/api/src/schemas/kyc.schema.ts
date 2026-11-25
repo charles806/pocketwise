@@ -11,4 +11,12 @@ export const kycVerifySchema = z.object({
   gender: z.enum(["Male", "Female"]),
 });
 
+export const kycTier2VerifySchema = z.object({
+  idDocumentType: z.enum(["NIN", "DRIVERS_LICENSE", "VOTERS_CARD", "INTERNATIONAL_PASSPORT"]),
+  idDocumentFront: z.string().url("ID document front must be a valid URL"),
+  idDocumentBack: z.string().url("ID document back must be a valid URL").optional(),
+  selfie: z.string().url("Selfie must be a valid URL"),
+});
+
 export type KycVerifyInput = z.infer<typeof kycVerifySchema>;
+export type KycTier2VerifyInput = z.infer<typeof kycTier2VerifySchema>;

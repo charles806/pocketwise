@@ -11,6 +11,7 @@ import { bankRecipientService } from "./bank-recipient.service.js";
 import { createCounterParty, initiateNIPTransfer, initiateBookTransfer, createCustomFee } from "../lib/baas.js";
 import { Sentry } from "../lib/sentry.js";
 import { isVerifiedUser, requireVerifiedError } from "../utils/verification.js";
+import { checkDailyTransferLimit } from "../utils/tier-limits.js";
 
 interface TransferInterface {
   userId: string;
@@ -157,6 +158,16 @@ const transferService = {
         select: { id: true, kycTier: true, baasAccountId: true },
       }),
     ]);
+
+    // Daily transfer limit check
+    const limitCheck = await checkDailyTransferLimit(prisma, userId, user!.kycTier, amount);
+    if (!limitCheck.allowed) {
+      const error = new Error(
+        `Daily transfer limit exceeded. Limit: ₦${limitCheck.limit.toLocaleString()}, used today: ₦${limitCheck.currentDailyTotal.toLocaleString()}, remaining: ₦${limitCheck.remaining.toLocaleString()}`,
+      ) as any;
+      error.statusCode = 400;
+      throw error;
+    }
 
     if (!user) {
       const error = new Error("User not found") as any;
@@ -424,6 +435,22 @@ export const bookTransferService = {
         { statusCode: 400 },
       );
     }
+
+    // Daily transfer limit check (sender's kycTier)
+    const senderWithTier = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { kycTier: true },
+    });
+    const limitCheck = await checkDailyTransferLimit(prisma, userId, senderWithTier!.kycTier, amount);
+    if (!limitCheck.allowed) {
+      throw Object.assign(
+        new Error(
+          `Daily transfer limit exceeded. Limit: ₦${limitCheck.limit.toLocaleString()}, used today: ₦${limitCheck.currentDailyTotal.toLocaleString()}, remaining: ₦${limitCheck.remaining.toLocaleString()}`,
+        ),
+        { statusCode: 400 },
+      );
+    }
+
     const totalDeduction = amount;
     const reference = crypto.randomUUID();
     const anchorReference = reference.replace(/-/g, "");
@@ -591,6 +618,7 @@ export const bankTransferService = {
         id: true,
         transferPin: true,
         baasAccountId: true,
+        kycTier: true,
       },
     });
 
@@ -613,6 +641,17 @@ export const bankTransferService = {
       throw Object.assign(
         new Error(
           "Bank transfers are not available yet. Please complete your KYC to enable them.",
+        ),
+        { statusCode: 400 },
+      );
+    }
+
+    // Daily transfer limit check
+    const limitCheck = await checkDailyTransferLimit(prisma, userId, getUser.kycTier, data.amount);
+    if (!limitCheck.allowed) {
+      throw Object.assign(
+        new Error(
+          `Daily transfer limit exceeded. Limit: ₦${limitCheck.limit.toLocaleString()}, used today: ₦${limitCheck.currentDailyTotal.toLocaleString()}, remaining: ₦${limitCheck.remaining.toLocaleString()}`,
         ),
         { statusCode: 400 },
       );

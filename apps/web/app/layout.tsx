@@ -4,7 +4,7 @@ import Script from "next/script";
 import localFont from "next/font/local";
 import { AuthProvider } from "../context/AuthContext";
 import { ToastProvider } from "../context/ToastContext";
-import { Toaster } from "../components/UI/Toaster";
+// import { Toaster } from "../components/UI/Toaster"; // TEMPORARILY REMOVED FOR HYDRATION ISOLATION TEST
 import "./globals.css";
 import Providers from "./providers";
 
@@ -90,7 +90,7 @@ export default function RootLayout({
         </a>
         <Providers>
           <ToastProvider>
-            <Toaster />
+            {/* <Toaster /> TEMPORARILY REMOVED FOR HYDRATION ISOLATION TEST */}
             <AuthProvider>
               <main id="main-content" className="">
                 {children}
