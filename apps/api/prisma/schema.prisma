@@ -349,6 +349,8 @@ model DailyMetricsSnapshot {
   newSignups                  Int     @default(0) @map("new_signups")
   successfulTransactionCount  Int     @default(0) @map("successful_transaction_count")
   successfulTransactionVolume Decimal @default(0) @map("successful_transaction_volume") @db.Decimal(18, 2)
+  newWaitlistSignups          Int     @default(0) @map("new_waitlist_signups")
+  conversionRate              Decimal @default(0) @map("conversion_rate") @db.Decimal(5, 4)
 
   // Cumulative customer metrics as of snapshot date
   totalUsers                Int @default(0) @map("total_users")
@@ -372,6 +374,16 @@ model DailyMetricsSnapshot {
 
   // Fee revenue: null means not yet verified
   feeRevenue Decimal? @map("fee_revenue") @db.Decimal(18, 2)
+
+  // Transaction volumes by type
+  depositVolume  Decimal @default(0) @map("deposit_volume") @db.Decimal(18, 2)
+  depositCount   Int     @default(0) @map("deposit_count")
+  transferVolume Decimal @default(0) @map("transfer_volume") @db.Decimal(18, 2)
+  transferCount  Int     @default(0) @map("transfer_count")
+  p2pVolume      Decimal @default(0) @map("p2p_volume") @db.Decimal(18, 2)
+  p2pCount       Int     @default(0) @map("p2p_count")
+  otherVolume    Decimal @default(0) @map("other_volume") @db.Decimal(18, 2)
+  otherCount     Int     @default(0) @map("other_count")
 
   // Aggregate wallet balances as of snapshot date
   totalSpendBalance     Decimal @default(0) @map("total_spend_balance") @db.Decimal(18, 2)
