@@ -1,11 +1,14 @@
 import type { Request, Response } from "express";
 import prisma from "../lib/prisma.js";
-import { upgradeCustomerKYC } from "../lib/baas.js";
+import { upgradeCustomerKYC, upgradeCustomerKYCTier2 } from "../lib/baas.js";
 import { KycService } from "../services/kyc.service.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 
 const PENDING_MESSAGE =
   "Verification submitted successfully. You will be notified once your identity is confirmed.";
+
+const TIER2_PENDING_MESSAGE =
+  "Document verification submitted successfully. You will be notified once your documents are reviewed.";
 
 export const verifyKyc = async (req: Request, res: Response) => {
   try {
@@ -68,6 +71,68 @@ export const verifyKyc = async (req: Request, res: Response) => {
   } catch (error) {
     console.error("[KYC] Verification failed:", error);
     sendError(res, "Verification failed. Please try again later.", 500);
+  }
+};
+
+export const verifyKycTier2 = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, "Unauthorized", 401);
+
+    const { idDocumentType, idDocumentFront, idDocumentBack, selfie } = req.body;
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { baasCustomerId: true, kycTier: true },
+    });
+
+    if (!user) return sendError(res, "User not found", 404);
+
+    if (!user.baasCustomerId) {
+      return sendError(
+        res,
+        "Please complete your profile before verifying your identity",
+        400,
+      );
+    }
+
+    if (user.kycTier < 1) {
+      return sendError(res, "Please complete BVN verification first", 400);
+    }
+
+    if (user.kycTier >= 2) {
+      return sendError(res, "Your documents are already verified", 400);
+    }
+
+    await upgradeCustomerKYCTier2(user.baasCustomerId, {
+      idDocumentType,
+      idDocumentFront,
+      idDocumentBack,
+      selfie,
+    });
+
+    // Poll Anchor for the verification result
+    const result = await KycService.completeKycTier2ForUser(
+      userId,
+      user.baasCustomerId,
+    );
+
+    if (result.status === "approved") {
+      sendSuccess(
+        res,
+        "Document verification approved successfully.",
+        {
+          kycTier: result.kycTier,
+        },
+        200,
+      );
+      return;
+    }
+
+    sendSuccess(res, TIER2_PENDING_MESSAGE, null, 200);
+  } catch (error) {
+    console.error("[KYC Tier 2] Verification failed:", error);
+    sendError(res, "Document verification failed. Please try again later.", 500);
   }
 };
 
