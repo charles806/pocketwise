@@ -1,265 +1,388 @@
 import prisma from "../lib/prisma.js";
 
 const getDayBounds = (date: Date) => {
-    const start = new Date(date);
-    start.setHours(0, 0, 0, 0);
-
-    const end = new Date(start);
-    end.setDate(end.getDate() + 1);
-
-    return { start, end };
+ const LAGOS_OFFSET_MS = 60 * 60 * 1000;
+ const shifted = new Date(date.getTime() + LAGOS_OFFSET_MS);
+ shifted.setUTCHours(0, 0, 0, 0);
+ const start = new Date(shifted.getTime() - LAGOS_OFFSET_MS);
+ const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+ return { start, end };
 };
 
 const analyticsService = {
-    async userMetric(date: Date = new Date()) {
-        const { start, end } = getDayBounds(date);
+ async userMetric(date: Date = new Date()) {
+ const { start, end } = getDayBounds(date);
 
-        const [
-            newSignups,
-            totalUsers,
-            completeOnboarding,
-            incompleteOnboarding,
-            tier0,
-            tier1,
-            tier2,
-            tier3,
-        ] = await Promise.all([
-            prisma.user.count({
-                where: {
-                    createdAt: {
-                        gte: start,
-                        lt: end,
-                    },
-                },
-            }),
-            prisma.user.count({
-                where: {
-                    createdAt: {
-                        lt: end,
-                    },
-                },
-            }),
-            prisma.user.count({
-                where: {
-                    onboardingComplete: true,
-                    createdAt: {
-                        lt: end,
-                    },
-                },
-            }),
-            prisma.user.count({
-                where: {
-                    onboardingComplete: false,
-                    createdAt: {
-                        lt: end,
-                    },
-                },
-            }),
-            prisma.user.count({
-                where: {
-                    kycTier: 0,
-                    createdAt: {
-                        lt: end,
-                    },
-                },
-            }),
-            prisma.user.count({
-                where: {
-                    kycTier: 1,
-                    createdAt: {
-                        lt: end,
-                    },
-                },
-            }),
-            prisma.user.count({
-                where: {
-                    kycTier: 2,
-                    createdAt: {
-                        lt: end,
-                    },
-                },
-            }),
-            prisma.user.count({
-                where: {
-                    kycTier: 3,
-                    createdAt: {
-                        lt: end,
-                    },
-                },
-            }),
-        ]);
+ const [
+   newSignups,
+   totalUsers,
+   completeOnboarding,
+   incompleteOnboarding,
+   tier0,
+   tier1,
+   tier2,
+   tier3,
+ ] = await Promise.all([
+   prisma.user.count({
+     where: {
+       isSimulationMode: false,
+       createdAt: {
+         gte: start,
+         lt: end,
+       },
+     },
+   }),
+   prisma.user.count({
+     where: {
+       isSimulationMode: false,
+       createdAt: {
+         lt: end,
+       },
+     },
+   }),
+   prisma.user.count({
+     where: {
+       isSimulationMode: false,
+       onboardingComplete: true,
+       createdAt: {
+         lt: end,
+       },
+     },
+   }),
+   prisma.user.count({
+     where: {
+       isSimulationMode: false,
+       onboardingComplete: false,
+       createdAt: {
+         lt: end,
+       },
+     },
+   }),
+   prisma.user.count({
+     where: {
+       isSimulationMode: false,
+       kycTier: 0,
+       createdAt: {
+         lt: end,
+       },
+     },
+   }),
+   prisma.user.count({
+     where: {
+       isSimulationMode: false,
+       kycTier: 1,
+       createdAt: {
+         lt: end,
+       },
+     },
+   }),
+   prisma.user.count({
+     where: {
+       isSimulationMode: false,
+       kycTier: 2,
+       createdAt: {
+         lt: end,
+       },
+     },
+   }),
+   prisma.user.count({
+     where: {
+       isSimulationMode: false,
+       kycTier: 3,
+       createdAt: {
+         lt: end,
+       },
+     },
+   }),
+ ]);
 
-        return {
-            newSignups,
-            totalUsers,
-            onboarding: {
-                complete: completeOnboarding,
-                incomplete: incompleteOnboarding,
-            },
-            kycDistribution: {
-                tier0,
-                tier1,
-                tier2,
-                tier3,
-            },
-        };
-    },
+ return {
+   newSignups,
+   totalUsers,
+   onboarding: {
+     complete: completeOnboarding,
+     incomplete: incompleteOnboarding,
+   },
+   kycDistribution: {
+     tier0,
+     tier1,
+     tier2,
+     tier3,
+   },
+   enhancedKycUsers: tier3,
+ };
+ },
 
-    async transactionMetric(date: Date = new Date()) {
-        const { start, end } = getDayBounds(date);
+ async transactionMetric(date: Date = new Date()) {
+ const { start, end } = getDayBounds(date);
 
 
-        const [successfulTransactionCount, successfulTransferVolume] = await Promise.all([
-            prisma.transaction.count({
-                where: {
-                    status: "success",
-                    createdAt: {
-                        gte: start,
-                        lt: end
-                    }
-                }
-            }),
+ const [successfulTransactionCount, successfulTransferVolume] = await Promise.all([
+   prisma.transaction.count({
+     where: {
+       status: "success",
+       user: { isSimulationMode: false },
+       createdAt: {
+         gte: start,
+         lt: end,
+       },
+     },
+   }),
 
-            prisma.transaction.aggregate({
-                where: {
-                    status: "success",
-                    createdAt: {
-                        gte: start,
-                        lt: end
-                    },
-                },
-                _sum: {
-                    amount: true
-                }
-            })
-        ])
-        const successfulVolume = successfulTransferVolume._sum.amount ?? 0;
-        return { successfulTransactionCount, successfulVolume }
-    },
+   prisma.transaction.aggregate({
+     where: {
+       status: "success",
+       user: { isSimulationMode: false },
+       createdAt: {
+         gte: start,
+         lt: end,
+       },
+     },
+     _sum: {
+       amount: true,
+     },
+   }),
+ ]);
+ const successfulVolume = successfulTransferVolume._sum.amount ?? 0;
+ return { successfulTransactionCount, successfulVolume };
+ },
 
-    async savingGoalMetric() {
-        const [activeGoals, pausedGoals, completeGoals] = await Promise.all([
-            prisma.savingsGoal.count({
-                where: {
-                    status: "ACTIVE",
-                    isCompleted: false,
-                    deletedAt: null
-                }
-            }),
+ async savingGoalMetric() {
+ const [activeGoals, pausedGoals, completeGoals] = await Promise.all([
+   prisma.savingsGoal.count({
+     where: {
+       status: "ACTIVE",
+       isCompleted: false,
+       deletedAt: null,
+       user: { isSimulationMode: false },
+     },
+   }),
 
-            prisma.savingsGoal.count({
-                where: {
-                    status: "PAUSED",
-                    deletedAt: null
-                }
-            }),
+   prisma.savingsGoal.count({
+     where: {
+       status: "PAUSED",
+       deletedAt: null,
+       user: { isSimulationMode: false },
+     },
+   }),
 
-            prisma.savingsGoal.count({
-                where: {
-                    isCompleted: true,
-                    deletedAt: null
-                }
-            })
-        ])
+   prisma.savingsGoal.count({
+     where: {
+       isCompleted: true,
+       deletedAt: null,
+       user: { isSimulationMode: false },
+     },
+   }),
+ ]);
 
-        return { activeGoals, pausedGoals, completeGoals }
-    },
+ return { activeGoals, pausedGoals, completeGoals };
+ },
 
-    async walletMetric() {
-        const [spend, savings, emergency, flex] = await Promise.all([
-            prisma.wallet.aggregate({ where: { type: "spend" }, _sum: { balance: true } }),
-            prisma.wallet.aggregate({ where: { type: "savings" }, _sum: { balance: true } }),
-            prisma.wallet.aggregate({ where: { type: "emergency" }, _sum: { balance: true } }),
-            prisma.wallet.aggregate({ where: { type: "flex" }, _sum: { balance: true } }),
-        ]);
+ async walletMetric() {
+ const [spend, savings, emergency, flex] = await Promise.all([
+   prisma.wallet.aggregate({ where: { type: "spend", user: { isSimulationMode: false } }, _sum: { balance: true } }),
+   prisma.wallet.aggregate({ where: { type: "savings", user: { isSimulationMode: false } }, _sum: { balance: true } }),
+   prisma.wallet.aggregate({ where: { type: "emergency", user: { isSimulationMode: false } }, _sum: { balance: true } }),
+   prisma.wallet.aggregate({ where: { type: "flex", user: { isSimulationMode: false } }, _sum: { balance: true } }),
+ ]);
 
-        return {
-            totalSpendWalletBalance: spend._sum.balance ?? 0,
-            totalSavingsWalletBalance: savings._sum.balance ?? 0,
-            totalEmergencyWalletBalance: emergency._sum.balance ?? 0,
-            totalFlexWalletBalance: flex._sum.balance ?? 0,
-        };
-    },
+ return {
+   totalSpendWalletBalance: spend._sum.balance ?? 0,
+   totalSavingsWalletBalance: savings._sum.balance ?? 0,
+   totalEmergencyWalletBalance: emergency._sum.balance ?? 0,
+   totalFlexWalletBalance: flex._sum.balance ?? 0,
+ };
+ },
 
-    async waitlistMetric(date: Date = new Date()) {
-        const { start, end } = getDayBounds(date);
+ async waitlistMetric(date: Date = new Date()) {
+ const { start, end } = getDayBounds(date);
 
-        const [waitlistSize, newWaitlistSignups, waitlistEmails] = await Promise.all([
-            prisma.waitlist.count({ where: { createdAt: { lt: end } } }),
-            prisma.waitlist.count({ where: { createdAt: { gte: start, lt: end } } }),
-            prisma.waitlist.findMany({
-                where: { createdAt: { lt: end } },
-                select: { email: true },
-            }),
-        ]);
+ const [waitlistSize, newWaitlistSignups, waitlistEmails] = await Promise.all([
+   prisma.waitlist.count({ where: { createdAt: { lt: end } } }),
+   prisma.waitlist.count({ where: { createdAt: { gte: start, lt: end } } }),
+   prisma.waitlist.findMany({
+     where: { createdAt: { lt: end } },
+     select: { email: true },
+   }),
+ ]);
 
-        const emails = waitlistEmails.map((w) => w.email);
-        const converted = emails.length
-            ? await prisma.user.count({
-                where: { email: { in: emails }, createdAt: { lt: end } },
-            })
-            : 0;
+ const emails = waitlistEmails.map((w) => w.email);
+ const converted = emails.length
+   ? await prisma.user.count({
+       where: { email: { in: emails }, isSimulationMode: false, createdAt: { lt: end } },
+     })
+   : 0;
 
-        return {
-            waitlistSize,
-            newWaitlistSignups,
-            converted,
-            conversionRate: waitlistSize > 0 ? converted / waitlistSize : 0,
-        };
-    },
+ return {
+   waitlistSize,
+   newWaitlistSignups,
+   converted,
+   conversionRate: waitlistSize > 0 ? converted / waitlistSize : 0,
+ };
+ },
 
-    async kycMetric(date: Date = new Date()) {
-        const { end } = getDayBounds(date);
+ async kycMetric(date: Date = new Date()) {
+ const { end } = getDayBounds(date);
 
-        const [totalUsers, completedUsers] = await Promise.all([
-            prisma.user.count({ where: { createdAt: { lt: end } } }),
-            prisma.user.count({ where: { kycTier: { gte: 2 }, createdAt: { lt: end } } }),
-        ]);
+ const [totalUsers, completedUsers] = await Promise.all([
+   prisma.user.count({ where: { isSimulationMode: false, createdAt: { lt: end } } }),
+   prisma.user.count({ where: { isSimulationMode: false, kycTier: { gte: 2 }, createdAt: { lt: end } } }),
+ ]);
 
-        return {
-            totalUsers,
-            completedUsers,
-            completionRate: totalUsers > 0 ? completedUsers / totalUsers : 0,
-        };
-    },
+ return {
+   totalUsers,
+   completedUsers,
+   completionRate: totalUsers > 0 ? completedUsers / totalUsers : 0,
+ };
+ },
 
-    async transactionVolumeByType(date: Date = new Date()) {
-        const { start, end } = getDayBounds(date);
+ async transactionVolumeByType(date: Date = new Date()) {
+ const { start, end } = getDayBounds(date);
 
-        const [deposit, transfer, p2p, other] = await Promise.all([
-            prisma.transaction.aggregate({
-                where: { type: "deposit", status: "success", createdAt: { gte: start, lt: end } },
-                _sum: { amount: true },
-                _count: true,
-            }),
-            prisma.transaction.aggregate({
-                where: { type: "transfer", status: "success", createdAt: { gte: start, lt: end } },
-                _sum: { amount: true },
-                _count: true,
-            }),
-            prisma.transaction.aggregate({
-                where: { type: "internal_transfer", status: "success", createdAt: { gte: start, lt: end } },
-                _sum: { amount: true },
-                _count: true,
-            }),
-            prisma.transaction.aggregate({
-                where: {
-                    type: { notIn: ["deposit", "transfer", "internal_transfer"] },
-                    status: "success",
-                    createdAt: { gte: start, lt: end },
-                },
-                _sum: { amount: true },
-                _count: true,
-            }),
-        ]);
+ const [deposit, transfer, p2p, other] = await Promise.all([
+   prisma.transaction.aggregate({
+     where: { type: "deposit", status: "success", user: { isSimulationMode: false }, createdAt: { gte: start, lt: end } },
+     _sum: { amount: true },
+     _count: true,
+   }),
+   prisma.transaction.aggregate({
+     where: { type: "transfer", status: "success", user: { isSimulationMode: false }, createdAt: { gte: start, lt: end } },
+     _sum: { amount: true },
+     _count: true,
+   }),
+   prisma.transaction.aggregate({
+     where: { type: "internal_transfer", status: "success", user: { isSimulationMode: false }, createdAt: { gte: start, lt: end } },
+     _sum: { amount: true },
+     _count: true,
+   }),
+   prisma.transaction.aggregate({
+     where: {
+       type: { notIn: ["deposit", "transfer", "internal_transfer"] },
+       status: "success",
+       user: { isSimulationMode: false },
+       createdAt: { gte: start, lt: end },
+     },
+     _sum: { amount: true },
+     _count: true,
+   }),
+ ]);
 
-        return {
-            deposit: { volume: deposit._sum.amount ?? 0, count: deposit._count },
-            transfer: { volume: transfer._sum.amount ?? 0, count: transfer._count },
-            p2p: { volume: p2p._sum.amount ?? 0, count: p2p._count },
-            other: { volume: other._sum.amount ?? 0, count: other._count },
-        };
-    },
+ return {
+   deposit: { volume: deposit._sum.amount ?? 0, count: deposit._count },
+   transfer: { volume: transfer._sum.amount ?? 0, count: transfer._count },
+   p2p: { volume: p2p._sum.amount ?? 0, count: p2p._count },
+   other: { volume: other._sum.amount ?? 0, count: other._count },
+ };
+ },
+
+
+ async generateDailySnapshot(date: Date = new Date()) {
+ const { start } = getDayBounds(date);
+
+ const existingSnapshot = await prisma.dailyMetricsSnapshot.findUnique({
+   where: { date: start },
+ });
+
+ if (existingSnapshot) {
+   return {
+     success: true,
+     created: false,
+     message: "Snapshot already exists for this date",
+     snapshot: existingSnapshot,
+   };
+ }
+
+ // Collect all seven metrics
+ const [
+   userMetrics,
+   transactionMetrics,
+   savingGoalMetrics,
+   walletMetrics,
+   waitlistMetrics,
+   kycMetrics,
+   transactionVolumeByTypeMetrics,
+ ] = await Promise.all([
+   this.userMetric(date),
+   this.transactionMetric(date),
+   this.savingGoalMetric(),
+   this.walletMetric(),
+   this.waitlistMetric(date),
+   this.kycMetric(date),
+   this.transactionVolumeByType(date),
+ ]);
+
+ // Create the snapshot; a concurrent trigger may have inserted the same date first.
+ try {
+   const snapshot = await prisma.dailyMetricsSnapshot.create({
+     data: {
+       date: start,
+
+       newSignups: userMetrics.newSignups,
+       totalUsers: userMetrics.totalUsers,
+       onboardingCompleteUsers: userMetrics.onboarding.complete,
+       onboardingIncompleteUsers: userMetrics.onboarding.incomplete,
+
+       kycTier0Users: userMetrics.kycDistribution.tier0,
+       kycTier1Users: userMetrics.kycDistribution.tier1,
+       kycTier2Users: userMetrics.kycDistribution.tier2,
+       kycTier3Users: userMetrics.kycDistribution.tier3,
+       kycCompletedUsers: kycMetrics.completedUsers,
+       enhancedKycUsers: userMetrics.enhancedKycUsers,
+
+       successfulTransactionCount: transactionMetrics.successfulTransactionCount,
+       successfulTransactionVolume: transactionMetrics.successfulVolume,
+
+       waitlistSize: waitlistMetrics.waitlistSize,
+       newWaitlistSignups: waitlistMetrics.newWaitlistSignups,
+       conversionRate: waitlistMetrics.conversionRate,
+
+       depositVolume: transactionVolumeByTypeMetrics.deposit.volume,
+       depositCount: transactionVolumeByTypeMetrics.deposit.count,
+       transferVolume: transactionVolumeByTypeMetrics.transfer.volume,
+       transferCount: transactionVolumeByTypeMetrics.transfer.count,
+       p2pVolume: transactionVolumeByTypeMetrics.p2p.volume,
+       p2pCount: transactionVolumeByTypeMetrics.p2p.count,
+       otherVolume: transactionVolumeByTypeMetrics.other.volume,
+       otherCount: transactionVolumeByTypeMetrics.other.count,
+
+       activeGoals: savingGoalMetrics.activeGoals,
+       pausedGoals: savingGoalMetrics.pausedGoals,
+       completedGoals: savingGoalMetrics.completeGoals,
+
+       totalSpendBalance: walletMetrics.totalSpendWalletBalance,
+       totalSavingsBalance: walletMetrics.totalSavingsWalletBalance,
+       totalEmergencyBalance: walletMetrics.totalEmergencyWalletBalance,
+       totalFlexBalance: walletMetrics.totalFlexWalletBalance,
+     },
+   });
+
+   return {
+     success: true,
+     created: true,
+     message: "Daily snapshot generated successfully",
+     snapshot,
+   };
+ } catch (error) {
+   if (
+     error &&
+     typeof error === "object" &&
+     "code" in error &&
+     error.code === "P2002"
+   ) {
+     const existingSnapshot = await prisma.dailyMetricsSnapshot.findUnique({
+       where: { date: start },
+     });
+     return {
+       success: true,
+       created: false,
+       message: "Snapshot already exists for this date",
+       snapshot: existingSnapshot,
+     };
+   }
+   throw error;
+ }
+ },
+
 };
 
-export default analyticsService;
+export default analyticsService

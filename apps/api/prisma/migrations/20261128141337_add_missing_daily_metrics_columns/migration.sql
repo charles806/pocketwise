@@ -1,0 +1,11 @@
+-- AlterTable
+ALTER TABLE "daily_metrics_snapshots" ADD COLUMN     "conversion_rate" DECIMAL(5,4) NOT NULL DEFAULT 0,
+ADD COLUMN     "deposit_count" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "deposit_volume" DECIMAL(18,2) NOT NULL DEFAULT 0,
+ADD COLUMN     "new_waitlist_signups" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "other_count" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "other_volume" DECIMAL(18,2) NOT NULL DEFAULT 0,
+ADD COLUMN     "p2p_count" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "p2p_volume" DECIMAL(18,2) NOT NULL DEFAULT 0,
+ADD COLUMN     "transfer_count" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "transfer_volume" DECIMAL(18,2) NOT NULL DEFAULT 0;

@@ -19,6 +19,8 @@ import {
   dispatchReconciliation,
   runReconciliation,
 } from "../features/queue/jobs/reconciliation.js";
+
+import { dispatchAnalyticsSnapshot, runAnalyticsSnapshot } from "../features/queue/jobs/analytics-snapshot.js";
 import { sendSuccess } from "../utils/response.js";
 
 export const jobsRouter = Router();
@@ -50,6 +52,12 @@ jobsRouter.get(
   dispatchReconciliation,
 );
 
+jobsRouter.get("/analytics-snapshot/dispatch",
+  keepAliveAuthMiddleware,
+  rateLimitMiddleware,
+  dispatchAnalyticsSnapshot
+)
+
 // Runners process exactly ONE unit each and only trust QStash-signed
 // requests. express.raw() preserves the raw body for signature verification.
 jobsRouter.post(
@@ -76,6 +84,13 @@ jobsRouter.post(
   qstashAuthMiddleware,
   runReconciliation,
 );
+
+jobsRouter.post(
+  "/analytics-snapshot/run",
+  express.raw({ type: "application/json" }),
+  qstashAuthMiddleware,
+  runAnalyticsSnapshot
+)
 
 // QStash calls this when a message exhausts its retries. We log loudly so the
 // failure surfaces in Sentry instead of a silent DLQ hole.

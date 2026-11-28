@@ -9,7 +9,7 @@
       "name": "Pocketwise Transfer Mobile",
       "clip": true,
       "width": 390,
-      "height": 861,
+      "height": 847,
       "fill": "$bg",
       "layout": "vertical",
       "children": [
@@ -129,7 +129,7 @@
           "id": "niJUh",
           "name": "Content",
           "width": "fill_container",
-          "height": "fill_container",
+          "height": 771,
           "layout": "vertical",
           "gap": 16,
           "padding": [
@@ -415,8 +415,8 @@
                       "gap": 10,
                       "padding": [
                         16,
-                        24,
-                        24,
+                        32,
+                        32,
                         16
                       ],
                       "children": [
@@ -1046,7 +1046,7 @@
                           "name": "Transaction Icon Badge",
                           "width": 36,
                           "height": 36,
-                          "fill": "$blue-soft",
+                          "fill": "#eef2ff",
                           "cornerRadius": 12,
                           "justifyContent": "center",
                           "alignItems": "center",
@@ -1407,7 +1407,7 @@
           "id": "DY91q",
           "layoutPosition": "absolute",
           "x": 128,
-          "y": 846,
+          "y": 825,
           "name": "Home Indicator",
           "opacity": 0.18,
           "width": 134,
