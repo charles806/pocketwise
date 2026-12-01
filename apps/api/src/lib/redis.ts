@@ -39,7 +39,20 @@ export const safeRedis = {
     }
   },
 
-  async del(...keys: string[]) {
+  async set(
+  key: string,
+  value: string,
+  opts?: { ex?: number; nx?: boolean; xx?: boolean },
+): Promise<string | null | undefined> {
+  try {
+    return await redis.set(key, value, opts as any);
+  } catch (error) {
+    markUnavailable(error);
+    return undefined;
+  }
+},
+
+async del(...keys: string[]) {
     try {
       return await redis.del(...keys);
     } catch (error) {

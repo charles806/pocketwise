@@ -78,20 +78,21 @@ const authService = {
       where: { email },
       select: { id: true },
     });
+
     if (existingEmail) {
       const error = new Error("Email already in use") as any;
       error.statusCode = 409;
       throw error;
     }
 
-    const existingPhoneNumber = await prisma.user.findUnique({
-      where: {
-        email
-      },
-      select: { id: true },
-    })
+    const existingPhoneNumber = phoneNumber
+      ? await prisma.user.findUnique({
+        where: { phone: phoneNumber },
+        select: { id: true },
+      })
+      : null;
 
-     if (existingPhoneNumber) {
+    if (existingPhoneNumber) {
       const error = new Error("Phone Number already in use") as any;
       error.statusCode = 409;
       throw error;

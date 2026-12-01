@@ -49,7 +49,7 @@ export const TRANSFER_REASONS: { id: ValidReasonId; label: string; category: str
   { id: "business", label: "Side hustle / business", category: "Business" },
 ];
 
-export const NOTE_MAX_LENGTH = 200; // TODO: note max length is undecided. Confirm with product.
+export const NOTE_MAX_LENGTH = 200;
 
 export function getReasonLabel(id: string): string | undefined {
   return TRANSFER_REASONS.find((r) => r.id === id)?.label;
