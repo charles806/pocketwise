@@ -7,8 +7,7 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
-    "admin:create": "npm --workspace apps/api run admin:create",
-    "postinstall": "patch-package"
+    "admin:create": "npm --workspace apps/api run admin:create"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
