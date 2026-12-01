@@ -25,6 +25,7 @@ import kycRouter from "./routes/kyc.routes.js";
 import adminAccountRouter from "./routes/admin-account.routes.js";
 import adminAuthRouter from "./routes/admin-auth.routes.js";
 import adminRouter from "./routes/admin.routes.js";
+import analyticsAuthRoutes from "./routes/analytics-auth.routes.js"
 const PORT = process.env.PORT;
 const FRONTEND_URL = process.env.FRONTEND_URL;
 const MOBILE_URL = process.env.MOBILE_URL;
@@ -63,11 +64,11 @@ app.use(
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
         connectSrc: [
-          "'self'",
-          "https://api.getanchor.co",
-          "https://api.sandbox.getanchor.co",
-          "https://*.upstash.io",
-          "https://fcm.googleapis.com",
+          // "'self'",
+          // "https://api.getanchor.co",
+          // "https://api.sandbox.getanchor.co",
+          // "https://*.upstash.io",
+          // "https://fcm.googleapis.com",
         ],
         frameAncestors: ["'none'"],
         imgSrc: ["'self'", "data:"],
@@ -158,6 +159,9 @@ app.use("/api/v1/kyc", kycRouter);
 app.use("/api/v1/admin/auth", adminAuthRouter);
 app.use("/api/v1/admin/accounts", adminAccountRouter);
 app.use("/api/v1/admin", adminRouter);
+
+//Analytics Routes
+app.use("/api/v1/analytics/auth", analyticsAuthRoutes)
 //Internal Routes
 app.use("/api/internal/keep-alive", keepAliveRouter);
 
