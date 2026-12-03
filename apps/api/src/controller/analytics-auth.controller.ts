@@ -7,12 +7,12 @@ const ACCESS_TOKEN_MAX_AGE = 15 * 60 * 1000; // 15 minutes
 const REFRESH_TOKEN_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 function setRefreshCookie(res: Response, token: string) {
-  res.cookie("analyticsRefreshToken", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: REFRESH_TOKEN_MAX_AGE,
-  });
+res.cookie("analyticsRefreshToken", token, {
+httpOnly: true,
+secure: process.env.NODE_ENV === "production",
+ sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+maxAge: REFRESH_TOKEN_MAX_AGE,
+});
 }
 
 export const analyticsLogin = async (req: Request, res: Response) => {
@@ -62,11 +62,11 @@ export const analyticsRefresh = async (req: Request, res: Response) => {
     const status = (error as any)?.statusCode || 500;
 
     if (status === 401) {
-      res.clearCookie("analyticsRefreshToken", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-      });
+res.clearCookie("analyticsRefreshToken", {
+httpOnly: true,
+secure: process.env.NODE_ENV === "production",
+ sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+});
     }
     sendError(res, message, status);
   }
@@ -74,11 +74,11 @@ export const analyticsRefresh = async (req: Request, res: Response) => {
 
 export const analyticsLogout = async (req: Request, res: Response) => {
   try {
-    res.clearCookie("analyticsRefreshToken", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-    });
+res.clearCookie("analyticsRefreshToken", {
+httpOnly: true,
+secure: process.env.NODE_ENV === "production",
+ sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+});
 
     const isMobile = req.headers["x-client-type"] === "mobile";
     const token = isMobile
