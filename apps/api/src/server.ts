@@ -25,9 +25,12 @@ import kycRouter from "./routes/kyc.routes.js";
 import adminAccountRouter from "./routes/admin-account.routes.js";
 import adminAuthRouter from "./routes/admin-auth.routes.js";
 import adminRouter from "./routes/admin.routes.js";
+import analyticsAuthRoutes from "./routes/analytics-auth.routes.js"
+import analyticsRoutes from "./routes/analytics.routes.js"
 const PORT = process.env.PORT;
 const FRONTEND_URL = process.env.FRONTEND_URL;
 const MOBILE_URL = process.env.MOBILE_URL;
+const ANALYICS_URL = process.env.ANALYTICS_URL
 
 // Validate required environment variables
 if (!FRONTEND_URL) {
@@ -63,11 +66,11 @@ app.use(
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
         connectSrc: [
-          "'self'",
-          "https://api.getanchor.co",
-          "https://api.sandbox.getanchor.co",
-          "https://*.upstash.io",
-          "https://fcm.googleapis.com",
+          // "'self'",
+          // "https://api.getanchor.co",
+          // "https://api.sandbox.getanchor.co",
+          // "https://*.upstash.io",
+          // "https://fcm.googleapis.com",
         ],
         frameAncestors: ["'none'"],
         imgSrc: ["'self'", "data:"],
@@ -110,6 +113,7 @@ function parseOrigins(value?: string): string[] {
 const allowedOrigins = [
   ...parseOrigins(FRONTEND_URL),
   ...parseOrigins(MOBILE_URL),
+  ...parseOrigins(ANALYICS_URL),
 ];
 
 app.use(
@@ -158,6 +162,10 @@ app.use("/api/v1/kyc", kycRouter);
 app.use("/api/v1/admin/auth", adminAuthRouter);
 app.use("/api/v1/admin/accounts", adminAccountRouter);
 app.use("/api/v1/admin", adminRouter);
+
+//Analytics Routes
+app.use("/api/v1/analytics/auth", analyticsAuthRoutes)
+app.use("/api/v1/analytics", analyticsRoutes)
 //Internal Routes
 app.use("/api/internal/keep-alive", keepAliveRouter);
 

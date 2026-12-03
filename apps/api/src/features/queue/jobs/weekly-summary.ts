@@ -41,7 +41,7 @@ export async function dispatchWeeklySummary(
 
     const chunks: string[][] = [];
     for (let i = 0; i < users.length; i += USERS_PER_MESSAGE) {
-      chunks.push(users.slice(i, i + USERS_PER_MESSAGE).map((u) => u.id));
+      chunks.push(users.slice(i, i + USERS_PER_MESSAGE).map((u: { id: string }) => u.id));
     }
 
     await publishBatch(
