@@ -21,7 +21,7 @@ export default function SectionTabs() {
 
   return (
     <nav
-      className="flex gap-1 overflow-x-auto pb-2 -mx-4 px-4 lg:mx-0 lg:px-0"
+      className="flex gap-1 overflow-x-auto pb-2"
       role="tablist"
       aria-label="Analytics sections"
     >
@@ -37,7 +37,7 @@ export default function SectionTabs() {
           transition={{ delay: index * 0.05, duration: 0.3 }}
           className={`px-4 py-2.5 text-sm font-semibold whitespace-nowrap rounded-xl transition-all duration-200 flex-shrink-0 ${
             currentSection === section
-              ? "bg-primary/10 text-primary shadow-[0_4px_14px_rgba(79,70,229,0.2)]"
+              ? "bg-primary/10 text-primary"
               : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"
           }`}
           whileHover={{ scale: 1.02 }}

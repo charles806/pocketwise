@@ -50,7 +50,7 @@ export default function DateRangePicker({ className = "" }: DateRangePickerProps
 
   const formatRange = () => {
     if (preset === "custom" && showCustom) {
-      return `${fmtDisplayDate(customFrom)} - ${fmtDisplayDate(customTo)}`;
+      return `${fmtDisplayDate(customFrom)} – ${fmtDisplayDate(customTo)}`;
     }
     return getPresetLabel(preset);
   };
@@ -61,13 +61,13 @@ export default function DateRangePicker({ className = "" }: DateRangePickerProps
       <button
         ref={buttonRef}
         onClick={() => setDropdownOpen(!dropdownOpen)}
-        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200/70 shadow-[0_4px_24px_rgba(15,23,42,0.06)] hover:border-slate-300 hover:shadow-[0_8px_30px_rgba(15,23,42,0.1)] transition-all duration-200"
+        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 shadow-sm hover:border-slate-300 hover:shadow-md transition-all duration-200"
         aria-expanded={dropdownOpen}
         aria-haspopup="true"
       >
-        <Calendar className="w-4 h-4 text-slate-500" />
+        <Calendar className="w-4 h-4 text-slate-500" aria-hidden="true" />
         <span className="text-sm font-medium text-slate-900">{formatRange()}</span>
-        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
+        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
 
       {/* Dropdown */}
@@ -79,7 +79,7 @@ export default function DateRangePicker({ className = "" }: DateRangePickerProps
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-[0_8px_30px_rgba(15,23,42,0.15)] border border-slate-200/70 overflow-hidden z-50"
+            className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden z-50"
           >
             {/* Preset buttons */}
             <div className="p-2 space-y-1">
@@ -174,7 +174,7 @@ export default function DateRangePicker({ className = "" }: DateRangePickerProps
                   className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm text-primary hover:bg-primary/10 transition-colors"
                 >
                   <span>Custom range</span>
-                  <ChevronDown className="w-4 h-4" />
+                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
                 </button>
               )}
             </div>

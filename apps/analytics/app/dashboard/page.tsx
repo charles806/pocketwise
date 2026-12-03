@@ -10,17 +10,16 @@ import SavingsGoals from "./components/SavingsGoals";
 import Wallets from "./components/Wallets";
 import WaitlistKYC from "./components/WaitlistKYC";
 
-
 export default function DashboardPage() {
   const searchParams = useSearchParams();
   const currentSection = (searchParams.get("section") as AnalyticsSection) || "users-onboarding";
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
-      {/* Header */}
+    <div className="space-y-6">
+      {/* Header with date range picker */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">Analytics Dashboard</h1>
+          <h1 className="text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight">Analytics Dashboard</h1>
           <p className="text-slate-500 text-sm mt-1">Track your key metrics and monitor growth</p>
         </div>
         <DateRangePicker />
