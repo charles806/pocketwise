@@ -8,10 +8,14 @@ export const analyticsLoginSchema = z.object({
     password: z.string().min(1, "Password is required"),
 });
 
-export const analyticsRefreshSchema = z.object({
+export const analyticsRefreshSchema = z
+  .object({
     refreshToken: z.string().min(1, "Refresh token is required").optional(),
-});
+  })
+  .optional();
 
-export const analyticsLogoutSchema = z.object({
+export const analyticsLogoutSchema = z
+  .object({
     refreshToken: z.string().min(1, "Refresh token is required").optional(),
-});
+  })
+  .optional();

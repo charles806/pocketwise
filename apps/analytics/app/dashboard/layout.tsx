@@ -6,11 +6,11 @@ import Sidebar from "./components/Sidebar";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: "home" },
-  { href: "/dashboard?section=users", label: "Users", icon: "users" },
-  { href: "/dashboard?section=transactions", label: "Transactions", icon: "credit-card" },
-  { href: "/dashboard?section=goals", label: "Goals", icon: "target" },
+  { href: "/dashboard?section=users-onboarding", label: "Users", icon: "users" },
+  { href: "/dashboard?section=transactions-revenue", label: "Transactions", icon: "credit-card" },
+  { href: "/dashboard?section=savings-goals", label: "Goals", icon: "target" },
   { href: "/dashboard?section=wallets", label: "Wallets", icon: "wallet" },
-  { href: "/dashboard?section=waitlist", label: "Waitlist", icon: "user-plus" },
+  { href: "/dashboard?section=waitlist-kyc", label: "Waitlist", icon: "user-plus" },
 ];
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -20,21 +20,21 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#4f46e5] border-t-transparent" />
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!user) {
-    return null; // AuthContext will redirect to login
+    return null;
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background flex">
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/30 lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
@@ -46,13 +46,13 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <Sidebar navItems={NAV_ITEMS} user={user} />
+        <Sidebar navItems={NAV_ITEMS} user={user} onClose={() => setSidebarOpen(false)} />
       </aside>
 
       {/* Main content */}
-      <div className="lg:pl-64 min-h-screen">
+      <div className="lg:pl-64 flex-1 min-w-0">
         {/* Page content */}
-        <main className="p-6 lg:p-8 pt-8 lg:pt-10">
+        <main className="p-6 lg:p-8">
           {children}
         </main>
       </div>
