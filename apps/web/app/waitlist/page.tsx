@@ -38,7 +38,7 @@ export default function WaitlistPage() {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/waitlist`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/waitlist`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

@@ -11,7 +11,7 @@ import LoadingAnimation from "./components/LoadingAnimation";
 import { useAuth } from "../../../context/AuthContext";
 import { useWallet } from "../../../hooks/useWallet";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 const Onboarding = () => {
   const [step, setStep] = useState(1);

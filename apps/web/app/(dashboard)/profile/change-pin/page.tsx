@@ -5,7 +5,7 @@ import { useAuth } from "../../../../context/AuthContext";
 import { useToast } from "../../../../context/ToastContext";
 import { ChevronLeft, Loader2 } from "lucide-react";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 type Step = "otp" | "reset";
 

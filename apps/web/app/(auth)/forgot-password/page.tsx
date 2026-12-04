@@ -16,7 +16,7 @@ import {
   KeyRound,
 } from "lucide-react";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 type Step = "choose" | "otp" | "reset";
 

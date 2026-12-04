@@ -12,7 +12,7 @@ import ConfirmCompleteModal from "../../../components/ConfirmCompleteModal";
 import AutoContributeModal from "../../../components/AutoContributeModal";
 import PauseGoalModal from "../../../components/PauseGoalModal";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 interface Goal {
   id: string;

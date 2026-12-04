@@ -16,7 +16,7 @@ import Image from "next/image";
 import logo from "../../../logo.png";
 import { useAuth } from "../../../../context/AuthContext";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 const SPLIT_KEYS = [
   "spendPercent",

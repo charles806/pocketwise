@@ -130,6 +130,6 @@ Opens at http://localhost:3000. Requires the API running on port 1000.
 
 | Variable                  | Description            |
 | ------------------------- | ---------------------- |
-| `NEXT_PUBLIC_BACKEND_URL` | API base URL           |
+| `NEXT_PUBLIC_API_URL` | API base URL           |
 | `NEXT_PUBLIC_SENTRY_DSN`  | Error monitoring       |
 | `NEXT_PUBLIC_FIREBASE_*`  | Firebase client config |

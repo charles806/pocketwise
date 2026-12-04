@@ -32,7 +32,7 @@ interface RecentRecipient {
 }
 
 const Page = () => {
-  const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL;
   const { accessToken } = useAuth();
   const { refetch } = useWallet(accessToken);
   const { toast } = useToast();
