@@ -30,13 +30,20 @@ export const transfer = async (req: Request, res: Response) => {
     const userId = (req as any).user.id;
     if (!userId) return sendError(res, "Unauthorized", 401);
 
-    const { receiverUserId, amount, reason } = req.body;
+    const { receiverUserId, amount, reason, reasonId, note } = req.body;
 
     const result = await transferService.transfer({
       userId,
       receiverUserId,
       amount: Number(amount),
-      reason,
+      reason:
+        (typeof reason === "string" && reason.trim().length > 0
+          ? reason.trim()
+          : typeof note === "string" && note.trim().length > 0
+            ? note.trim()
+            : typeof reasonId === "string" && reasonId.trim().length > 0
+              ? reasonId.trim()
+              : ""),
     });
 
     sendSuccess(res, "Transfer successful", result, 200);
