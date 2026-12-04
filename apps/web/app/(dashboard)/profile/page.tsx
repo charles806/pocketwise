@@ -17,7 +17,7 @@ import {
   LogOut,
 } from "lucide-react";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 const WALLET_COLORS: Record<string, string> = {
   spend: "#4f46e5",

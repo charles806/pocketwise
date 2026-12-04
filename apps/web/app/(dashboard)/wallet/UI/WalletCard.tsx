@@ -5,7 +5,7 @@ import { formatNaira } from "../../../../libs/utils";
 import { useAuth } from "../../../../context/AuthContext";
 import EmergencyUnlockModal from "./EmergencyUnlockModal";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 interface WalletItemProps {
   label: string;

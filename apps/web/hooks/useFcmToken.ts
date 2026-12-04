@@ -22,7 +22,7 @@ export function useFcmToken() {
       getFcmToken().then((token) => {
         if (!token) return;
 
-        const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+        const API_BASE = process.env.NEXT_PUBLIC_API_URL;
         fetch(`${API_BASE}/api/v1/auth/fcm-token`, {
           method: "POST",
           headers: {

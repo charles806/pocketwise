@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 const INACTIVITY_LIMIT = 45 * 60 * 1000; // 45 minutes
 
 const setSessionCookie = () => {

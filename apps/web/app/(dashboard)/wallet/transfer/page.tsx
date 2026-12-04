@@ -29,7 +29,7 @@ const Transfer = () => {
   const { accessToken } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [txnLoading, setTxnLoading] = useState(true);
-  const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
   useEffect(() => {
     if (!accessToken) return;

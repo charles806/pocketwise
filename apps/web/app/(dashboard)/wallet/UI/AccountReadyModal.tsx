@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { CheckCircle2, Copy, Check, X, Loader2 } from "lucide-react";
 import { useAuth } from "../../../../context/AuthContext";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 export const AccountReadyModal = () => {
   const { user, accessToken, isLoading, refreshUser } = useAuth();

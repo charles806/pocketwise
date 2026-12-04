@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { Lock, Eye, EyeOff, CheckCircle, Loader2 } from "lucide-react";
 import { useAuth } from "../../../../context/AuthContext";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 const WEAK_PINS = new Set([
   "0000",

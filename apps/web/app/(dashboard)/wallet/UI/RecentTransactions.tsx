@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../../../context/AuthContext";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 interface TransactionProps {
   title: string;

@@ -8,7 +8,7 @@ import { Greeting } from "../../../../libs/utils";
 import { useFcmToken } from "../../../../hooks/useFcmToken";
 import { useState, useEffect } from "react";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 export const WalletHeader = () => {
   const router = useRouter();

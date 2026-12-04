@@ -14,7 +14,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
 import TransactionDetailModal from "../../../components/TransactionDetailModal";
 
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 type Direction = "sent" | "received" | "deposit";
 type FilterTab = "all" | "sent" | "received" | "deposit";

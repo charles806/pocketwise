@@ -192,7 +192,7 @@ export default function Hero() {
 
     const fetchCount = async () => {
       const endpoints = [
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/waitlist/count`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/waitlist/count`,
         "/api/v1/waitlist/count",
       ];
 
