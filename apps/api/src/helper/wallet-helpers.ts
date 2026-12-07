@@ -3,8 +3,8 @@ import prisma from "../lib/prisma.js"
 import { savingsGoalService } from "../services/saving-goal.service.js";
 
 export const walletHelper = {
-    async getUnallocatedSavings(userId: string) {
-        const wallet = await prisma.wallet.findUnique({
+    async getUnallocatedSavings(userId: string, db: Prisma.TransactionClient = prisma) {
+        const wallet = await db.wallet.findUnique({
             where: {
                 userId_type: {
                     userId: userId,
@@ -19,7 +19,7 @@ export const walletHelper = {
             throw error;
         }
 
-        const result = await prisma.savingsGoal.findMany({
+        const result = await db.savingsGoal.findMany({
             where: {
                 userId: userId,
                 status: "ACTIVE",

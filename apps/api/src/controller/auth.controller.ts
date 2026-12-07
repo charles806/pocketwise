@@ -437,6 +437,21 @@ const updateAddress = async (req: Request, res: Response) => {
   }
 };
 
+const completeOnboarding = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, "Unauthorized", 401);
+
+    const result = await authService.completeOnboarding(userId);
+    sendSuccess(res, "Onboarding completed successfully", result);
+  } catch (error) {
+    const message =
+      getErrorMessage(error, "Error completing onboarding");
+    const status = (error as any)?.statusCode || 500;
+    sendError(res, message, status);
+  }
+};
+
 export {
   signUp,
   login,
@@ -455,6 +470,7 @@ export {
   resetPin,
   updateProfile,
   updateAddress,
+  completeOnboarding,
   changePassword,
   uploadAvatar,
 };

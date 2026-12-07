@@ -13,6 +13,8 @@ export interface Transaction {
   direction: Direction;
   amount: number;
   reason: string | null;
+  reasonId: string | null;
+  note: string | null;
   status: string;
   createdAt: string;
   counterpartyName: string | null;

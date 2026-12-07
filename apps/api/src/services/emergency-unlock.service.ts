@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import prisma from "../lib/prisma.js";
 
 export const EmergencyUnlockService = {
@@ -39,8 +40,8 @@ export const EmergencyUnlockService = {
         return create
     },
 
-    async checkUnlockStatus(userId: string) {
-        const wallet = await prisma.wallet.findFirst({
+    async checkUnlockStatus(userId: string, db: Prisma.TransactionClient = prisma) {
+        const wallet = await db.wallet.findFirst({
             where: {
                 userId: userId,
                 type: "emergency"
@@ -51,7 +52,7 @@ export const EmergencyUnlockService = {
             throw Object.assign(new Error("Emergency wallet not found"), { statusCode: 404 });
         }
 
-        const check = await prisma.emergencyUnlockRequest.findFirst({
+        const check = await db.emergencyUnlockRequest.findFirst({
             where: {
                 walletId: wallet.id,
                 status: "pending",
