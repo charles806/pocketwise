@@ -8,13 +8,15 @@ import { WalletCards } from "@/components/wallet/WalletCard";
 import { RecentTransactions } from "@/components/wallet/RecentTransactions";
 import { SpendingOverview } from "@/components/wallet/SpendingOverview";
 import { EmergencyUnlockModal } from "@/components/wallet/EmergencyUnlockModal";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { getApiUrl } from "@/services/api";
 
 const API_BASE = getApiUrl();
 
 const Wallet = () => {
   const { accessToken, isLoading: authLoading } = useAuth();
-  const { data } = useWallet(accessToken);
+  const { data, isLoading, refetch } = useWallet(accessToken);
   const [splitConfig, setSplitConfig] = useState<any>(null);
   const [emergencyModalVisible, setEmergencyModalVisible] = useState(false);
 
@@ -30,18 +32,23 @@ const Wallet = () => {
       .catch(() => {});
   }, [accessToken]);
 
-  const balance = data?.totalBalance;
-  const wallets = data?.wallets;
-
   if (authLoading || !data) {
     return (
       <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
         <WalletHeader />
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 20 }}>
-          <View style={{ height: 190, borderRadius: 28, backgroundColor: "#e2e8f0" }} />
-          <View style={{ height: 220, borderRadius: 24, backgroundColor: "#e2e8f0" }} />
-          <View style={{ height: 260, borderRadius: 24, backgroundColor: "#e2e8f0" }} />
-        </ScrollView>
+        {authLoading || isLoading ? (
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 20 }}>
+            <View style={{ height: 190, borderRadius: 28, backgroundColor: "#e2e8f0" }} />
+            <View style={{ height: 220, borderRadius: 24, backgroundColor: "#e2e8f0" }} />
+            <View style={{ height: 260, borderRadius: 24, backgroundColor: "#e2e8f0" }} />
+          </ScrollView>
+        ) : (
+          <EmptyState
+            title="Wallet unavailable"
+            subtitle={accessToken ? "Check your connection and try again." : "Sign in to view your wallet."}
+            action={accessToken ? <Button title="Try again" size="md" onPress={() => void refetch()} /> : undefined}
+          />
+        )}
       </View>
     );
   }
@@ -54,9 +61,9 @@ const Wallet = () => {
         contentContainerStyle={{ paddingTop: 4, paddingBottom: 48, gap: 22 }}
         showsVerticalScrollIndicator={false}
       >
-        <BalanceCard totalBalance={balance ?? 0} />
+        <BalanceCard totalBalance={data.totalBalance ?? 0} />
         <WalletCards
-          wallets={wallets}
+          wallets={data.wallets}
           splitConfig={splitConfig}
           onOpenEmergencyModal={() => setEmergencyModalVisible(true)}
         />

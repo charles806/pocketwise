@@ -1,12 +1,15 @@
 import { useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { authApi } from "@/services/api";
 import { getFcmToken, onForegroundMessage } from "@/services/notifications";
+import { notificationListKey } from "./useNotifications";
 
 export function useFcmToken() {
   const { user, accessToken, isLoading } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const hasRun = useRef(false);
 
   useEffect(() => {
@@ -26,11 +29,12 @@ export function useFcmToken() {
     }
 
     const unsubscribe = onForegroundMessage(({ title, body }) => {
+      void queryClient.invalidateQueries({ queryKey: notificationListKey(accessToken) });
       if (body) toast(body, { title: title || "PocketWise", type: "info" });
     });
 
     return () => {
       if (unsubscribe) unsubscribe();
     };
-  }, [isLoading, user, accessToken, toast]);
+  }, [isLoading, user, accessToken, toast, queryClient]);
 }

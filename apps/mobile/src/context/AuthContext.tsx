@@ -4,6 +4,7 @@ import {
   useState,
   useCallback,
   useEffect,
+  useRef,
   type ReactNode,
 } from "react";
 import { useRouter } from "expo-router";
@@ -16,6 +17,7 @@ import {
   secureStorage,
 } from "@/utils/secureStorage";
 import type { User } from "@/types";
+import { refreshSession as refreshSessionWithProfile } from "@/utils/sessionRefresh";
 
 const INACTIVITY_LIMIT = 45 * 60 * 1000;
 const LAST_ACTIVE_KEY = "pocketwise_last_active";
@@ -30,7 +32,7 @@ interface AuthContextType {
     userData: User,
   ) => Promise<void>;
   logout: () => Promise<void>;
-  refreshSession: () => Promise<void>;
+  refreshSession: () => Promise<User | null>;
   refreshUser: () => Promise<void>;
 }
 
@@ -41,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const refreshSessionQueue = useRef<Promise<User | null>>(Promise.resolve(null));
 
   const getToken = useCallback(async () => accessToken, [accessToken]);
 
@@ -95,30 +98,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshSession = useCallback(async () => {
-    try {
-      const refreshToken = await getRefreshToken();
-      if (!refreshToken) {
-        setIsLoading(false);
-        return;
-      }
-      try {
-        const res = await authApi.refresh(refreshToken);
-        if (res.accessToken) {
-          setAccessToken(res.accessToken);
-          await setTokens(res.accessToken, res.refreshToken);
-          const me = await authApi.getProfile();
-          if (me) setUser(me);
-        } else {
-          await logout();
-        }
-      } catch {
-        await logout();
-      }
-    } catch {
-      await logout();
-    } finally {
-      setIsLoading(false);
-    }
+    const refresh = () =>
+      refreshSessionWithProfile<User>({
+        getRefreshToken,
+        refresh: authApi.refresh,
+        saveTokens: setTokens,
+        getProfile: authApi.getProfile,
+        setAccessToken,
+        setProfile: setUser,
+        logout,
+        setLoading: setIsLoading,
+      });
+
+    const queuedRefresh = refreshSessionQueue.current.then(refresh, refresh);
+    refreshSessionQueue.current = queuedRefresh;
+    return queuedRefresh;
   }, [logout]);
 
   useEffect(() => {
