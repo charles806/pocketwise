@@ -133,7 +133,7 @@ const Signup = () => {
         text2: "Welcome to PocketWise.",
       });
 
-      router.replace("/");
+      router.replace("/(onboarding)");
     } catch (err: any) {
       setApiError(
         err instanceof ApiError

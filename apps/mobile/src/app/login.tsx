@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   View,
   Text,
@@ -54,7 +54,12 @@ const Login = () => {
       }
 
       await setAuth(d.accessToken, d.refreshToken, d.user);
-      router.replace("/");
+
+      if (!d.user.onboardingComplete) {
+        router.replace("/(onboarding)");
+      } else {
+        router.replace("/wallet");
+      }
     } catch (err) {
       setError(
         err instanceof ApiError

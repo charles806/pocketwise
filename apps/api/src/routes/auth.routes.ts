@@ -17,6 +17,7 @@ import {
   resetPin,
   updateProfile,
   updateAddress,
+  completeOnboarding,
   changePassword,
   uploadAvatar,
 } from "../controller/auth.controller.js";
@@ -79,6 +80,12 @@ router.patch(
   rateLimit({ windowMs: 60_000, max: 10, keyBy: "ip" }),
   validate(addressSchema),
   updateAddress,
+);
+router.post(
+  "/onboarding/complete",
+  looseIpLimit,
+  authMiddleware,
+  completeOnboarding,
 );
 router.post(
   "/setup-pin",

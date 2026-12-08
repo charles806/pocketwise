@@ -3,7 +3,6 @@ import {
   useContext,
   useState,
   useCallback,
-  useRef,
   useEffect,
   type ReactNode,
 } from "react";
@@ -11,7 +10,6 @@ import { useRouter } from "expo-router";
 import { AppState, type AppStateStatus } from "react-native";
 import { configureAuth, authApi } from "@/services/api";
 import {
-  getAccessToken,
   getRefreshToken,
   setTokens,
   clearTokens,

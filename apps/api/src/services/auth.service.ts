@@ -139,7 +139,6 @@ const authService = {
           passwordHash: passwordHash,
           dateOfBirth: dob,
           primaryGoal: primaryGoal || null,
-          onboardingComplete: !!primaryGoal,
         },
       });
 
@@ -447,7 +446,6 @@ const authService = {
       where: { id: userId },
       data: {
         primaryGoal: goal,
-        onboardingComplete: true,
       },
       select: {
         id: true,
@@ -458,6 +456,62 @@ const authService = {
 
     await cache.del(CACHE_KEYS.userProfile(userId));
     return user;
+  },
+
+  async completeOnboarding(userId: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        transferPin: true,
+        primaryGoal: true,
+        addressLine1: true,
+        city: true,
+        state: true,
+      },
+    });
+
+    if (!user) {
+      const error = new Error("User not found") as any;
+      error.statusCode = 404;
+      throw error;
+    }
+
+    if (!user.transferPin) {
+      const error = new Error(
+        "Set up your transfer PIN before completing onboarding",
+      ) as any;
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (!user.primaryGoal) {
+      const error = new Error(
+        "Choose a primary goal before completing onboarding",
+      ) as any;
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (!user.addressLine1 || !user.city || !user.state) {
+      const error = new Error(
+        "Add your address before completing onboarding",
+      ) as any;
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: userId },
+      data: { onboardingComplete: true },
+      select: {
+        id: true,
+        onboardingComplete: true,
+        primaryGoal: true,
+      },
+    });
+
+    await cache.del(CACHE_KEYS.userProfile(userId));
+    return updated;
   },
 
   async setupPin(userId: string, pin: string) {

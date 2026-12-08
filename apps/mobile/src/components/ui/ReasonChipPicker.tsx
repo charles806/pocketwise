@@ -1,15 +1,13 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import {
   View,
   Text,
   Pressable,
   StyleSheet,
-  ScrollView,
   TextInput,
 } from "react-native";
 import { ChevronDown, ChevronUp, Edit2, Check } from "lucide-react-native";
-import { BottomSheet } from "./BottomSheet";
-import { typography, colors, spacing, radius } from "@/constants/theme";
+import { typography, radius } from "@/constants/theme";
 import {
   TRANSFER_REASONS,
   TransferReason,
@@ -64,10 +62,6 @@ export function ReasonChipPicker({
   const allReasons = useMemo(() => TRANSFER_REASONS, []);
 
   // Determine which reasons to show initially (recent reasons)
-  const initialReasons = useMemo(() => {
-    if (expanded) return allReasons;
-    return recentReasons;
-  }, [expanded, recentReasons, allReasons]);
 
   // Check if there are more reasons beyond the initial 6
   const hasMoreReasons = allReasons.length > INITIAL_VISIBLE_COUNT;
@@ -206,7 +200,7 @@ export function ReasonChipPicker({
               onChangeText={handleNoteChange}
               placeholder={notePlaceholder}
               maxLength={NOTE_MAX_LENGTH}
-              disabled={disabled}
+              editable={disabled}
               multiline
               numberOfLines={3}
               style={[

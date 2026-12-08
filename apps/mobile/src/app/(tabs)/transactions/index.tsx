@@ -1,12 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Pressable,
-} from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import {
   ArrowUpRight,
   ArrowDownLeft,
@@ -291,11 +284,16 @@ const Page = () => {
     <View style={styles.root}>
       <StatusBar style="dark" />
       <View
-        style={[styles.pageHeader, { height: insets.top + 73, paddingTop: insets.top }]}
+        style={[
+          styles.pageHeader,
+          { height: insets.top + 73, paddingTop: insets.top },
+        ]}
       >
         <View style={styles.titleWrap}>
           <Text style={styles.title}>Transaction History</Text>
-          <Text style={styles.subtitle}>View and manage all your transactions</Text>
+          <Text style={styles.subtitle}>
+            View and manage all your transactions
+          </Text>
         </View>
       </View>
       <ScrollView
@@ -359,7 +357,12 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#f8fafc" },
 
   screen: { flex: 1 },
-  screenContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 44, gap: 16 },
+  screenContent: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 44,
+    gap: 16,
+  },
 
   pageHeader: {
     justifyContent: "center",
@@ -370,8 +373,19 @@ const styles = StyleSheet.create({
   },
 
   titleWrap: { alignItems: "flex-start" },
-  title: { fontFamily: "PlusJakartaSans_800ExtraBold", fontSize: 26, lineHeight: 32, color: "#0f172a" },
-  subtitle: { fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 19, color: "#64748b", marginTop: 4 },
+  title: {
+    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontSize: 26,
+    lineHeight: 32,
+    color: "#0f172a",
+  },
+  subtitle: {
+    fontFamily: "DMSans_400Regular",
+    fontSize: 13,
+    lineHeight: 19,
+    color: "#64748b",
+    marginTop: 4,
+  },
 
   filterRow: {
     gap: 8,
@@ -398,7 +412,12 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 2,
   },
-  filterChipText: { fontFamily: "DMSans_500Medium", fontSize: 13, fontWeight: "600", color: "#475569" },
+  filterChipText: {
+    fontFamily: "DMSans_500Medium",
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#475569",
+  },
   filterChipTextActive: { fontFamily: "DMSans_700Bold", color: "#fff" },
   pressed: { opacity: 0.72 },
   monthStack: { gap: 10 },
@@ -421,7 +440,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 16,
   },
-  emptyTitle: { fontFamily: "PlusJakartaSans_700Bold", fontSize: 16, color: "#0f172a" },
+  emptyTitle: {
+    fontFamily: "PlusJakartaSans_700Bold",
+    fontSize: 16,
+    color: "#0f172a",
+  },
   emptySubtitle: {
     fontFamily: "DMSans_400Regular",
     fontSize: 13,
@@ -446,10 +469,23 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     backgroundColor: "#ffffff",
   },
-  monthHeaderLeft: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
+  monthHeaderLeft: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
   monthTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  monthLabel: { fontFamily: "PlusJakartaSans_700Bold", fontSize: 15, color: "#1e293b" },
-  monthTotals: { fontFamily: "DMSans_500Medium", fontSize: 11, color: "#94a3b8" },
+  monthLabel: {
+    fontFamily: "PlusJakartaSans_700Bold",
+    fontSize: 15,
+    color: "#1e293b",
+  },
+  monthTotals: {
+    fontFamily: "DMSans_500Medium",
+    fontSize: 11,
+    color: "#94a3b8",
+  },
   countPill: {
     minWidth: 23,
     height: 21,
@@ -459,7 +495,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#eef2ff",
   },
-  countText: { fontFamily: "DMSans_700Bold", fontSize: 11, fontWeight: "800", color: "#4f46e5" },
+  countText: {
+    fontFamily: "DMSans_700Bold",
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#4f46e5",
+  },
   monthBody: {
     borderTopWidth: 1,
     borderTopColor: "#f1f5f9",
@@ -483,8 +524,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   txnTextWrap: { flex: 1 },
-  txnTitle: { fontFamily: "DMSans_700Bold", fontSize: 14, fontWeight: "700", color: "#0f172a" },
-  txnDate: { fontFamily: "DMSans_400Regular", fontSize: 12, color: "#94a3b8", marginTop: 2 },
+  txnTitle: {
+    fontFamily: "DMSans_700Bold",
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#0f172a",
+  },
+  txnDate: {
+    fontFamily: "DMSans_400Regular",
+    fontSize: 12,
+    color: "#94a3b8",
+    marginTop: 2,
+  },
   txnAmount: { fontFamily: "DMSans_700Bold", fontSize: 14, fontWeight: "700" },
 
   modalOverlay: {
@@ -521,7 +572,12 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   modalAmount: { fontFamily: "PlusJakartaSans_800ExtraBold", fontSize: 24 },
-  modalSubtitle: { fontFamily: "DMSans_400Regular", fontSize: 14, color: "#64748b", marginTop: 4 },
+  modalSubtitle: {
+    fontFamily: "DMSans_400Regular",
+    fontSize: 14,
+    color: "#64748b",
+    marginTop: 4,
+  },
   modalDetailList: {
     backgroundColor: "#f8fafc",
     borderRadius: 16,
@@ -535,7 +591,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
   },
-  modalDetailLabel: { fontFamily: "DMSans_600SemiBold", fontSize: 13, color: "#94a3b8" },
+  modalDetailLabel: {
+    fontFamily: "DMSans_600SemiBold",
+    fontSize: 13,
+    color: "#94a3b8",
+  },
   modalDetailValue: {
     fontFamily: "DMSans_700Bold",
     fontSize: 13,
@@ -550,5 +610,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  modalPrimaryBtnText: { fontFamily: "DMSans_700Bold", color: "#fff", fontSize: 14 },
+  modalPrimaryBtnText: {
+    fontFamily: "DMSans_700Bold",
+    color: "#fff",
+    fontSize: 14,
+  },
 });

@@ -264,7 +264,7 @@ const internalWalletTransferService = {
         }
 
         if (fromWallet.type === "emergency") {
-          const status = await EmergencyUnlockService.checkUnlockStatus(userId);
+          const status = await EmergencyUnlockService.checkUnlockStatus(userId, tx);
           if (!status.isUnlocked) {
             throw Object.assign(
               new Error(
@@ -288,7 +288,7 @@ const internalWalletTransferService = {
 
         if (fromWallet.type === "savings" && !data.skipAllocationGuard) {
           const unallocatedSavings =
-            await walletHelper.getUnallocatedSavings(userId);
+            await walletHelper.getUnallocatedSavings(userId, tx);
           if (amount > unallocatedSavings) {
             const error = new Error(
               `You can't transfer this much from Savings — ₦${unallocatedSavings} is allocated to your goals. Cancel a goal first to free it up.`,

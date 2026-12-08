@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { getAccessToken, getRefreshToken, setTokens, clearTokens } from "@/utils/secureStorage";
+import { getAccessToken, getRefreshToken, setTokens } from "@/utils/secureStorage";
 import type { User } from "@/types";
 
 export function getApiUrl(): string {
@@ -251,6 +251,9 @@ export const authApi = {
     state: string;
     postalCode?: string;
   }) => api.patch("/api/v1/auth/onboarding/address", data),
+
+  completeOnboarding: () =>
+    api.post("/api/v1/auth/onboarding/complete"),
 
   completeWalletSplit: (data: {
     spendPercent: number;

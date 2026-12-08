@@ -53,6 +53,7 @@ export function AddressStep({ onComplete }: { onComplete: () => void }) {
         state,
         postalCode: postalCode.trim() || undefined,
       });
+      await authApi.completeOnboarding();
       onComplete();
     } catch (err) {
       setApiError(
