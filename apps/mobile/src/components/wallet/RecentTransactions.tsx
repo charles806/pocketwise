@@ -1,11 +1,11 @@
 import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
-import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ShoppingBag, CreditCard, ArrowDownLeft, ReceiptText, ArrowRight } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
-import { getApiUrl } from "@/services/api";
+import { api } from "@/services/api";
 import { typography } from "@/constants/theme";
-
-const API_BASE = getApiUrl();
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 function formatNaira(amount: number) {
   return `₦${(amount ?? 0).toLocaleString("en-NG", {
@@ -79,21 +79,14 @@ interface Transaction {
 
 export const RecentTransactions = () => {
   const { accessToken } = useAuth();
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!accessToken) return;
-    fetch(`${API_BASE}/api/v1/transactions`, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((body) => {
-        setTransactions(body?.data?.transactions?.slice(0, 5) || []);
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [accessToken]);
+  const { data: transactions, isLoading, refetch } = useQuery({
+    queryKey: ["transactions", accessToken, "wallet-recent"],
+    queryFn: ({ signal }) =>
+      api.get<{ transactions: Transaction[] }>("/api/v1/transactions", undefined, { signal }),
+    select: (result) => result?.transactions?.slice(0, 5) ?? [],
+    enabled: !!accessToken,
+    retry: false,
+  });
 
   return (
     <View
@@ -122,11 +115,16 @@ export const RecentTransactions = () => {
         </TouchableOpacity>
       </View>
 
-      {loading ? (
+      {isLoading ? (
         <View style={{ alignItems: "center", paddingVertical: 30 }}>
           <ActivityIndicator color="#4f46e5" />
         </View>
-      ) : transactions.length === 0 ? (
+      ) : accessToken && !transactions ? (
+        <EmptyState
+          title="Couldn't load recent transactions"
+          action={<Button title="Try again" size="md" variant="ghost" onPress={() => void refetch()} />}
+        />
+      ) : !transactions?.length ? (
         <View style={{ alignItems: "center", paddingVertical: 30 }}>
           <View
             style={{

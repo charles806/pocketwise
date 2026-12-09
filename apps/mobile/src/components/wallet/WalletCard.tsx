@@ -137,15 +137,15 @@ export const WalletCards = ({
           label="Savings"
           percentage={`${splitConfig?.savingsPercent ?? 30}%`}
           balance={getBalance("savings")}
-          dotColor="#059669"
-          balanceColor="#059669"
+          dotColor="#10b981"
+          balanceColor="#10b981"
         />
         <WalletItem
           label="Emergency"
           percentage={`${splitConfig?.emergencyPercent ?? 10}%`}
           balance={getBalance("emergency")}
-          dotColor="#d97706"
-          balanceColor="#d97706"
+          dotColor="#f59e0b"
+          balanceColor="#f59e0b"
           onPress={onOpenEmergencyModal}
           badge={
             <View
@@ -169,8 +169,8 @@ export const WalletCards = ({
           label="Flex"
           percentage={`${splitConfig?.flexPercent ?? 10}%`}
           balance={getBalance("flex")}
-          dotColor="#db2777"
-          balanceColor="#db2777"
+          dotColor="#f43f5e"
+          balanceColor="#f43f5e"
         />
       </View>
     </View>

@@ -124,8 +124,8 @@ const EmergencyWalletItem = ({
         label="Emergency"
         percentage={percentage}
         balance={balance}
-        dotColor="#d97706"
-        balanceColor="#d97706"
+        dotColor="#f43f5e"
+        balanceColor="#f43f5e"
       />
       {isUnlocked === false && (
         <div className="absolute -top-1.5 -right-1.5 z-10 w-5 h-5 rounded-full bg-emergency flex items-center justify-center shadow-md">

@@ -1,139 +1,152 @@
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import { Bell, Settings } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { usePathname, useRouter } from "expo-router";
+import { Bell, History, House, Settings, Target } from "lucide-react-native";
+import { Avatar } from "@/components/ui/Avatar";
+import { breakpoints, colors, typography } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
-import { getApiUrl } from "@/services/api";
-import { typography } from "@/constants/theme";
-import { useState, useEffect } from "react";
+import { useUnreadNotificationCount } from "@/hooks/useNotifications";
+import { greeting } from "@/utils/format";
 
-const API_BASE = getApiUrl();
+const destinations = [
+  { label: "Home", path: "/wallet", icon: House },
+  { label: "History", path: "/transactions", icon: History },
+  { label: "Goals", path: "/goals", icon: Target },
+] as const;
 
-const getGreeting = () => {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning,";
-  if (hour < 18) return "Good afternoon,";
-  return "Good evening,";
-};
+const iconColor = "#4a5565";
 
 export const WalletHeader = () => {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const pathname = usePathname();
+  const { width } = useWindowDimensions();
   const { user, accessToken } = useAuth();
-  const [unreadCount, setUnreadCount] = useState(0);
-
-  useEffect(() => {
-    if (!accessToken) return;
-    fetch(`${API_BASE}/api/v1/notifications`, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((body) => {
-        const notifs = body?.data || [];
-        setUnreadCount(notifs.filter((n: any) => !n.isRead).length);
-      })
-      .catch(() => {});
-  }, [accessToken]);
-
-  const greeting = getGreeting();
-  const initial = user?.firstName?.charAt(0)?.toUpperCase() || "?";
+  const unreadCount = useUnreadNotificationCount(accessToken);
+  const roomy = width >= breakpoints.sm;
+  const showNavLabels = width >= breakpoints.lg;
 
   return (
-    <View style={[styles.header, { height: insets.top + 73, paddingTop: insets.top }]}> 
+    <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
       <StatusBar style="dark" />
-      <View style={styles.headerLeft}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>
-            {initial}
-          </Text>
+      <View style={[styles.header, roomy && styles.roomyHeader]}>
+        <View style={[styles.identity, roomy && styles.roomyIdentity]}>
+          <Avatar uri={user?.profilePicture} firstName={user?.firstName} size={roomy ? 44 : 36} />
+          <View style={styles.greetingBlock}>
+            <Text numberOfLines={1} style={styles.greetingText}>{greeting()}</Text>
+            <Text numberOfLines={1} style={styles.greetingName}>
+              {user?.firstName ? `${user.firstName} ` : ""}👋
+            </Text>
+          </View>
         </View>
-        <View style={styles.greetingBlock}>
-          <Text style={styles.greetingText}>{greeting}</Text>
-          <Text style={styles.greetingName}>
-            {user?.firstName || "User"} 👋
-          </Text>
-        </View>
-      </View>
 
-      <View style={styles.headerActions}>
-        <View>
-          <TouchableOpacity
-            onPress={() => router.push("/notifications" as any)}
-            style={styles.actionButton}
-            activeOpacity={0.8}
+        {width >= breakpoints.md && (
+          <View style={[styles.nav, showNavLabels && styles.labeledNav]}>
+            {destinations.map(({ label, path, icon: Icon }) => {
+              const selected = pathname === path;
+              return (
+                <Pressable
+                  key={path}
+                  accessibilityRole="tab"
+                  accessibilityLabel={label}
+                  accessibilityState={{ selected }}
+                  hitSlop={4}
+                  onPress={() => router.navigate(path)}
+                  style={({ pressed }) => [styles.navButton, showNavLabels && styles.labeledButton, pressed && styles.pressed]}
+                >
+                  <Icon size={20} color={selected ? colors.primary : iconColor} />
+                  {showNavLabels && <Text style={[styles.navLabel, selected && styles.selectedLabel]}>{label}</Text>}
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+
+        <View style={styles.headerActions}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
+            hitSlop={4}
+            onPress={() => router.navigate("/notifications")}
+            style={({ pressed }) => [styles.actionButton, pressed && styles.pressed]}
           >
-            <Bell size={19} color="#475569" />
-          </TouchableOpacity>
-          {unreadCount > 0 && (
-            <View
-              style={styles.headerBadge}
-            >
-              <Text style={styles.headerBadgeText}>
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </Text>
-            </View>
-          )}
+            <Bell size={20} color={iconColor} />
+            {unreadCount > 0 && (
+              <View pointerEvents="none" style={styles.badge}>
+                <Text maxFontSizeMultiplier={1} style={styles.badgeText}>{unreadCount > 9 ? "9+" : unreadCount}</Text>
+              </View>
+            )}
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Profile settings"
+            hitSlop={4}
+            onPress={() => router.navigate("/profile")}
+            style={({ pressed }) => [styles.actionButton, pressed && styles.pressed]}
+          >
+            <Settings size={20} color={iconColor} />
+          </Pressable>
         </View>
-        <TouchableOpacity
-          onPress={() => router.push("/profile" as any)}
-          style={styles.actionButton}
-          activeOpacity={0.8}
-        >
-          <Settings size={19} color="#475569" />
-        </TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  safeArea: { backgroundColor: colors.surface },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
+    minHeight: 64,
     paddingHorizontal: 16,
-    backgroundColor: "#ffffff",
     borderBottomWidth: 1,
-    borderBottomColor: "#e2e8f0",
+    borderBottomColor: "#e5e7eb",
   },
-  headerLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#4f46e5",
+  roomyHeader: { minHeight: 80, paddingHorizontal: 24 },
+  identity: { flexDirection: "row", alignItems: "center", flexShrink: 1, gap: 8 },
+  roomyIdentity: { gap: 12 },
+  greetingBlock: { flexShrink: 1 },
+  greetingText: { fontFamily: typography.fontFamily, fontSize: 14, lineHeight: 20, color: "#6a7282" },
+  greetingName: { fontFamily: "PlusJakartaSans_600SemiBold", fontSize: 16, lineHeight: 24, color: "#101828" },
+  nav: { flexDirection: "row", alignItems: "center", gap: 12 },
+  labeledNav: { gap: 16 },
+  navButton: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: 8,
+    padding: 8,
+    borderRadius: 12,
   },
-  avatarText: { fontFamily: typography.fontFamilyBold, color: "#ffffff", fontSize: 15 },
-  greetingBlock: { gap: 1 },
-  greetingText: { fontFamily: typography.fontFamily, fontSize: 13, lineHeight: 18, color: "#64748b" },
-  greetingName: { fontFamily: typography.headingFont, fontSize: 20, lineHeight: 25, color: "#111827" },
-  headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
+  labeledButton: { paddingHorizontal: 12 },
+  navLabel: { fontFamily: typography.fontFamilyMedium, fontSize: 14, color: "#364153" },
+  selectedLabel: { color: colors.primary },
+  headerActions: { flexDirection: "row", alignItems: "center", minHeight: 48, gap: 8 },
   actionButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#ffffff",
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "#e2e8f0",
+    borderColor: "#e5e7eb",
     alignItems: "center",
     justifyContent: "center",
+    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)",
   },
-  headerBadge: {
+  pressed: { backgroundColor: "#f3f4f6", transform: [{ scale: 0.95 }] },
+  badge: {
     position: "absolute",
-    top: -2,
-    right: -2,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: "#ef4444",
+    top: -4,
+    right: -4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "#fb2c36",
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 3,
   },
-  headerBadgeText: { fontFamily: typography.fontFamilyBold, color: "#ffffff", fontSize: 9 },
+  badgeText: { fontFamily: typography.fontFamilyBold, color: colors.surface, fontSize: 10 },
 });
 
 export default WalletHeader;

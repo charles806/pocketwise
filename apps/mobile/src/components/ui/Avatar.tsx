@@ -1,7 +1,7 @@
-import React from "react";
-import { View, Text, StyleSheet, type ImageStyle } from "react-native";
+import { useState } from "react";
+import { View, Text, StyleSheet } from "react-native";
 import { Image } from "expo-image";
-import { typography } from "@/constants/theme";
+import { colors, typography } from "@/constants/theme";
 import { initialsOf } from "@/utils/format";
 
 interface AvatarProps {
@@ -12,42 +12,37 @@ interface AvatarProps {
 }
 
 export function Avatar({ uri, firstName, lastName, size = 40 }: AvatarProps) {
-  const init = initialsOf(firstName, lastName);
-  if (uri) {
-    return (
-      <Image
-        source={uri}
-        style={[
-          styles.image,
-          { width: size, height: size, borderRadius: size / 2 },
-        ]}
-        contentFit="cover"
-        transition={200}
-      />
-    );
-  }
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+
   return (
     <View
-      style={[
-        styles.fallback,
-        { width: size, height: size, borderRadius: size / 2 },
-      ]}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel="User profile picture"
+      style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}
     >
-      <Text style={[styles.init, { fontSize: size * 0.38 }]}>{init}</Text>
+      {uri && uri !== failedUri ? (
+        <Image
+          source={uri}
+          recyclingKey={uri}
+          contentFit="cover"
+          style={styles.image}
+          onError={() => setFailedUri(uri)}
+        />
+      ) : (
+        <Text numberOfLines={1} style={styles.initial}>{initialsOf(firstName, lastName)}</Text>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  image: { backgroundColor: "#e2e8f0" },
-  fallback: {
-    backgroundColor: "#eef2ff",
+  avatar: {
+    overflow: "hidden",
+    backgroundColor: colors.primary,
     justifyContent: "center",
     alignItems: "center",
   },
-  init: {
-    color: "#4f46e5",
-    fontWeight: "800",
-    fontFamily: "PlusJakartaSans_800ExtraBold",
-  },
+  image: { width: "100%", height: "100%", backgroundColor: "#f3f4f6" },
+  initial: { color: colors.surface, fontFamily: typography.fontFamilySemibold, fontSize: 14 },
 });

@@ -200,7 +200,7 @@ export function ReasonChipPicker({
               onChangeText={handleNoteChange}
               placeholder={notePlaceholder}
               maxLength={NOTE_MAX_LENGTH}
-              editable={disabled}
+              editable={!disabled}
               multiline
               numberOfLines={3}
               style={[

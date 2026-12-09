@@ -10,6 +10,8 @@ import { useState } from "react";
 import { X, ShieldAlert, Unlock } from "lucide-react-native";
 import { SlideUpContainer } from "../SlideUpContainer";
 import { typography } from "@/constants/theme";
+import { api } from "@/services/api";
+import { useToast } from "@/context/ToastContext";
 
 interface Props {
   visible: boolean;
@@ -22,6 +24,7 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submittedReason, setSubmittedReason] = useState("");
+  const { toast } = useToast();
 
   const isValidReason = reason.trim().length >= 10;
   const canShowClose = step < 4 && !submitting;
@@ -39,14 +42,39 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
     onClose();
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!isValidReason) return;
     setSubmitting(true);
-    setTimeout(() => {
+    try {
+      await api.post("/api/v1/wallets/emergency-unlock/request", {
+        reason: reason.trim(),
+      });
+
       setSubmittedReason(reason.trim());
       setSubmitting(false);
       setStep(4);
-    }, 600);
+    } catch (error: any) {
+      setSubmitting(false);
+
+      if (error?.status === 409) {
+        try {
+          const status = await api.get<{ isUnlocked: boolean }>(
+            "/api/v1/wallets/emergency-unlock/status",
+          );
+          if (status.isUnlocked) {
+            setSubmittedReason(reason.trim());
+            setStep(4);
+            return;
+          }
+        } catch {
+          // status check itself failed, fall through to generic error
+        }
+        toast("Unlock already requested", { type: "error" });
+        return;
+      }
+
+      toast("Failed to request unlock. Please try again.", { type: "error" });
+    }
   };
 
   const handleDone = () => {
@@ -134,8 +162,8 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                     marginBottom: 20,
                   }}
                 >
-                  This money is meant for real emergencies. You&apos;ll need to tell
-                  us why before you can access it.
+                  This money is meant for real emergencies. You&apos;ll need to
+                  tell us why before you can access it.
                 </Text>
                 <TouchableOpacity
                   onPress={() => setStep(2)}
@@ -149,7 +177,11 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                   activeOpacity={0.85}
                 >
                   <Text
-                    style={{ color: "#fff", fontFamily: typography.fontFamilyBold, fontSize: 14 }}
+                    style={{
+                      color: "#fff",
+                      fontFamily: typography.fontFamilyBold,
+                      fontSize: 14,
+                    }}
                   >
                     Continue
                   </Text>
@@ -236,7 +268,11 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                     }}
                   >
                     <Text
-                      style={{ color: "#fff", fontFamily: typography.fontFamilyBold, fontSize: 14 }}
+                      style={{
+                        color: "#fff",
+                        fontFamily: typography.fontFamilyBold,
+                        fontSize: 14,
+                      }}
                     >
                       Continue
                     </Text>
@@ -267,7 +303,13 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                     marginBottom: 14,
                   }}
                 >
-                  <Text style={{ fontFamily: typography.fontFamily, fontSize: 13, color: "#334155" }}>
+                  <Text
+                    style={{
+                      fontFamily: typography.fontFamily,
+                      fontSize: 13,
+                      color: "#334155",
+                    }}
+                  >
                     {reason.trim()}
                   </Text>
                 </View>
@@ -282,7 +324,12 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                   }}
                 >
                   <Text
-                    style={{ fontFamily: typography.fontFamily, fontSize: 11, color: "#92400e", lineHeight: 16 }}
+                    style={{
+                      fontFamily: typography.fontFamily,
+                      fontSize: 11,
+                      color: "#92400e",
+                      lineHeight: 16,
+                    }}
                   >
                     Unlocking gives you one withdrawal from this wallet. It will
                     lock again automatically after you use it.
@@ -329,7 +376,11 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                       <ActivityIndicator color="#fff" size="small" />
                     )}
                     <Text
-                      style={{ color: "#fff", fontFamily: typography.fontFamilyBold, fontSize: 14 }}
+                      style={{
+                        color: "#fff",
+                        fontFamily: typography.fontFamilyBold,
+                        fontSize: 14,
+                      }}
                     >
                       {submitting ? "Unlocking..." : "Confirm & Unlock"}
                     </Text>
@@ -397,7 +448,13 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                       padding: 14,
                     }}
                   >
-                    <Text style={{ fontFamily: typography.fontFamily, fontSize: 13, color: "#334155" }}>
+                    <Text
+                      style={{
+                        fontFamily: typography.fontFamily,
+                        fontSize: 13,
+                        color: "#334155",
+                      }}
+                    >
                       {submittedReason}
                     </Text>
                   </View>
@@ -413,7 +470,11 @@ export const EmergencyUnlockModal = ({ visible, onDone, onClose }: Props) => {
                   }}
                 >
                   <Text
-                      style={{ color: "#fff", fontFamily: typography.fontFamilyBold, fontSize: 14 }}
+                    style={{
+                      color: "#fff",
+                      fontFamily: typography.fontFamilyBold,
+                      fontSize: 14,
+                    }}
                   >
                     Done
                   </Text>

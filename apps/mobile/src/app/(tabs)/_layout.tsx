@@ -1,7 +1,8 @@
 import React from "react";
-import { View, StyleSheet, Platform } from "react-native";
+import { View, StyleSheet, Platform, useWindowDimensions } from "react-native";
 import { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { breakpoints } from "@/constants/theme";
 import {
   Wallet,
   ArrowLeftRight,
@@ -15,6 +16,7 @@ const INACTIVE_COLOR = "#94a3b8";
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
 
   return (
     <Tabs
@@ -45,7 +47,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="wallet/index"
         options={{
-          title: "Wallet",
+          title: "Home",
+          ...(width >= breakpoints.md && { tabBarStyle: { display: "none" } }),
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
               <Wallet color={color} size={22} strokeWidth={focused ? 2.4 : 2} />
@@ -56,7 +59,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="transactions/index"
         options={{
-          title: "Transactions",
+          title: "History",
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
               <ArrowLeftRight

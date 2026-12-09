@@ -72,6 +72,8 @@ export const spacing = {
   xxxl: 32,
 } as const;
 
+export const breakpoints = { sm: 640, md: 768, lg: 1024 } as const;
+
 export const shadow = {
   card: {
     shadowColor: "#0f172a",

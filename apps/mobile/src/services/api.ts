@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import { getAccessToken, getRefreshToken, setTokens } from "@/utils/secureStorage";
-import type { User } from "@/types";
+import type { Notification, User } from "@/types";
 
 export function getApiUrl(): string {
   const raw = process.env.EXPO_PUBLIC_API_URL;
@@ -43,7 +43,35 @@ export function configureAuth(provider: AuthProvider) {
   authProvider = provider;
 }
 
-async function doRefresh(): Promise<string> {
+function withRequestDeadline<T>(
+  run: (signal: AbortSignal) => Promise<T>,
+  callerSignal?: AbortSignal,
+  timeout = 30_000,
+): Promise<T> {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, timeout);
+  callerSignal?.addEventListener("abort", abort);
+
+  return new Promise<T>((resolve, reject) => {
+    controller.signal.onabort = () => reject(
+      callerSignal?.aborted
+        ? new ApiError("Request cancelled", 0)
+        : new ApiError("Request timed out", 408),
+    );
+    if (callerSignal?.aborted) {
+      abort();
+      return;
+    }
+    run(controller.signal).then(resolve, reject);
+  }).finally(() => {
+    clearTimeout(timer);
+    callerSignal?.removeEventListener("abort", abort);
+    controller.signal.onabort = null;
+  });
+}
+
+async function doRefresh(signal: AbortSignal): Promise<string> {
   const refreshToken = await getRefreshToken();
   if (!refreshToken) throw new ApiError("No refresh token", 401);
 
@@ -54,16 +82,18 @@ async function doRefresh(): Promise<string> {
       "X-Client-Type": "mobile",
     },
     body: JSON.stringify({ refreshToken }),
+    signal,
   });
 
   if (!res.ok) throw new ApiError("Refresh failed", 401);
 
   const body = await res.json();
+  if (signal.aborted) throw new ApiError("Request timed out", 408);
   const { accessToken, refreshToken: newRefresh } = body.data ?? body;
   if (!accessToken) throw new ApiError("No access token in refresh", 401);
 
   await setTokens(accessToken, newRefresh || refreshToken);
-  authProvider?.onRefreshed?.(accessToken);
+  if (!signal.aborted) authProvider?.onRefreshed?.(accessToken);
   return accessToken;
 }
 
@@ -76,29 +106,31 @@ type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   headers?: Record<string, string>;
+  credentials?: RequestCredentials;
+  signal?: AbortSignal;
   timeout?: number;
-  _retried?: boolean;
 };
 
-async function request<T>(
+function request<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const {
-    method = "GET",
-    body,
-    headers: extraHeaders = {},
-    timeout = 30000,
-    _retried = false,
-  } = options;
+  return withRequestDeadline(
+    (signal) => sendRequest<T>(path, options, signal),
+    options.signal,
+    options.timeout,
+  );
+}
 
-  const token = await getValidToken();
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-  try {
-    const response = await fetch(`${BASE}${path}`, {
+async function sendRequest<T>(
+  path: string,
+  options: RequestOptions,
+  signal: AbortSignal,
+): Promise<T> {
+  const { method = "GET", body, headers: extraHeaders, credentials } = options;
+  const send = (token: string | null) => {
+    if (signal.aborted) throw new ApiError("Request cancelled", 0);
+    return fetch(`${BASE}${path}`, {
       method,
       headers: {
         "Content-Type": "application/json",
@@ -107,24 +139,30 @@ async function request<T>(
         ...extraHeaders,
       },
       body: body ? JSON.stringify(body) : undefined,
-      signal: controller.signal,
+      credentials,
+      signal,
     });
+  };
 
-    clearTimeout(timeoutId);
-
-    if (response.status === 401 && !_retried && authProvider) {
+  try {
+    let response = await send(await getValidToken());
+    if (response.status === 401 && authProvider && !signal.aborted) {
       if (!refreshPromise) {
-        refreshPromise = doRefresh().finally(() => {
+        refreshPromise = withRequestDeadline(doRefresh).finally(() => {
           refreshPromise = null;
         });
       }
+      let refreshedToken: string;
       try {
-        await refreshPromise;
-        return request<T>(path, { ...options, _retried: true });
-      } catch {
+        refreshedToken = await refreshPromise;
+      } catch (error) {
+        if (signal.aborted || (error instanceof ApiError && error.status === 408)) {
+          throw error;
+        }
         authProvider.onRefreshFailed?.();
         throw new ApiError("Session expired", 401);
       }
+      response = await send(refreshedToken);
     }
 
     if (!response.ok) {
@@ -139,7 +177,6 @@ async function request<T>(
     const payload = await response.json();
     return (payload?.data ?? payload) as T;
   } catch (err: any) {
-    clearTimeout(timeoutId);
     if (err instanceof ApiError) throw err;
     if (err.name === "AbortError") throw new ApiError("Request timed out", 408);
     throw new ApiError(
@@ -150,8 +187,11 @@ async function request<T>(
 }
 
 export const api = {
-  get: <T>(path: string, headers?: Record<string, string>) =>
-    request<T>(path, { method: "GET", headers }),
+  get: <T>(
+    path: string,
+    headers?: Record<string, string>,
+    options?: Pick<RequestOptions, "signal" | "credentials">,
+  ) => request<T>(path, { method: "GET", headers, ...options }),
   post: <T>(path: string, body?: unknown, headers?: Record<string, string>) =>
     request<T>(path, { method: "POST", body, headers }),
   put: <T>(path: string, body?: unknown, headers?: Record<string, string>) =>
@@ -237,7 +277,9 @@ export const authApi = {
     ),
 
   lookup: (type: "account" | "phone" | "username", value: string) =>
-    api.get<any>(`/api/v1/auth/lookup?type=${type}&value=${encodeURIComponent(value)}`),
+    api.get<{ id: string; firstName: string; lastName: string; userName: string }>(
+      `/api/v1/auth/lookup?type=${type}&value=${encodeURIComponent(value)}`,
+    ),
 
   getProfile: () => api.get<any>("/api/v1/auth/me"),
 
@@ -266,9 +308,11 @@ export const authApi = {
 // ─── Wallet ─────────────────────────────────────────────────
 
 export const walletApi = {
-  getWallets: () =>
+  getWallets: (signal?: AbortSignal) =>
     api.get<{ wallets: any[]; totalBalance: number; splitConfig?: any }>(
       "/api/v1/wallets",
+      undefined,
+      { signal, credentials: "include" },
     ),
 
   internalTransfer: (data: {
@@ -291,6 +335,15 @@ export const walletApi = {
     reason: string;
     pin: string;
   }) => api.post("/api/v1/wallets/emergency-unlock/request", data),
+
+  getRecentP2pRecipients: () =>
+    api.get<{
+      recipientUserId: string;
+      recipientFirstName: string;
+      recipientLastName: string;
+      recipientUserName: string;
+      lastSentAt: string;
+    }[]>("/api/v1/wallets/recent-p2p-recipients"),
 };
 
 // ─── Transactions ───────────────────────────────────────────
@@ -344,10 +397,8 @@ export const goalsApi = {
 // ─── Notifications ──────────────────────────────────────────
 
 export const notificationsApi = {
-  list: (page: number) =>
-    api.get<{ notifications: any[]; hasMore: boolean }>(
-      `/api/v1/notifications?page=${page}`,
-    ),
+  list: (signal?: AbortSignal) =>
+    api.get<Notification[]>("/api/v1/notifications", undefined, { signal }),
 
   markRead: (id: string) =>
     api.patch(`/api/v1/notifications/${id}/read`),
@@ -379,11 +430,12 @@ export const transfersApi = {
   }) => api.post("/api/v1/transfers/bank", data),
 
   sendP2p: (data: {
-    recipientId: string;
+    receiverUserId: string;
     amount: number;
-    reason: string;
+    reasonId: string;
+    note?: string;
     pin: string;
-  }) => api.post("/api/v1/wallets/transfer", data),
+  }) => api.post<{ reference: string }>("/api/v1/wallets/transfer", data),
 };
 
 // ─── KYC ────────────────────────────────────────────────────

@@ -1,26 +1,27 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
-import { getApiUrl } from "../services/api";
+import { notificationsApi } from "../services/api";
+import type { Notification } from "@/types";
 
-const API_BASE = getApiUrl();
+export type { Notification } from "@/types";
 
-export interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  category: "GOAL" | "TRANSACTION" | "SECURITY" | "SYSTEM" | "PROMOTION";
-  isRead: boolean;
-  createdAt: string;
-}
+export const notificationListKey = (accessToken: string | null) => ["notifications", accessToken] as const;
 
-const fetchNotifications = async (token: string): Promise<Notification[]> => {
-  const res = await fetch(`${API_BASE}/api/v1/notifications`, {
-    headers: { Authorization: `Bearer ${token}` },
+const notificationListOptions = (accessToken: string | null) =>
+  queryOptions({
+    queryKey: notificationListKey(accessToken),
+    queryFn: ({ signal }) => notificationsApi.list(signal),
+    enabled: !!accessToken,
+    retry: false,
   });
-  if (!res.ok) throw new Error("Failed to fetch notifications");
-  const body = await res.json();
-  return body.data || [];
+
+const countUnread = (notifications: Notification[]) =>
+  notifications.filter((notification) => !notification.isRead).length;
+
+export const useUnreadNotificationCount = (accessToken: string | null) => {
+  const { data = 0 } = useQuery({ ...notificationListOptions(accessToken), select: countUnread });
+  return data;
 };
 
 export const useNotifications = () => {
@@ -28,51 +29,31 @@ export const useNotifications = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const query = useQuery({
-    queryKey: ["notifications", accessToken],
-    queryFn: () => fetchNotifications(accessToken!),
-    enabled: !!accessToken,
-  });
+  const options = notificationListOptions(accessToken);
+  const { queryKey } = options;
+  const query = useQuery(options);
 
   const markAsRead = useMutation({
-    mutationFn: async (id: string) => {
-      const res = await fetch(`${API_BASE}/api/v1/notifications/${id}/read`, {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!res.ok) throw new Error("Failed to mark as read");
-    },
+    mutationFn: notificationsApi.markRead,
     onMutate: async (id) => {
-      await queryClient.cancelQueries({ queryKey: ["notifications"] });
-      const prev = queryClient.getQueryData<Notification[]>([
-        "notifications",
-        accessToken,
-      ]);
-      if (prev) {
-        queryClient.setQueryData<Notification[]>(
-          ["notifications", accessToken],
-          prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
-        );
-      }
-      return { prev };
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData(queryKey);
+      queryClient.setQueryData(queryKey, (items) =>
+        items?.map((item) => item.id === id ? { ...item, isRead: true } : item),
+      );
+      return { previous, queryKey };
     },
     onError: (_err, _id, context) => {
-      if (context?.prev) {
-        queryClient.setQueryData(["notifications", accessToken], context.prev);
+      if (context?.previous) {
+        queryClient.setQueryData(context.queryKey, context.previous);
       }
     },
   });
 
   const markAllAsRead = useMutation({
-    mutationFn: async () => {
-      const res = await fetch(`${API_BASE}/api/v1/notifications/read-all`, {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!res.ok) throw new Error("Failed to mark all as read");
-    },
+    mutationFn: notificationsApi.markAllRead,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      void queryClient.invalidateQueries({ queryKey });
       toast("All marked as read", { type: "info" });
     },
     onError: (err: Error) => {
@@ -84,7 +65,7 @@ export const useNotifications = () => {
     notifications: query.data || [],
     loading: query.isLoading,
     refetch: query.refetch,
-    unreadCount: (query.data || []).filter((n) => !n.isRead).length,
+    unreadCount: countUnread(query.data ?? []),
     markAsRead: (id: string) => markAsRead.mutate(id),
     markAllAsRead: () => markAllAsRead.mutate(),
     markingAll: markAllAsRead.isPending,
