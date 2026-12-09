@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import { getAccessToken, getRefreshToken, setTokens } from "@/utils/secureStorage";
-import type { Notification, User } from "@/types";
+import type { Notification, Transaction, TransactionFilter, User } from "@/types";
 
 export function getApiUrl(): string {
   const raw = process.env.EXPO_PUBLIC_API_URL;
@@ -349,13 +349,13 @@ export const walletApi = {
 // ─── Transactions ───────────────────────────────────────────
 
 export const transactionsApi = {
-  list: (page: number, filter: string) => {
+  list: (page: number, filter: TransactionFilter, signal?: AbortSignal) => {
     const params = new URLSearchParams({ page: String(page) });
     if (filter !== "all") params.set("type", filter);
     return api.get<{
-      transactions: any[];
+      transactions: Transaction[];
       hasMore: boolean;
-    }>(`/api/v1/transactions?${params}`);
+    }>(`/api/v1/transactions?${params}`, undefined, { signal });
   },
 
   detail: (id: string) =>

@@ -66,6 +66,7 @@ export const BalanceCard = ({
               backgroundColor: "rgba(255,255,255,0.12)",
               alignItems: "center",
               justifyContent: "center",
+              
             }}
           >
             {hidden ? (

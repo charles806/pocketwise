@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { View, ScrollView } from "react-native";
+import { useRouter } from "expo-router";
 import { useWallet } from "@/hooks/useWallet";
 import { useAuth } from "@/context/AuthContext";
-import { WalletHeader } from "@/components/wallet/Header";
 import { BalanceCard } from "@/components/wallet/BalanceCard";
 import { WalletCards } from "@/components/wallet/WalletCard";
 import { RecentTransactions } from "@/components/wallet/RecentTransactions";
-import { SpendingOverview } from "@/components/wallet/SpendingOverview";
 import { EmergencyUnlockModal } from "@/components/wallet/EmergencyUnlockModal";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -15,6 +14,7 @@ import { getApiUrl } from "@/services/api";
 const API_BASE = getApiUrl();
 
 const Wallet = () => {
+  const router = useRouter();
   const { accessToken, isLoading: authLoading } = useAuth();
   const { data, isLoading, refetch } = useWallet(accessToken);
   const [splitConfig, setSplitConfig] = useState<any>(null);
@@ -35,7 +35,6 @@ const Wallet = () => {
   if (authLoading || !data) {
     return (
       <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
-        <WalletHeader />
         {authLoading || isLoading ? (
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 20 }}>
             <View style={{ height: 190, borderRadius: 28, backgroundColor: "#e2e8f0" }} />
@@ -55,19 +54,20 @@ const Wallet = () => {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
-      <WalletHeader />
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingTop: 4, paddingBottom: 48, gap: 22 }}
         showsVerticalScrollIndicator={false}
       >
-        <BalanceCard totalBalance={data.totalBalance ?? 0} />
+        <BalanceCard
+          totalBalance={data.totalBalance ?? 0}
+          onSend={() => router.push("/wallet/transfer")}
+        />
         <WalletCards
           wallets={data.wallets}
           splitConfig={splitConfig}
           onOpenEmergencyModal={() => setEmergencyModalVisible(true)}
         />
-        <SpendingOverview />
         <RecentTransactions />
       </ScrollView>
 

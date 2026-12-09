@@ -68,7 +68,9 @@ dev backend on a **development build** (Firebase native modules don't work in Ex
 - [ ] Balance card shows total balance (0 for new account is fine)
 - [ ] WalletCards render the 4 wallets with split percentages
 - [ ] RecentTransactions section renders (empty state ok)
-- [ ] Pull / navigate to Goals, Profile, Notifications tabs without crashes
+- [ ] On a phone, tap Home, History, and Goals in order. Only the active tab’s icon and label turn indigo, and the bar clears the home indicator.
+- [ ] Open Notifications from the header bell and Profile from the gear. Neither appears as a bottom tab. Return using Home, History, or Goals.
+- [ ] At widths of 768 or more, switch between the same destinations in the header; no bottom bar appears.
 
 ## 6. FCM token registration
 
@@ -81,7 +83,7 @@ dev backend on a **development build** (Firebase native modules don't work in Ex
 
 ## 7. Logout → Reopen
 
-- [ ] Profile tab → Log out
+- [ ] Header gear → Profile → Log out
 - [ ] `POST /auth/logout` fires **before** local state is cleared (network tab / server logs), then local tokens/pin state cleared
 - [ ] Lands on Login screen
 - [ ] Relaunch → still Login (session truly gone)

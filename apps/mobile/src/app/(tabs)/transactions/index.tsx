@@ -7,8 +7,6 @@ import {
   ChevronDown,
   Receipt,
 } from "lucide-react-native";
-import { StatusBar } from "expo-status-bar";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TransactionDetailModal } from "@/components/TransactionDetailModal";
 import { useTransactions } from "@/hooks/useTransactions";
 
@@ -234,7 +232,6 @@ const MonthGroupCard = ({
 };
 
 const Page = () => {
-  const insets = useSafeAreaInsets();
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
   const [expandedMonths, setExpandedMonths] = useState<Set<string>>(new Set());
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
@@ -282,13 +279,7 @@ const Page = () => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" />
-      <View
-        style={[
-          styles.pageHeader,
-          { height: insets.top + 73, paddingTop: insets.top },
-        ]}
-      >
+      <View style={styles.pageHeader}>
         <View style={styles.titleWrap}>
           <Text style={styles.title}>Transaction History</Text>
           <Text style={styles.subtitle}>
@@ -365,6 +356,7 @@ const styles = StyleSheet.create({
   },
 
   pageHeader: {
+    minHeight: 73,
     justifyContent: "center",
     paddingHorizontal: 20,
     backgroundColor: "#ffffff",

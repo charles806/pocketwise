@@ -1,139 +1,85 @@
-import React from "react";
-import { View, StyleSheet, Platform, useWindowDimensions } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Tabs } from "expo-router";
+import { PlatformPressable } from "expo-router/react-navigation";
+import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { breakpoints } from "@/constants/theme";
-import {
-  Wallet,
-  ArrowLeftRight,
-  Target,
-  Bell,
-  User,
-} from "lucide-react-native";
+import { WalletHeader } from "@/components/wallet/Header";
+import { dashboardTabs } from "@/constants/navigation";
+import { breakpoints, colors, spacing, typography } from "@/constants/theme";
 
-const ACTIVE_COLOR = "#7c3aed";
-const INACTIVE_COLOR = "#94a3b8";
+const standaloneScreens = ["profile/change-pin", "profile/forgot-pin"];
+const iconSize = 20;
+const labelLineHeight = 15;
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const contentHeight = iconSize + spacing.xs + Math.ceil(labelLineHeight * fontScale);
+  const barHeight = 1 + spacing.sm * 2 + contentHeight + insets.bottom;
 
   return (
     <Tabs
+      layout={({ state, children }) => (
+        <View style={styles.layout}>
+          <StatusBar style="dark" />
+          {!standaloneScreens.includes(state.routes[state.index].name) && <WalletHeader />}
+          {children}
+        </View>
+      )}
       screenOptions={{
         headerShown: false,
         lazy: false,
-        tabBarActiveTintColor: ACTIVE_COLOR,
-        tabBarInactiveTintColor: INACTIVE_COLOR,
-        tabBarStyle: {
-          borderTopWidth: 1,
-          borderTopColor: "#f1f5f9",
-          height: 75 + insets.bottom,
-          paddingBottom: insets.bottom + 8,
-          paddingTop: 10,
-          elevation: 0,
-          shadowOpacity: 0,
-        },
-        tabBarLabelStyle: {
-          fontFamily: "DMSans_600SemiBold",
-          fontSize: 10.5,
-          marginTop: 2,
-        },
-        ...Platform.select({
-          android: { tabBarItemStyle: { overflow: "hidden" } },
-        }),
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: "#6a7282",
+        tabBarLabelPosition: "below-icon",
+        tabBarAllowFontScaling: true,
+        tabBarIconStyle: styles.icon,
+        tabBarLabelStyle: styles.label,
+        tabBarStyle: width >= breakpoints.md ? styles.hidden : [styles.bar, { height: barHeight }],
+        tabBarButton: ({ style, ...props }) => (
+          <PlatformPressable {...props} style={[style, styles.button]} />
+        ),
       }}
     >
-      <Tabs.Screen
-        name="wallet/index"
-        options={{
-          title: "Home",
-          ...(width >= breakpoints.md && { tabBarStyle: { display: "none" } }),
-          tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-              <Wallet color={color} size={22} strokeWidth={focused ? 2.4 : 2} />
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="transactions/index"
-        options={{
-          title: "History",
-          tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-              <ArrowLeftRight
-                color={color}
-                size={22}
-                strokeWidth={focused ? 2.4 : 2}
-              />
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="goals/index"
-        options={{
-          title: "Goals",
-          tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-              <Target color={color} size={22} strokeWidth={focused ? 2.4 : 2} />
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="notifications/index"
-        options={{
-          title: "Notifications",
-          tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-              <Bell color={color} size={22} strokeWidth={focused ? 2.4 : 2} />
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile/index"
-        options={{
-          title: "Profile",
-          tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-              <User color={color} size={22} strokeWidth={focused ? 2.4 : 2} />
-            </View>
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="goals/create"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="profile/change-pin"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="profile/forgot-pin"
-        options={{
-          href: null,
-        }}
-      />
+      {dashboardTabs.map(({ route, label, icon: Icon }) => (
+        <Tabs.Screen
+          key={route}
+          name={`${route}/index`}
+          options={{
+            title: label,
+            tabBarAccessibilityLabel: label,
+            tabBarIcon: ({ color }) => <Icon color={color} size={iconSize} />,
+          }}
+        />
+      ))}
+      <Tabs.Screen name="notifications/index" options={{ href: null, title: "Notifications" }} />
+      <Tabs.Screen name="profile/index" options={{ href: null, title: "Profile" }} />
+      <Tabs.Screen name="goals/create" options={{ href: null }} />
+      <Tabs.Screen name="wallet/transfer" options={{ href: null, title: "Send Money" }} />
+      {standaloneScreens.map((name) => (
+        <Tabs.Screen key={name} name={name} options={{ href: null, tabBarStyle: styles.hidden }} />
+      ))}
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
-  iconWrap: {
-    width: 40,
-    height: 28,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
+  layout: { flex: 1 },
+  hidden: { display: "none" },
+  bar: {
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: "#e5e7eb",
+    elevation: 0,
+    shadowOpacity: 0,
   },
-  iconWrapActive: { backgroundColor: "#f5f3ff" },
+  button: { padding: 0, justifyContent: "center", gap: spacing.xs },
+  icon: { width: iconSize, height: iconSize },
+  label: {
+    fontFamily: typography.fontFamily,
+    fontWeight: "400",
+    fontSize: 10,
+    lineHeight: labelLineHeight,
+    includeFontPadding: false,
+  },
 });
