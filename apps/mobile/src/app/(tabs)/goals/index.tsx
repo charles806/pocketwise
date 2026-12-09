@@ -8,8 +8,6 @@ import {
   Pressable,
   StyleSheet,
 } from "react-native";
-import { StatusBar } from "expo-status-bar";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import {
   Target,
@@ -217,7 +215,6 @@ function GoalCard({
 }
 
 const Page = () => {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { goals, unallocatedSavings, loading, refetch } = useGoals();
   const contributeMutation = useContributeToGoal();
@@ -238,8 +235,7 @@ const Page = () => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" />
-      <View style={[styles.pageHeader, { height: insets.top + 73, paddingTop: insets.top }]}>
+      <View style={styles.pageHeader}>
         <View style={styles.titleWrap}>
           <Text style={styles.pageTitle}>Savings Goals</Text>
           <Text style={styles.pageSubtitle}>Track what you’re saving toward</Text>
@@ -402,6 +398,7 @@ export default Page;
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#f8fafc" },
   pageHeader: {
+    minHeight: 73,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",

@@ -7,8 +7,6 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from "react-native";
-import { StatusBar } from "expo-status-bar";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Bell, Target, ArrowLeftRight, Loader } from "lucide-react-native";
 import { useNotifications, Notification } from "@/hooks/useNotifications";
 
@@ -95,7 +93,6 @@ const SkeletonRow = () => (
 );
 
 const Page = () => {
-  const insets = useSafeAreaInsets();
   const {
     notifications,
     loading,
@@ -110,10 +107,7 @@ const Page = () => {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
-      <StatusBar style="dark" />
-      <View
-        style={[styles.pageHeader, { height: insets.top + 73, paddingTop: insets.top }]}
-      >
+      <View style={styles.pageHeader}>
         <View style={styles.titleWrap}>
           <Text style={styles.pageTitle}>
             Notifications
@@ -310,6 +304,7 @@ const styles = StyleSheet.create({
   emptyTitle: { fontFamily: "PlusJakartaSans_700Bold", fontSize: 16, lineHeight: 21, color: "#0f172a" },
   emptySubtitle: { fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 19, color: "#94a3b8", textAlign: "center", maxWidth: 280, marginTop: 5 },
   pageHeader: {
+    minHeight: 73,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",

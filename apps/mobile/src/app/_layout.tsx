@@ -3,7 +3,6 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import Toast from "react-native-toast-message";
 import { Text, TextInput, View } from "react-native";
-import { useEffect } from "react";
 import { useFonts } from "expo-font";
 import {
   DMSans_400Regular,

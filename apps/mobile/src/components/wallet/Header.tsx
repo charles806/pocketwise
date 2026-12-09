@@ -1,19 +1,13 @@
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { usePathname, useRouter } from "expo-router";
-import { Bell, History, House, Settings, Target } from "lucide-react-native";
+import { Bell, Settings } from "lucide-react-native";
 import { Avatar } from "@/components/ui/Avatar";
+import { dashboardTabs } from "@/constants/navigation";
 import { breakpoints, colors, typography } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { useUnreadNotificationCount } from "@/hooks/useNotifications";
 import { greeting } from "@/utils/format";
-
-const destinations = [
-  { label: "Home", path: "/wallet", icon: House },
-  { label: "History", path: "/transactions", icon: History },
-  { label: "Goals", path: "/goals", icon: Target },
-] as const;
 
 const iconColor = "#4a5565";
 
@@ -28,7 +22,6 @@ export const WalletHeader = () => {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
-      <StatusBar style="dark" />
       <View style={[styles.header, roomy && styles.roomyHeader]}>
         <View style={[styles.identity, roomy && styles.roomyIdentity]}>
           <Avatar uri={user?.profilePicture} firstName={user?.firstName} size={roomy ? 44 : 36} />
@@ -42,7 +35,8 @@ export const WalletHeader = () => {
 
         {width >= breakpoints.md && (
           <View style={[styles.nav, showNavLabels && styles.labeledNav]}>
-            {destinations.map(({ label, path, icon: Icon }) => {
+            {dashboardTabs.map(({ label, route, icon: Icon }) => {
+              const path = `/${route}` as const;
               const selected = pathname === path;
               return (
                 <Pressable

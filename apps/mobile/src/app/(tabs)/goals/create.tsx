@@ -9,13 +9,11 @@ import {
   ActivityIndicator,
   Switch,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { useCreateGoal } from "@/hooks/useGoals";
 
 const Page = () => {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const createGoal = useCreateGoal();
 
@@ -79,9 +77,7 @@ const Page = () => {
   };
 
   return (
-    <View
-      style={{ flex: 1, backgroundColor: "#f8fafc", paddingTop: insets.top }}
-    >
+    <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         <TouchableOpacity
           onPress={() => router.back()}

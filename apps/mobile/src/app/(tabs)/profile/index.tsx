@@ -11,8 +11,6 @@ import {
   Pressable,
   StyleSheet,
 } from "react-native";
-import { StatusBar } from "expo-status-bar";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import {
   Camera,
@@ -46,7 +44,6 @@ const WALLET_LABELS: Record<string, string> = {
 };
 
 const Page = () => {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user, logout } = useAuth();
   const {
@@ -154,13 +151,11 @@ const Page = () => {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#f8fafc" }}>
-      <StatusBar style="dark" />
       <View
         style={{
           justifyContent: "center",
           paddingHorizontal: 20,
-          paddingTop: insets.top,
-          height: insets.top + 73,
+          minHeight: 73,
           backgroundColor: "#ffffff",
           borderBottomWidth: 1,
           borderBottomColor: "#e2e8f0",
