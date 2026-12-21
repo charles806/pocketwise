@@ -1,4 +1,4 @@
-import React, { type ReactNode, type Ref } from "react";
+import React, { type ComponentRef, type ReactNode, type Ref } from "react";
 import {
   View,
   Text,
@@ -14,7 +14,7 @@ interface FormFieldProps extends TextInputProps {
   hint?: string;
   left?: ReactNode;
   right?: ReactNode;
-  inputRef?: Ref<TextInput>;
+  inputRef?: Ref<ComponentRef<typeof TextInput>>;
   containerStyle?: object;
 }
 

@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, type ComponentRef } from "react";
 import {
   View,
   Text,
@@ -15,7 +15,7 @@ interface OTPInputProps extends Omit<TextInputProps, "onChangeText"> {
   error?: string;
 }
 
-export const OTPInput = forwardRef<TextInput, OTPInputProps>(
+export const OTPInput = forwardRef<ComponentRef<typeof TextInput>, OTPInputProps>(
   ({ length = 6, error, onChangeText, value, ...rest }, ref) => {
     const filled = value?.length || 0;
     const digits = (value || "").split("");

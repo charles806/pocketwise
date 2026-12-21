@@ -48,7 +48,7 @@ export default function TabsLayout() {
           options={{
             title: label,
             tabBarAccessibilityLabel: label,
-            tabBarIcon: ({ color }) => <Icon color={color} size={iconSize} />,
+            tabBarIcon: ({ color }) => <Icon color={(color ?? "#6a7282") as string} size={iconSize} />,
           }}
         />
       ))}

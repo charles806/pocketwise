@@ -33,13 +33,16 @@ module.exports = {
     '^../constants/transfer-reasons.js$': '<rootDir>/src/constants/transfer-reasons.ts',
     '^../lib/sentry.js$': '<rootDir>/src/lib/sentry.ts',
     '^../helper/wallet-helpers.js$': '<rootDir>/src/helper/wallet-helpers.ts',
+    '^../services/saving-goal.service.js$': '<rootDir>/src/services/saving-goal.service.ts',
     '^../lib/baas.js$': '<rootDir>/src/lib/baas.ts',
     '^../utils/verification.js$': '<rootDir>/src/utils/verification.ts',
     '^../utils/tier-limits.js$': '<rootDir>/src/utils/tier-limits.ts',
+    '^../utils/goal.utils.js$': '<rootDir>/src/utils/goal.utils.ts',
     // Map same-directory imports in wallet.service.ts
     '^./p2p-recipient.service.js$': '<rootDir>/src/services/p2p-recipient.service.ts',
     '^./emergency-unlock.service.js$': '<rootDir>/src/services/emergency-unlock.service.ts',
     '^./bank-recipient.service.js$': '<rootDir>/src/services/bank-recipient.service.ts',
+    '^./wallet.service.js$': '<rootDir>/src/services/wallet.service.ts',
     // Map relative imports from tests
     '^../src/utils/(.*)$': '<rootDir>/src/utils/$1',
     '^../src/services/(.*)$': '<rootDir>/src/services/$1',

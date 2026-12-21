@@ -43,7 +43,7 @@ export function configureAuth(provider: AuthProvider) {
   authProvider = provider;
 }
 
-function withRequestDeadline<T>(
+async function withRequestDeadline<T>(
   run: (signal: AbortSignal) => Promise<T>,
   callerSignal?: AbortSignal,
   timeout = 30_000,
@@ -53,22 +53,23 @@ function withRequestDeadline<T>(
   const timer = setTimeout(abort, timeout);
   callerSignal?.addEventListener("abort", abort);
 
-  return new Promise<T>((resolve, reject) => {
-    controller.signal.onabort = () => reject(
-      callerSignal?.aborted
-        ? new ApiError("Request cancelled", 0)
-        : new ApiError("Request timed out", 408),
-    );
-    if (callerSignal?.aborted) {
-      abort();
-      return;
-    }
-    run(controller.signal).then(resolve, reject);
-  }).finally(() => {
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      controller.signal.onabort = () => reject(
+        callerSignal?.aborted
+          ? new ApiError("Request cancelled", 0)
+          : new ApiError("Request timed out", 408));
+      if (callerSignal?.aborted) {
+        abort();
+        return;
+      }
+      run(controller.signal).then(resolve, reject);
+    });
+  } finally {
     clearTimeout(timer);
     callerSignal?.removeEventListener("abort", abort);
     controller.signal.onabort = null;
-  });
+  }
 }
 
 async function doRefresh(signal: AbortSignal): Promise<string> {

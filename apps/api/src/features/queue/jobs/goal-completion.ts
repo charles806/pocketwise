@@ -11,12 +11,8 @@ import {
 
 const RUN_PATH = "/api/internal/jobs/goal-completion/run";
 
-const SKIPPABLE_ERRORS = ["Goal not found", "Save wallet not found"];
+const SKIPPABLE_ERRORS = ["Goal not found"];
 
-/**
- * Dispatcher — called on a recurring sweep. Enqueues one "complete this goal"
- * message per expired, still-active goal.
- */
 export async function dispatchGoalCompletion(
   _req: Request,
   res: Response,
@@ -27,6 +23,7 @@ export async function dispatchGoalCompletion(
         isCompleted: false,
         status: "ACTIVE",
         deletedAt: null,
+        completionAttemptedAt: null,
         deadline: { lte: new Date() },
       },
       select: { id: true, userId: true },
@@ -50,17 +47,11 @@ export async function dispatchGoalCompletion(
   }
 }
 
-/**
- * Handler — completes a single expired goal. Idempotent: if the goal was
- * already completed (or disappeared) between dispatch and run, it reports
- * success so QStash does not retry.
- */
 export async function runGoalCompletion(
   req: Request,
   res: Response,
 ): Promise<void> {
   try {
-    // Parse raw body (express.raw() is used for QStash signature verification)
     const body = Buffer.isBuffer(req.body) ? JSON.parse(req.body.toString()) : req.body;
     const { goalId, userId } = body as {
       goalId?: string;
@@ -71,17 +62,17 @@ export async function runGoalCompletion(
       return;
     }
 
-    await savingsGoalService.completeGoal(goalId, userId);
+    await savingsGoalService.completeGoal(goalId, userId, {
+      automatic: true,
+    });
     sendSuccess(res, "Goal completed", { goalId }, 200);
   } catch (error) {
-    // const message = (error as Error).message ?? "";
-    // if (SKIPPABLE_ERRORS.some((prefix) => message.includes(prefix))) {
-    //   sendSuccess(res, "Goal no longer eligible, skipped", {}, 200);
-    //   return;
-    // }
-    // sendError(res, "Failed to complete goal", 500, error);
     console.error("[Goal Completion] Actual error:", error);
     const message = (error as Error).message ?? "";
-    console.error(message)
+    if (SKIPPABLE_ERRORS.some((prefix) => message.includes(prefix))) {
+      sendSuccess(res, "Goal no longer eligible, skipped", {}, 200);
+      return;
+    }
+    sendError(res, "Failed to complete goal", 500, error);
   }
 }
