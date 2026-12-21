@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, type ComponentRef } from "react";
 import { View, Text, TextInput, StyleSheet, type TextInputProps } from "react-native";
 import { colors, typography } from "@/constants/theme";
 
@@ -8,7 +8,7 @@ interface PinInputProps extends Omit<TextInputProps, "onChangeText"> {
   onChangeText?: (pin: string) => void;
 }
 
-export const PinInput = forwardRef<TextInput, PinInputProps>(
+export const PinInput = forwardRef<ComponentRef<typeof TextInput>, PinInputProps>(
   ({ length = 4, error, onChangeText, value, ...rest }, ref) => {
     const filled = value?.length || 0;
     return (

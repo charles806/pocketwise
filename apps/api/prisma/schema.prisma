@@ -137,6 +137,7 @@ model SavingsGoal {
   deletedAt         DateTime?          @map("deleted_at")
   status            String             @default("ACTIVE")
   autoContributions AutoContribution[]
+  completionAttemptedAt DateTime? @map("completion_attempted_at")
   user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("savings_goals")

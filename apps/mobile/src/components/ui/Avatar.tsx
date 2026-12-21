@@ -26,7 +26,8 @@ export function Avatar({ uri, firstName, lastName, size = 40 }: AvatarProps) {
           source={uri}
           recyclingKey={uri}
           contentFit="cover"
-          style={styles.image}
+          // Interim type workaround: percentage sizing works here, but expo-image no longer accepts it in its style type. Type this properly later.
+          style={styles.image as any}
           onError={() => setFailedUri(uri)}
         />
       ) : (

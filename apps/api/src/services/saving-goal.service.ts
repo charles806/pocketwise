@@ -9,9 +9,9 @@ import type {
   CreateSavingsGoalInput,
   UpdateSavingsGoalInput,
 } from "../validators/savings-goal.validator.js";
-import { internalWalletTransferService } from "./wallet.service.js";
+import { transferWalletsInTransaction } from "./wallet.service.js";
 import { cache, CACHE_KEYS, TTL } from "../lib/cache.js";
-import { walletHelper } from "../helper/wallet-helpers.js";
+
 
 export const savingsGoalService = {
   async createSavingsGoal(userId: string, data: CreateSavingsGoalInput) {
@@ -153,71 +153,88 @@ export const savingsGoalService = {
     return softDelete;
   },
 
-  async completeGoal(goalId: string, userId: string) {
-    const getGoal = await prisma.savingsGoal.findFirst({
-      where: {
-        userId: userId,
-        id: goalId,
-        isCompleted: false,
-        status: "ACTIVE",
-        deletedAt: null,
-      },
-    });
+  async completeGoal(
+    goalId: string,
+    userId: string,
+    options?: { automatic?: boolean },
+  ) {
+    const result = await prisma.$transaction(async (tx) => {
+      // Prevent concurrent completion attempts.
+      await tx.$queryRaw`
+      SELECT id FROM savings_goals
+      WHERE id = ${goalId}::uuid
+        AND user_id = ${userId}::uuid
+      FOR UPDATE
+    `;
 
-    const getSaveWalletBalance = await prisma.wallet.findUnique({
-      where: {
-        userId_type: {
-          userId: userId,
-          type: "savings",
+      const goal = await tx.savingsGoal.findFirst({
+        where: {
+          id: goalId,
+          userId,
+          isCompleted: false,
+          status: "ACTIVE",
+          deletedAt: null,
         },
-      },
-    });
-
-    if (!getGoal) throw new Error("Goal not found");
-    if (!getSaveWalletBalance) throw new Error("Save wallet not found");
-
-    const progressPercent =
-      (getGoal.currentAmount.toNumber() / getGoal.targetAmount.toNumber()) *
-      100;
-
-    if (progressPercent < 80) {
-      const error = new Error(
-        `You need at least 80% of your goal saved to complete it. You're at ${Math.floor(progressPercent)}%.`,
-      ) as any;
-      error.statusCode = 400;
-      throw error;
-    }
-
-    if (getGoal.currentAmount.toNumber() > 0) {
-      await internalWalletTransferService.internalWalletTransfer({
-        userId: userId,
-        fromType: "savings",
-        toType: "spend",
-        amount: getGoal.currentAmount.toNumber(),
-        type: "goal_completion",
-        skipAllocationGuard: true,
       });
-    }
 
-    const completedGoal = await prisma.savingsGoal.update({
-      where: {
-        id: goalId,
-      },
-      data: {
-        isCompleted: true,
-        status: "COMPLETED",
-        completedAt: new Date(),
-      },
+      if (!goal) throw new Error("Goal not found");
+
+      const amount = goal.currentAmount.toNumber();
+      const progress =
+        (amount / goal.targetAmount.toNumber()) * 100;
+
+      if (progress < 80) {
+        if (options?.automatic) {
+          const updated = await tx.savingsGoal.update({
+            where: { id: goalId },
+            data: { completionAttemptedAt: new Date() },
+          });
+
+          return { goal: updated, completed: false, amount };
+        }
+
+        throw Object.assign(
+          new Error(
+            `You need at least 80% of your goal saved to complete it. You're at ${Math.floor(progress)}%.`,
+          ),
+          { statusCode: 400 },
+        );
+      }
+
+      if (amount > 0) {
+        await transferWalletsInTransaction(tx, {
+          userId,
+          fromType: "savings",
+          toType: "spend",
+          amount,
+          type: "goal_completion",
+          skipAllocationGuard: true,
+        });
+      }
+
+      const completed = await tx.savingsGoal.update({
+        where: { id: goalId },
+        data: {
+          isCompleted: true,
+          status: "COMPLETED",
+          completedAt: new Date(),
+        },
+      });
+
+      return { goal: completed, completed: true, amount };
     });
-
-    notificationService.notifyGoalCompleted(
-      userId,
-      getGoal.title,
-      getGoal.currentAmount.toNumber(),
-    );
 
     await cache.del(CACHE_KEYS.savingsGoals(userId));
-    return completedGoal;
+
+    if (result.completed) {
+      notificationService.notifyGoalCompleted(
+        userId,
+        result.goal.title,
+        result.amount,
+      );
+    }
+
+    return result.goal;
   },
 
   async contributeToGoal(

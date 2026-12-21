@@ -1,7 +1,5 @@
 import { Stack } from "expo-router";
 
 export default function OnboardingLayout() {
-  return (
-    <Stack screenOptions={{ headerShown: false }} initialRouteName="index" />
-  );
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

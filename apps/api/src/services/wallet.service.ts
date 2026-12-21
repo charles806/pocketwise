@@ -1,4 +1,4 @@
-import type { TransactionType, WalletType } from "@prisma/client";
+import { Prisma, type TransactionType, type WalletType } from "@prisma/client";
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
 import { notificationService } from "../features/notifications/notification.service.js";
@@ -205,6 +205,84 @@ const transferService = {
     });
   },
 };
+
+export async function transferWalletsInTransaction(
+  tx: Prisma.TransactionClient,
+  data: internalWalletTransferInterface,
+) {
+  const { userId, fromType, toType, amount, type, reason } = data;
+
+  if (!amount || !Number.isFinite(amount) || amount <= 0) {
+    throw new Error("Transfer amount must be greater than zero");
+  }
+
+  await tx.$queryRaw`
+    SELECT id FROM wallets
+    WHERE user_id = ${userId}::uuid
+      AND type IN (${fromType}, ${toType})
+    FOR UPDATE
+  `;
+
+  const wallets = await tx.wallet.findMany({
+    where: { userId, type: { in: [fromType, toType] } },
+  });
+
+  const fromWallet = wallets.find((w) => w.type === fromType);
+  const toWallet = wallets.find((w) => w.type === toType);
+
+  if (!fromWallet) throw new Error(`${fromType} wallet not found`);
+  if (!toWallet) throw new Error(`${toType} wallet not found`);
+
+  if (fromWallet.balance.toNumber() < amount) {
+    throw new Error("Insufficient funds");
+  }
+
+  if (fromType === "savings" && !data.skipAllocationGuard) {
+    const unallocated = await walletHelper.getUnallocatedSavings(userId, tx);
+    if (amount > unallocated) throw new Error("Insufficient unallocated savings");
+  }
+
+  const reference = crypto.randomUUID();
+
+  const debit = await tx.wallet.update({
+    where: { id: fromWallet.id },
+    data: { balance: { decrement: amount } },
+  });
+
+  const credit = await tx.wallet.update({
+    where: { id: toWallet.id },
+    data: { balance: { increment: amount } },
+  });
+
+  await tx.transaction.createMany({
+    data: [
+      {
+        userId,
+        walletId: debit.id,
+        type,
+        amount: -amount,
+        status: "success",
+        reference,
+        senderWalletId: debit.id,
+        receiverWalletId: credit.id,
+        reason: reason ?? null,
+      },
+      {
+        userId,
+        walletId: credit.id,
+        type,
+        amount,
+        status: "success",
+        reference: `${reference}-rx`,
+        senderWalletId: debit.id,
+        receiverWalletId: credit.id,
+        reason: reason ?? null,
+      },
+    ],
+  });
+
+  return { reference };
+}
 
 const internalWalletTransferService = {
   async internalWalletTransfer(data: internalWalletTransferInterface) {
@@ -596,7 +674,7 @@ export const bookTransferService = {
         recipientLastName: receiver.lastName,
         recipientUserName: receiver.userName,
       })
-      .catch(() => {});
+      .catch(() => { });
 
     cache.del(CACHE_KEYS.userWallets(userId));
 
