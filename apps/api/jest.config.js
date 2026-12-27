@@ -34,6 +34,8 @@ module.exports = {
     '^../lib/sentry.js$': '<rootDir>/src/lib/sentry.ts',
     '^../helper/wallet-helpers.js$': '<rootDir>/src/helper/wallet-helpers.ts',
     '^../services/saving-goal.service.js$': '<rootDir>/src/services/saving-goal.service.ts',
+    '^../features/queue/jobs/goal-completion-notify.js$': '<rootDir>/src/features/queue/jobs/goal-completion-notify.ts',
+    '^../utils/logger.js$': '<rootDir>/src/utils/logger.ts',
     '^../lib/baas.js$': '<rootDir>/src/lib/baas.ts',
     '^../utils/verification.js$': '<rootDir>/src/utils/verification.ts',
     '^../utils/tier-limits.js$': '<rootDir>/src/utils/tier-limits.ts',

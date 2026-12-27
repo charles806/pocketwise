@@ -95,8 +95,6 @@ interface NotificationInterface {
 export const notificationService = {
   async sendNotification(data: NotificationInterface) {
     const { userId, title, message, category, emailHtml, subject } = data;
-    const maxRetries = 3;
-    const baseDelay = 1000; // 1s, 2s, 4s
 
     let user: { email: string; firstName: string | null } | null = null;
 
@@ -141,40 +139,31 @@ export const notificationService = {
       // Continue to try sending email even if DB write fails
     }
 
-    // Send email with retry logic
+    // Send email once. Retry policy lives with the caller/queue, not here, so
+    // retries are not multiplied across layers.
     let emailSent = false;
     let lastError: Error | null = null;
 
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      try {
-        await sendSavingsNotificationEmail(user.email, subject, emailHtml);
-        emailSent = true;
-        break;
-      } catch (error) {
-        lastError = error as Error;
-        const isLastAttempt = attempt === maxRetries;
+    try {
+      await sendSavingsNotificationEmail(user.email, subject, emailHtml);
+      emailSent = true;
+    } catch (error) {
+      lastError = error as Error;
 
-        console.error(
-          `[Notification] Email send attempt ${attempt}/${maxRetries} failed for user ${userId}:`,
-          error,
-        );
+      console.error(
+        `[Notification] Email send failed for user ${userId}:`,
+        error,
+      );
 
-        Sentry.captureException(error, {
-          level: isLastAttempt ? "error" : "warning",
-          tags: {
-            component: "notification",
-            action: "send_email",
-            attempt: String(attempt),
-            category,
-          },
-          extra: { userId, email: user.email, subject, title, attempt },
-        });
-
-        if (!isLastAttempt) {
-          const delay = baseDelay * Math.pow(2, attempt - 1);
-          await new Promise((resolve) => setTimeout(resolve, delay));
-        }
-      }
+      Sentry.captureException(error, {
+        level: "error",
+        tags: {
+          component: "notification",
+          action: "send_email",
+          category,
+        },
+        extra: { userId, email: user.email, subject, title },
+      });
     }
 
     // Invalidate cache regardless of email result
@@ -187,7 +176,7 @@ export const notificationService = {
     // Log final result
     if (!emailSent && lastError) {
       console.error(
-        `[Notification] All ${maxRetries} email attempts failed for user ${userId}:`,
+        `[Notification] Email send failed for user ${userId}:`,
         lastError,
       );
     } else if (emailSent) {
