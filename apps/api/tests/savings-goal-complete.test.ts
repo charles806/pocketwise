@@ -27,11 +27,17 @@ jest.mock('../features/notifications/notification.service.js', () => ({
   },
 }));
 
+jest.mock('../features/queue/jobs/goal-completion-notify.js', () => ({
+  publishGoalCompletionNotification: jest.fn().mockResolvedValue(undefined),
+}));
+
 jest.mock('../src/services/wallet.service.ts', () => ({
   transferWalletsInTransaction: jest.fn(),
 }));
 
 import { transferWalletsInTransaction } from '../src/services/wallet.service.ts';
+import { publishGoalCompletionNotification } from '../features/queue/jobs/goal-completion-notify.js';
+import { notificationService } from '../features/notifications/notification.service.js';
 
 const mockTx = testMockPrisma;
 const goalUnder = (current: number, target: number, extra: any = {}) => ({
@@ -56,7 +62,8 @@ describe('savingsGoalService.completeGoal', () => {
       expect.objectContaining({ where: { id: 'g1' }, data: expect.objectContaining({ completionAttemptedAt: expect.any(Date) }) })
     );
     expect(transferWalletsInTransaction).not.toHaveBeenCalled();
-    const { notificationService } = require('../features/notifications/notification.service.js'); expect(notificationService.notifyGoalCompleted).not.toHaveBeenCalled();
+    expect(notificationService.notifyGoalCompleted).not.toHaveBeenCalled();
+    expect(publishGoalCompletionNotification).not.toHaveBeenCalled();
   });
 
   it('manual below 80%: rejects with 400, no transfer', async () => {
@@ -65,7 +72,7 @@ describe('savingsGoalService.completeGoal', () => {
     expect(transferWalletsInTransaction).not.toHaveBeenCalled();
   });
 
-  it('goal at/above 80%: transfers to Spend, completes goal, invalidates cache, notifies', async () => {
+  it('goal at/above 80%: transfers to Spend, completes goal, invalidates cache, enqueues notification', async () => {
     mockTx.savingsGoal.findFirst.mockResolvedValue(goalUnder(80, 100));
     mockTx.savingsGoal.update.mockImplementation(async (args: any) => ({
       id: 'g1', title: 't', ...args.data,
@@ -82,8 +89,26 @@ describe('savingsGoalService.completeGoal', () => {
     );
     const { cache } = require('../lib/cache.js');
     expect(cache.del).toHaveBeenCalledWith(expect.stringContaining('sg:u1'));
-    const { notificationService } = require('../features/notifications/notification.service.js');
-    expect(notificationService.notifyGoalCompleted).toHaveBeenCalledWith('u1', 't', 80);
+    expect(notificationService.notifyGoalCompleted).not.toHaveBeenCalled();
+    expect(publishGoalCompletionNotification).toHaveBeenCalledWith({
+      goalId: 'g1',
+      userId: 'u1',
+      goalTitle: 't',
+      amount: 80,
+    });
+  });
+
+  it('notification enqueue failure is logged, not thrown: goal still returns completed', async () => {
+    mockTx.savingsGoal.findFirst.mockResolvedValue(goalUnder(80, 100));
+    mockTx.savingsGoal.update.mockImplementation(async (args: any) => ({
+      id: 'g1', title: 't', ...args.data,
+    }));
+    (transferWalletsInTransaction as jest.Mock).mockResolvedValue({ id: 't1' });
+    (publishGoalCompletionNotification as jest.Mock).mockRejectedValueOnce(new Error('qstash down'));
+
+    const res = await savingsGoalService.completeGoal('g1', 'u1');
+    expect(res).toBeDefined();
+    expect(publishGoalCompletionNotification).toHaveBeenCalled();
   });
 
   it('zero-balance goal: no wallet transfer', async () => {
@@ -104,17 +129,17 @@ describe('savingsGoalService.completeGoal', () => {
     (transferWalletsInTransaction as jest.Mock).mockRejectedValue(new Error('wallet fail'));
     await expect(savingsGoalService.completeGoal('g1', 'u1')).rejects.toThrow('wallet fail');
     expect(mockTx.savingsGoal.update).not.toHaveBeenCalled();
-    const { notificationService } = require('../features/notifications/notification.service.js');
     expect(notificationService.notifyGoalCompleted).not.toHaveBeenCalled();
+    expect(publishGoalCompletionNotification).not.toHaveBeenCalled();
   });
-});
+
   it('transaction failure in goal update after transfer: rolls back, no notification', async () => {
     mockTx.savingsGoal.findFirst.mockResolvedValue(goalUnder(80, 100));
     (transferWalletsInTransaction as jest.Mock).mockResolvedValue({ id: 't1' });
     mockTx.savingsGoal.update.mockRejectedValue(new Error('update fail'));
     await expect(savingsGoalService.completeGoal('g1', 'u1')).rejects.toThrow('update fail');
-    const { notificationService } = require('../features/notifications/notification.service.js');
     expect(notificationService.notifyGoalCompleted).not.toHaveBeenCalled();
+    expect(publishGoalCompletionNotification).not.toHaveBeenCalled();
   });
 
   it('concurrent duplicate completion: only one transfer, goal not completed twice', async () => {
@@ -135,3 +160,4 @@ describe('savingsGoalService.completeGoal', () => {
     // Transfer only once
     expect(transferWalletsInTransaction).toHaveBeenCalled();
   });
+});

@@ -1,4 +1,4 @@
-import nodemailer, { type Transporter, type TransportOptions, type VerifyCallback } from "nodemailer";
+import nodemailer, { type Transporter, type TransportOptions } from "nodemailer";
 import { Sentry } from "./sentry.js";
 
 interface SMTPConfig {
@@ -14,6 +14,9 @@ interface SMTPConfig {
   maxMessages?: number;
   rateDelta?: number;
   rateLimit?: number;
+  connectionTimeout?: number;
+  greetingTimeout?: number;
+  socketTimeout?: number;
   // Token bucket rate limiter settings (optional)
   rateLimiter?: {
     tokensPerInterval: number;
@@ -99,11 +102,12 @@ class SMTPClient {
 
   constructor(config: SMTPConfig) {
     this.config = {
-      pool: true,
-      maxConnections: 5,
-      maxMessages: 100,
-      rateDelta: 1000,
-      rateLimit: 5,
+      // Short-lived serverless invocations: a fresh connection per send is
+      // cheaper than a pooled singleton that is never closed.
+      pool: false,
+      connectionTimeout: 8000,
+      greetingTimeout: 5000,
+      socketTimeout: 10000,
       ...config,
     };
 
@@ -125,48 +129,15 @@ class SMTPClient {
       secure: this.config.secure,
       auth: this.config.auth,
       pool: this.config.pool,
-      maxConnections: this.config.maxConnections,
-      maxMessages: this.config.maxMessages,
-      rateDelta: this.config.rateDelta,
-      rateLimit: this.config.rateLimit,
+      connectionTimeout: this.config.connectionTimeout,
+      greetingTimeout: this.config.greetingTimeout,
+      socketTimeout: this.config.socketTimeout,
     } as TransportOptions);
-
-    this.transporter.verify((error) => {
-      if (error) {
-        console.error("[SMTP] Connection verification failed:", error);
-        Sentry.captureException(error, {
-          tags: { component: "smtp", action: "verify" },
-          extra: { host: this.config.host, port: this.config.port },
-        });
-      } else {
-        console.log(`[SMTP] Connected to ${this.config.host}:${this.config.port}`);
-      }
-    });
 
     this.initialized = true;
   }
 
-  private isRetryableError(error: Error & { code?: string; responseCode?: number }): boolean {
-    // Network errors
-    if (["ECONNREFUSED", "ETIMEDOUT", "ENOTFOUND", "ENETUNREACH", "EAI_AGAIN"].includes(error.code || "")) {
-      return true;
-    }
-
-    // SMTP transient error codes
-    const transientCodes = [421, 450, 451, 452];
-    if (error.responseCode && transientCodes.includes(error.responseCode)) {
-      return true;
-    }
-
-    // Nodemailer specific transient errors
-    if (error.message.includes("timeout") || error.message.includes("socket")) {
-      return true;
-    }
-
-    return false;
-  }
-
-  async send(payload: EmailPayload, retries = 3): Promise<SendResult> {
+  async send(payload: EmailPayload): Promise<SendResult> {
     this.initialize();
 
     if (!this.transporter) {
@@ -185,55 +156,43 @@ class SMTPClient {
       from: payload.from,
     };
 
-    for (let attempt = 1; attempt <= retries; attempt++) {
-      try {
-        const info = await this.transporter.sendMail({
-          from: payload.from,
-          to: toArray.join(", "),
-          subject: payload.subject,
-          html: payload.html,
-          text: payload.text,
-          replyTo: payload.replyTo,
-          cc: payload.cc ? (Array.isArray(payload.cc) ? payload.cc.join(", ") : payload.cc) : undefined,
-          bcc: payload.bcc ? (Array.isArray(payload.bcc) ? payload.bcc.join(", ") : payload.bcc) : undefined,
-          attachments: payload.attachments,
-        });
+    try {
+      const info = await this.transporter.sendMail({
+        from: payload.from,
+        to: toArray.join(", "),
+        subject: payload.subject,
+        html: payload.html,
+        text: payload.text,
+        replyTo: payload.replyTo,
+        cc: payload.cc ? (Array.isArray(payload.cc) ? payload.cc.join(", ") : payload.cc) : undefined,
+        bcc: payload.bcc ? (Array.isArray(payload.bcc) ? payload.bcc.join(", ") : payload.bcc) : undefined,
+        attachments: payload.attachments,
+      });
 
-        console.log(`[SMTP] Email sent successfully to ${toArray.join(", ")} (MessageID: ${info.messageId})`);
-        return { success: true, messageId: info.messageId };
-      } catch (error) {
-        const err = error as Error & { code?: string; responseCode?: number };
-        const retryable = this.isRetryableError(err);
+      console.log(`[SMTP] Email sent successfully to ${toArray.join(", ")} (MessageID: ${info.messageId})`);
+      return { success: true, messageId: info.messageId };
+    } catch (error) {
+      const err = error as Error & { code?: string; responseCode?: number };
 
-        console.error(`[SMTP] Send attempt ${attempt}/${retries} failed:`, {
-          ...attemptContext,
-          error: err.message,
-          code: err.code,
-          responseCode: err.responseCode,
-          retryable,
-        });
+      console.error("[SMTP] Send failed:", {
+        ...attemptContext,
+        error: err.message,
+        code: err.code,
+        responseCode: err.responseCode,
+      });
 
-        Sentry.captureException(err, {
-          tags: { component: "smtp", action: "send", attempt: String(attempt) },
-          extra: { ...attemptContext, error: err.message, code: err.code, responseCode: err.responseCode },
-          level: attempt === retries ? "error" : "warning",
-        });
+      Sentry.captureException(err, {
+        tags: { component: "smtp", action: "send" },
+        extra: { ...attemptContext, error: err.message, code: err.code, responseCode: err.responseCode },
+        level: "error",
+      });
 
-        if (!retryable || attempt === retries) {
-          return {
-            success: false,
-            error: err.message,
-            retryable: false,
-          };
-        }
-
-        // Exponential backoff: 1s, 2s, 4s...
-        const delay = Math.pow(2, attempt - 1) * 1000;
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
+      return {
+        success: false,
+        error: err.message,
+        retryable: false,
+      };
     }
-
-    return { success: false, error: "Max retries exceeded", retryable: false };
   }
 
   async close(): Promise<void> {

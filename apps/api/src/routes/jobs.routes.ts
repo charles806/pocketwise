@@ -11,6 +11,7 @@ import {
   dispatchGoalCompletion,
   runGoalCompletion,
 } from "../features/queue/jobs/goal-completion.js";
+import { runGoalCompletionNotify } from "../features/queue/jobs/goal-completion-notify.js";
 import {
   dispatchAutoContribute,
   runAutoContribute,
@@ -71,6 +72,12 @@ jobsRouter.post(
   express.raw({ type: "application/json" }),
   qstashAuthMiddleware,
   runGoalCompletion,
+);
+jobsRouter.post(
+  "/goal-completion-notify/run",
+  express.raw({ type: "application/json" }),
+  qstashAuthMiddleware,
+  runGoalCompletionNotify,
 );
 jobsRouter.post(
   "/auto-contribute/run",

@@ -11,6 +11,8 @@ import type {
 } from "../validators/savings-goal.validator.js";
 import { transferWalletsInTransaction } from "./wallet.service.js";
 import { cache, CACHE_KEYS, TTL } from "../lib/cache.js";
+import { publishGoalCompletionNotification } from "../features/queue/jobs/goal-completion-notify.js";
+import { logger } from "../utils/logger.js";
 
 
 export const savingsGoalService = {
@@ -227,11 +229,21 @@ export const savingsGoalService = {
     await cache.del(CACHE_KEYS.savingsGoals(userId));
 
     if (result.completed) {
-      notificationService.notifyGoalCompleted(
-        userId,
-        result.goal.title,
-        result.amount,
-      );
+      try {
+        await publishGoalCompletionNotification({
+          goalId,
+          userId,
+          goalTitle: result.goal.title,
+          amount: result.amount,
+        });
+      } catch (error) {
+        // The goal is already completed; a failed enqueue must not fail the
+        // request. The notification is logged for follow-up instead.
+        logger.error("Goal completion notification enqueue failed", error, {
+          jobName: "goal-completion",
+          operation: "publish_notification",
+        });
+      }
     }
 
     return result.goal;
