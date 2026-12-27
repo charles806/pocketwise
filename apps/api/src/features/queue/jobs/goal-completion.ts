@@ -8,6 +8,7 @@ import {
   jobBaseUrl,
   publishBatch,
 } from "../../queue/queue-utils.js";
+import { logger } from "../../../utils/logger.js";
 
 const RUN_PATH = "/api/internal/jobs/goal-completion/run";
 
@@ -30,9 +31,10 @@ export async function dispatchGoalCompletion(
     });
 
     await publishBatch(
-      expiredGoals.map((goal) => ({
+      expiredGoals.map((goal: { id: any; userId: any; }) => ({
         url: `${jobBaseUrl()}${RUN_PATH}`,
         body: { goalId: goal.id, userId: goal.userId },
+        deduplicationId: `goal-completion-${goal.id}`,
         retries: 3,
         callback: failureCallbackUrl(),
       })),
@@ -42,7 +44,10 @@ export async function dispatchGoalCompletion(
       dispatched: expiredGoals.length,
     });
   } catch (error) {
-    console.error("[Goal Completion Dispatcher] Error:", error);
+    logger.error("Goal completion dispatch failed", error, {
+      jobName: "goal-completion",
+      operation: "dispatch",
+    });
     handleDispatchError(res, error, "Failed to dispatch goal completion jobs");
   }
 }
@@ -67,7 +72,10 @@ export async function runGoalCompletion(
     });
     sendSuccess(res, "Goal completed", { goalId }, 200);
   } catch (error) {
-    console.error("[Goal Completion] Actual error:", error);
+    logger.error("Goal completion job failed", error, {
+      jobName: "goal-completion",
+      operation: "run",
+    });
     const message = (error as Error).message ?? "";
     if (SKIPPABLE_ERRORS.some((prefix) => message.includes(prefix))) {
       sendSuccess(res, "Goal no longer eligible, skipped", {}, 200);
