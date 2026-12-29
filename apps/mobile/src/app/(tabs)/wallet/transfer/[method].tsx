@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import {
-  Clipboard,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
   View,
   type KeyboardTypeOptions,
 } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import { Check, CheckCircle, Copy, Eye, EyeOff } from "lucide-react-native";
 import { getReasonLabel } from "@repo/ui/transfer-reasons";
 import { Avatar } from "@/components/ui/Avatar";
@@ -153,9 +153,7 @@ export default function TransferDestination() {
     const cleaned = text.replace(/[^\d.]/g, "");
     const [whole, ...fraction] = cleaned.split(".");
     setAmount(
-      fraction.length > 0
-        ? `${whole}.${fraction.join("").slice(0, 2)}`
-        : whole,
+      fraction.length > 0 ? `${whole}.${fraction.join("").slice(0, 2)}` : whole,
     );
     setFormError("");
   };
@@ -214,9 +212,8 @@ export default function TransferDestination() {
     setFormError("");
   };
 
-  const handleCopy = () => {
-    // shortcut: react-native core Clipboard is deprecated; swap for expo-clipboard when added
-    Clipboard.setString(reference);
+  const handleCopy = async () => {
+    await Clipboard.setStringAsync(reference);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -404,7 +401,9 @@ export default function TransferDestination() {
               />
               <Button
                 title={
-                  numericAmount > 0 ? `Send ${formatNaira(numericAmount)}` : "Send"
+                  numericAmount > 0
+                    ? `Send ${formatNaira(numericAmount)}`
+                    : "Send"
                 }
                 loading={sending}
                 disabled={numericAmount <= 0 || sending}
@@ -461,7 +460,9 @@ export default function TransferDestination() {
               label="Reason"
               value={getReasonLabel(reasonId) ?? reasonId}
             />
-            {note.trim() ? <DetailRow label="Note" value={note.trim()} /> : null}
+            {note.trim() ? (
+              <DetailRow label="Note" value={note.trim()} />
+            ) : null}
           </View>
 
           <View style={styles.actions}>
