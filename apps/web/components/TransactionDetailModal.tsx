@@ -134,15 +134,10 @@ const TransactionDetailModal = ({ transaction, onClose }: Props) => {
     return "-";
   })();
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(transaction.id);
-      setCopied(true);
-      toast("Copied!", { type: "success" });
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast("Failed to copy", { type: "error" });
-    }
+  const handleCopy = () => {
+    navigator.clipboard.writeText(transaction.id);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -229,7 +224,8 @@ const TransactionDetailModal = ({ transaction, onClose }: Props) => {
                 </span>
                 <span className="max-w-[200px] truncate text-right text-sm text-slate-700">
                   {transaction.reasonId
-                    ? getReasonLabel(transaction.reasonId) ?? transaction.reasonId
+                    ? (getReasonLabel(transaction.reasonId) ??
+                      transaction.reasonId)
                     : transaction.reason}
                 </span>
               </div>
