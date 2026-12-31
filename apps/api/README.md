@@ -61,6 +61,9 @@ All responses follow this shape:
 | POST   | `/forgot-pin`      | JWT    | 3/min per IP   | Send OTP for PIN reset                      |
 | POST   | `/verify-pin-otp`  | JWT    | 5/min per IP   | Verify OTP for PIN reset                    |
 | POST   | `/reset-pin`       | JWT    | 3/min per IP   | Reset transfer PIN with verified token      |
+| POST   | `/forgot-pin/email` | No     | 3/min per IP   | Send an email OTP for mobile PIN recovery   |
+| POST   | `/verify-pin-email-otp` | No | 5/min per IP   | Verify the email OTP and issue a reset token |
+| POST   | `/reset-pin/email` | No     | 3/min per IP   | Reset PIN with the email reset token        |
 | PATCH  | `/profile`         | JWT    | —              | Update profile (name, phone, etc.)          |
 | POST   | `/change-password` | JWT    | 5/min per user | Change password (requires current password) |
 | POST   | `/upload-avatar`   | JWT    | 5/min per user | Upload profile image to Cloudinary          |

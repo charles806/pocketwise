@@ -5,7 +5,7 @@
   "main": "dist/server.js",
   "scripts": {
     "build": "npx prisma generate && tsc && cp -r src/features/notifications/templates dist/features/notifications/",
-    "dev": "nodemon --watch src --ext ts,json --exec tsx src/server.ts",
+    "dev": "npx prisma generate && nodemon --watch src --ext ts,json --exec tsx src/server.ts",
     "start": "node dist/server.js",
     "check-types": "tsc --noEmit",
     "admin:create": "tsx prisma/create-admin.ts",

@@ -173,11 +173,14 @@ export const sendOtpEmail = async (
   email: string,
   otp: string,
   firstName: string,
+  purpose: "password" | "pin" = "password",
 ) => {
-  const subject = "Your Password Reset OTP";
+  const subject =
+    purpose === "pin" ? "Your Transfer PIN Reset OTP" : "Your Password Reset OTP";
+  const requestedItem = purpose === "pin" ? "transfer PIN" : "password";
   const text = `Hey ${firstName},
 
-We received a request to reset your PocketWise password. Use the OTP below to proceed:
+We received a request to reset your PocketWise ${requestedItem}. Use the OTP below to proceed:
 
 ${otp}
 
@@ -187,7 +190,7 @@ This code expires in 10 minutes. If you didn't request this, you can safely igno
 
   const htmlContent = `
     <p style="margin:0 0 16px; color:#0f172a; font-size:16px;">Hey ${firstName},</p>
-    <p style="margin:0 0 12px;">We received a request to reset your PocketWise password. Use the OTP below to proceed:</p>
+    <p style="margin:0 0 12px;">We received a request to reset your PocketWise ${requestedItem}. Use the OTP below to proceed:</p>
 
     <div style="background:#eef2ff; border-radius:16px; padding:24px; text-align:center; margin:20px 0;">
       <span style="font-family:'Courier New',monospace; font-size:36px; font-weight:800; color:#4f46e5; letter-spacing:8px;">${otp}</span>

@@ -1,9 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
-import { getApiUrl } from "../services/api";
-
-const API_BASE = getApiUrl();
+import { getApiUrl, profileApi } from "../services/api";
 
 interface SplitConfig {
   spendPercent: number;
@@ -34,7 +32,7 @@ export const useProfile = () => {
     if (!accessToken) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch-on-token-change
     setSplitLoading(true);
-    fetch(`${API_BASE}/api/v1/wallet-split`, {
+    fetch(`${getApiUrl()}/api/v1/wallet-split`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     })
       .then((r) => (r.ok ? r.json() : null))
@@ -78,7 +76,7 @@ export const useProfile = () => {
     if (!accessToken) return;
     try {
       const method = hasExistingSplit ? "PATCH" : "POST";
-      const res = await fetch(`${API_BASE}/api/v1/wallet-split`, {
+      const res = await fetch(`${getApiUrl()}/api/v1/wallet-split`, {
         method,
         headers: {
           "Content-Type": "application/json",
@@ -99,27 +97,18 @@ export const useProfile = () => {
   }, [accessToken, split, hasExistingSplit, toast]);
 
   const uploadAvatar = useCallback(
-    async (base64: string) => {
+    async (imageDataUri: string) => {
       if (!accessToken) return;
       setUploading(true);
       try {
-        const res = await fetch(`${API_BASE}/api/v1/auth/upload-avatar`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
-          },
-          body: JSON.stringify({ image: base64 }),
-        });
-        const body = await res.json();
-        if (res.ok && body.success) {
-          toast("Profile picture updated", { type: "info", title: "Success" });
-          await refreshSession();
-        } else {
-          toast(body.message || "Failed to upload avatar", { type: "error" });
-        }
-      } catch {
-        toast("Failed to upload avatar", { type: "error" });
+        await profileApi.uploadAvatar(imageDataUri);
+        toast("Profile picture updated", { type: "info", title: "Success" });
+        await refreshSession();
+      } catch (error) {
+        toast(
+          error instanceof Error ? error.message : "Failed to upload avatar",
+          { type: "error" },
+        );
       } finally {
         setUploading(false);
       }
@@ -136,7 +125,7 @@ export const useProfile = () => {
     }) => {
       if (!accessToken) return;
       try {
-        const res = await fetch(`${API_BASE}/api/v1/auth/profile`, {
+        const res = await fetch(`${getApiUrl()}/api/v1/auth/profile`, {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
@@ -169,7 +158,7 @@ export const useProfile = () => {
     }) => {
       if (!accessToken) return false;
       try {
-        const res = await fetch(`${API_BASE}/api/v1/auth/change-password`, {
+        const res = await fetch(`${getApiUrl()}/api/v1/auth/change-password`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

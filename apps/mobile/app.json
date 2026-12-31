@@ -63,6 +63,14 @@
       "defaultChannel": "default"
     }
   ],
+  [
+    "expo-image-picker",
+    {
+      "photosPermission": "PocketWise uses your photos to update your profile picture.",
+      "cameraPermission": "PocketWise uses your camera to take a profile picture.",
+      "microphonePermission": false
+    }
+  ],
   "@react-native-firebase/app",
   "@react-native-firebase/messaging"
 ],

@@ -3,8 +3,6 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { getApiUrl } from "../services/api";
 
-const API_BASE = getApiUrl();
-
 export interface Goal {
   id: string;
   title: string;
@@ -20,7 +18,7 @@ export interface Goal {
 }
 
 const fetchGoals = async (token: string): Promise<Goal[]> => {
-  const res = await fetch(`${API_BASE}/api/v1/savings-goals`, {
+  const res = await fetch(`${getApiUrl()}/api/v1/savings-goals`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error("Failed to fetch goals");
@@ -29,7 +27,7 @@ const fetchGoals = async (token: string): Promise<Goal[]> => {
 };
 
 const fetchUnallocated = async (token: string): Promise<number> => {
-  const res = await fetch(`${API_BASE}/api/v1/savings-goals/unallocated`, {
+  const res = await fetch(`${getApiUrl()}/api/v1/savings-goals/unallocated`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) return 0;
@@ -76,7 +74,7 @@ export const useCreateGoal = () => {
       autoContribute: boolean;
       weeklyAmount?: number;
     }) => {
-      const res = await fetch(`${API_BASE}/api/v1/savings-goals`, {
+      const res = await fetch(`${getApiUrl()}/api/v1/savings-goals`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -112,7 +110,7 @@ export const useContributeToGoal = () => {
       amount: number;
     }) => {
       const res = await fetch(
-        `${API_BASE}/api/v1/savings-goals/${goalId}/contribute`,
+        `${getApiUrl()}/api/v1/savings-goals/${goalId}/contribute`,
         {
           method: "POST",
           headers: {
@@ -148,7 +146,7 @@ export const useCompleteGoal = () => {
   return useMutation({
     mutationFn: async (goalId: string) => {
       const res = await fetch(
-        `${API_BASE}/api/v1/savings-goals/${goalId}/complete`,
+        `${getApiUrl()}/api/v1/savings-goals/${goalId}/complete`,
         {
           method: "POST",
           headers: { Authorization: `Bearer ${accessToken}` },
@@ -184,7 +182,7 @@ export const useAutoContributeGoal = () => {
       autoContribute: boolean;
       weeklyAmount?: number;
     }) => {
-      const res = await fetch(`${API_BASE}/api/v1/savings-goals/${goalId}`, {
+      const res = await fetch(`${getApiUrl()}/api/v1/savings-goals/${goalId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -217,7 +215,7 @@ export const usePauseGoal = () => {
 
   return useMutation({
     mutationFn: async (goalId: string) => {
-      const res = await fetch(`${API_BASE}/api/v1/savings-goals/${goalId}`, {
+      const res = await fetch(`${getApiUrl()}/api/v1/savings-goals/${goalId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

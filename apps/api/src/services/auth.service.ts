@@ -1011,6 +1011,93 @@ const authService = {
 
     return { success: true, message: "PIN reset successfully" };
   },
+
+  async forgotPinByEmail(email: string) {
+    const key = email.trim().toLowerCase();
+    const user = await prisma.user.findUnique({
+      where: { email: key },
+      select: { email: true, firstName: true },
+    });
+
+    if (!user) {
+      return {
+        success: true,
+        message: "If an account with that email exists, an OTP has been sent.",
+      };
+    }
+
+    const otp = crypto.randomInt(100000, 999999).toString();
+    await cache.set(CACHE_KEYS.pinOtpResetEmail(key), otp, TTL.OTP);
+    sendOtpEmail(user.email, otp, user.firstName, "pin").catch((error) =>
+      console.error("[forgotPinByEmail] Email delivery failed:", error),
+    );
+
+    return {
+      success: true,
+      message: "If an account with that email exists, an OTP has been sent.",
+    };
+  },
+
+  async verifyPinEmailOtp(email: string, otp: string) {
+    const key = email.trim().toLowerCase();
+    const otpKey = CACHE_KEYS.pinOtpResetEmail(key);
+    const attemptsKey = `otp:attempts:pin-email:${key}`;
+    const storedOtp = await cache.get<string>(otpKey);
+
+    if (!storedOtp) {
+      throw Object.assign(new Error("Invalid or expired OTP"), { statusCode: 400 });
+    }
+
+    const allowed = await consumeOtpAttempt(attemptsKey, otpKey);
+    if (!allowed) {
+      throw Object.assign(new Error("Too many attempts. Request a new OTP"), {
+        statusCode: 429,
+      });
+    }
+
+    if (!safeCompare(storedOtp, otp)) {
+      throw Object.assign(new Error("Invalid or expired OTP"), { statusCode: 400 });
+    }
+
+    await cache.del(otpKey);
+    await redis.del(attemptsKey).catch(() => {});
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    await cache.set(CACHE_KEYS.pinResetTokenEmail(key), resetToken, TTL.RESET_TOKEN);
+    return { success: true, token: resetToken };
+  },
+
+  async resetPinByEmail(
+    email: string,
+    token: string,
+    newPin: string,
+    confirmPin: string,
+  ) {
+    const key = email.trim().toLowerCase();
+    if (newPin !== confirmPin) {
+      throw Object.assign(new Error("PINs do not match"), { statusCode: 400 });
+    }
+
+    const storedToken = await cache.get<string>(CACHE_KEYS.pinResetTokenEmail(key));
+    if (!storedToken || storedToken !== token) {
+      throw Object.assign(new Error("Invalid or expired reset token"), {
+        statusCode: 400,
+      });
+    }
+
+    const hashedPin = await bcrypt.hash(newPin, 10);
+    await prisma.user.update({
+      where: { email: key },
+      data: {
+        transferPin: hashedPin,
+        pinAttemptCount: 0,
+        pinLockedUntil: null,
+      },
+    });
+    await cache.del(CACHE_KEYS.pinResetTokenEmail(key));
+
+    return { success: true, message: "PIN reset successfully" };
+  },
 };
 
 export { authService };

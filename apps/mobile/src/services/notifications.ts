@@ -1,12 +1,24 @@
-import { Platform } from "react-native";
-import Constants, { ExecutionEnvironment } from "expo-constants";
+import { Platform, TurboModuleRegistry } from "react-native";
+import Constants from "expo-constants";
 
 let messagingModule: typeof import("@react-native-firebase/messaging") | null;
+let warnedAboutUnavailableFirebase = false;
 
 function firebaseMessaging() {
-  const inExpoGo =
-    Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+  const inExpoGo = Constants.appOwnership === "expo";
   if (Platform.OS === "web" || inExpoGo) return null;
+  const hasFirebaseNativeModules =
+    TurboModuleRegistry.get("NativeRNFBTurboApp") &&
+    TurboModuleRegistry.get("NativeRNFBTurboMessaging");
+  if (!hasFirebaseNativeModules) {
+    if (!warnedAboutUnavailableFirebase) {
+      warnedAboutUnavailableFirebase = true;
+      console.warn(
+        "Firebase Messaging is disabled because its native modules are not linked. Use an Expo development build to enable push notifications.",
+      );
+    }
+    return null;
+  }
   if (!messagingModule) {
     messagingModule = require("@react-native-firebase/messaging");
   }

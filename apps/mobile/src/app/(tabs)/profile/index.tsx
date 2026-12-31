@@ -11,6 +11,8 @@ import {
   Pressable,
   StyleSheet,
 } from "react-native";
+import * as Clipboard from "expo-clipboard";
+import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import {
   Camera,
@@ -24,6 +26,8 @@ import {
 } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
+import { useToast } from "@/context/ToastContext";
+import { Avatar } from "@/components/ui/Avatar";
 
 function formatNaira(amount: number) {
   return `₦${(amount ?? 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -46,6 +50,7 @@ const WALLET_LABELS: Record<string, string> = {
 const Page = () => {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const { toast } = useToast();
   const {
     split,
     setSplit,
@@ -54,6 +59,7 @@ const Page = () => {
     splitTotal,
     saveSplit,
     uploading,
+    uploadAvatar,
     updateProfile,
     changePassword,
     SPLIT_RANGES,
@@ -91,7 +97,7 @@ const Page = () => {
       const p = {
         firstName: user.firstName || "",
         lastName: user.lastName || "",
-        phone: (user as any).phone || "",
+        phone: user.phone || "",
         userName: user.userName || "",
       };
       // eslint-disable-next-line react-hooks/set-state-in-effect -- sync form state to login
@@ -105,11 +111,6 @@ const Page = () => {
     profile.lastName !== initialProfile.lastName ||
     profile.phone !== initialProfile.phone ||
     profile.userName !== initialProfile.userName;
-
-  const profileInitials =
-    (
-      (user?.firstName?.[0] || "") + (user?.lastName?.[0] || "")
-    ).toUpperCase() || "?";
 
   const handleProfileSubmit = async () => {
     setSavingProfile(true);
@@ -134,11 +135,79 @@ const Page = () => {
     }));
   };
 
-  const copyAccountNumber = () => {
-    if ((user as any)?.accountNumber) {
+  const copyAccountNumber = async () => {
+    if (user?.accountNumber) {
+      try {
+        await Clipboard.setStringAsync(user.accountNumber);
+      } catch (error) {
+        toast(
+          error instanceof Error ? error.message : "Couldn't copy account number.",
+          { type: "error" },
+        );
+        return;
+      }
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
+  };
+
+  const pickAvatar = async (source: "camera" | "library") => {
+    try {
+      const permission =
+        source === "camera"
+          ? await ImagePicker.requestCameraPermissionsAsync()
+          : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        toast(
+          source === "camera"
+            ? "Allow camera access to take a profile photo."
+            : "Allow photo access to choose a profile picture.",
+          { type: "warning" },
+        );
+        return;
+      }
+
+      const options: ImagePicker.ImagePickerOptions = {
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.7,
+        base64: true,
+        ...(source === "camera" ? { cameraType: ImagePicker.CameraType.front } : {}),
+      };
+      const result =
+        source === "camera"
+          ? await ImagePicker.launchCameraAsync(options)
+          : await ImagePicker.launchImageLibraryAsync(options);
+      if (result.canceled) return;
+
+      const asset = result.assets[0];
+      if (!asset?.base64) {
+        toast("The selected image couldn't be read. Please try another photo.", {
+          type: "error",
+        });
+        return;
+      }
+      const mimeType = asset.mimeType?.toLowerCase();
+      if (!mimeType || !["image/jpeg", "image/png", "image/webp"].includes(mimeType)) {
+        toast("Choose a JPEG, PNG, or WebP image.", { type: "error" });
+        return;
+      }
+      await uploadAvatar(`data:${mimeType};base64,${asset.base64}`);
+    } catch (error) {
+      toast(
+        error instanceof Error ? error.message : "Couldn't select a profile photo.",
+        { type: "error" },
+      );
+    }
+  };
+
+  const handleChangeAvatar = () => {
+    Alert.alert("Update profile photo", "Choose where to get your photo.", [
+      { text: "Take photo", onPress: () => void pickAvatar("camera") },
+      { text: "Choose from library", onPress: () => void pickAvatar("library") },
+      { text: "Cancel", style: "cancel" },
+    ]);
   };
 
   const pwAllFilled =
@@ -182,29 +251,34 @@ const Page = () => {
             alignItems: "center",
           }}
         >
-          <View style={{ position: "relative", marginBottom: 16 }}>
-            <View
-              style={{
-                width: 80,
-                height: 80,
-                borderRadius: 40,
-                backgroundColor: "#4f46e5",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontFamily: "PlusJakartaSans_700Bold", color: "#fff", fontSize: 28 }}>
-                {profileInitials}
-              </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Change profile photo"
+            disabled={uploading}
+            onPress={handleChangeAvatar}
+            style={{ position: "relative", marginBottom: 16 }}
+          >
+            <Avatar
+              uri={user?.profilePicture}
+              firstName={user?.firstName}
+              lastName={user?.lastName}
+              size={80}
+            />
+            <View style={styles.avatarAction}>
+              {uploading ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Camera size={15} color="#fff" />
+              )}
             </View>
-          </View>
+          </Pressable>
           <Text style={{ fontFamily: "PlusJakartaSans_700Bold", fontSize: 18, color: "#0f172a" }}>
             {user?.firstName} {user?.lastName}
           </Text>
           <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 13, color: "#64748b", marginTop: 2 }}>
             @{user?.userName}
           </Text>
-          {(user as any)?.accountNumber && (
+          {user?.accountNumber && (
             <TouchableOpacity
               onPress={copyAccountNumber}
               style={{
@@ -221,7 +295,7 @@ const Page = () => {
                   color: "#94a3b8",
                 }}
               >
-                {(user as any).accountNumber}
+                {user.accountNumber}
               </Text>
               {copied ? (
                 <Check size={12} color="#059669" />
@@ -237,12 +311,16 @@ const Page = () => {
                 paddingHorizontal: 10,
                 paddingVertical: 4,
                 borderRadius: 999,
+                minWidth: 72,
+                alignSelf: "center",
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
               <Text
-                style={{ fontFamily: "DMSans_600SemiBold", fontSize: 11, color: "#047857" }}
+                style={{ fontFamily: "DMSans_600SemiBold", fontSize: 11, color: "#047857", textAlign: "center" }}
               >
-                Tier {(user as any)?.kycTier ?? 1}
+                Tier {user?.kycTier ?? 1}
               </Text>
             </View>
             <Text
@@ -254,7 +332,7 @@ const Page = () => {
                 marginTop: 4,
               }}
             >
-              Tier {(user as any)?.kycTier ?? 1} — Basic access
+              Tier {user?.kycTier ?? 1} — Basic access
             </Text>
           </View>
         </View>
@@ -814,6 +892,19 @@ const Page = () => {
 export default Page;
 
 const styles = StyleSheet.create({
+  avatarAction: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#4f46e5",
+    borderWidth: 2,
+    borderColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   screenContent: {
     paddingHorizontal: 20,
     paddingTop: 16,

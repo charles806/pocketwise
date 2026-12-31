@@ -57,9 +57,16 @@ export default function TransferHub() {
             accessibilityRole="button"
             accessibilityLabel={title}
             accessibilityHint={subtitle}
-            onPress={() =>
-              router.push({ pathname: "/wallet/transfer/[method]", params: { method } })
-            }
+            onPress={() => {
+              if (method === "bank") router.push("/wallet/transfer/bank");
+              else if (method === "wallet") router.push("/wallet/transfer/wallet");
+              else {
+                router.push({
+                  pathname: "/wallet/transfer/[method]",
+                  params: { method },
+                });
+              }
+            }}
             style={({ pressed }) => [
               styles.optionRow,
               index < transferOptions.length - 1 && styles.divider,

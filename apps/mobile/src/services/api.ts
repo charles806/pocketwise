@@ -1,6 +1,15 @@
 import { Platform } from "react-native";
 import { getAccessToken, getRefreshToken, setTokens } from "@/utils/secureStorage";
-import type { Notification, Transaction, TransactionFilter, User } from "@/types";
+import type {
+  Bank,
+  Notification,
+  Transaction,
+  TransactionFilter,
+  TransferResult,
+  User,
+  WalletData,
+  WalletType,
+} from "@/types";
 
 export function getApiUrl(): string {
   const raw = process.env.EXPO_PUBLIC_API_URL;
@@ -18,8 +27,6 @@ export function getApiUrl(): string {
   if (Platform.OS === "android") return raw.replace("localhost", "10.0.2.2");
   return raw;
 }
-
-const BASE = getApiUrl();
 
 export class ApiError extends Error {
   status: number;
@@ -76,7 +83,7 @@ async function doRefresh(signal: AbortSignal): Promise<string> {
   const refreshToken = await getRefreshToken();
   if (!refreshToken) throw new ApiError("No refresh token", 401);
 
-  const res = await fetch(`${BASE}/api/v1/auth/refresh`, {
+  const res = await fetch(`${getApiUrl()}/api/v1/auth/refresh`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -129,9 +136,10 @@ async function sendRequest<T>(
   signal: AbortSignal,
 ): Promise<T> {
   const { method = "GET", body, headers: extraHeaders, credentials } = options;
+  const base = getApiUrl();
   const send = (token: string | null) => {
     if (signal.aborted) throw new ApiError("Request cancelled", 0);
-    return fetch(`${BASE}${path}`, {
+    return fetch(`${base}${path}`, {
       method,
       headers: {
         "Content-Type": "application/json",
@@ -181,7 +189,7 @@ async function sendRequest<T>(
     if (err instanceof ApiError) throw err;
     if (err.name === "AbortError") throw new ApiError("Request timed out", 408);
     throw new ApiError(
-      `Unable to reach the API at ${BASE}. Check that the API is running and that your device is on the same network.`,
+      `Unable to reach the API at ${base}. Check that the API is running and that your device is on the same network.`,
       0,
     );
   }
@@ -256,6 +264,19 @@ export const authApi = {
     confirmPin: string;
   }) => api.post("/api/v1/auth/reset-pin", data),
 
+  requestPinResetByEmail: (email: string) =>
+    api.post<{ success: boolean }>("/api/v1/auth/forgot-pin/email", { email }),
+
+  verifyPinEmailOtp: (email: string, otp: string) =>
+    api.post<{ token: string }>("/api/v1/auth/verify-pin-email-otp", { email, otp }),
+
+  resetPinByEmail: (data: {
+    email: string;
+    token: string;
+    newPin: string;
+    confirmPin: string;
+  }) => api.post<{ success: boolean }>("/api/v1/auth/reset-pin/email", data),
+
   changePin: (data: {
     currentPin: string;
     newPin: string;
@@ -310,18 +331,19 @@ export const authApi = {
 
 export const walletApi = {
   getWallets: (signal?: AbortSignal) =>
-    api.get<{ wallets: any[]; totalBalance: number; splitConfig?: any }>(
+    api.get<WalletData>(
       "/api/v1/wallets",
       undefined,
       { signal, credentials: "include" },
     ),
 
   internalTransfer: (data: {
-    fromWalletType: string;
-    toWalletType: string;
+    fromType: WalletType;
+    toType: WalletType;
     amount: number;
+    reason?: string;
     pin: string;
-  }) => api.post("/api/v1/wallets/internal-transfer", data),
+  }) => api.post<TransferResult>("/api/v1/wallets/internal-transfer", data),
 
   getEmergencyUnlockStatus: () =>
     api.get<{
@@ -412,9 +434,7 @@ export const notificationsApi = {
 
 export const transfersApi = {
   getBanks: () =>
-    api.get<{ banks: { bankCode: string; bankName: string }[] }>(
-      "/api/v1/transfers/bank/banks",
-    ),
+    api.get<Bank[]>("/api/v1/transfers/bank/banks"),
 
   verifyAccount: (accountNumber: string, bankCode: string) =>
     api.get<{ accountName: string }>(
@@ -426,9 +446,10 @@ export const transfersApi = {
     accountNumber: string;
     accountName: string;
     amount: number;
-    reason: string;
+    reasonId: string;
+    note?: string;
     pin: string;
-  }) => api.post("/api/v1/transfers/bank", data),
+  }) => api.post<TransferResult>("/api/v1/transfers/bank", data),
 
   sendP2p: (data: {
     receiverUserId: string;
@@ -459,19 +480,8 @@ export const profileApi = {
     userName?: string;
   }) => api.patch("/api/v1/auth/profile", data),
 
-  uploadAvatar: (uri: string) => {
-    const formData = new FormData();
-    const filename = uri.split("/").pop() || "avatar.jpg";
-    const ext = filename.split(".").pop()?.toLowerCase() || "jpg";
-    formData.append("avatar", {
-      uri,
-      name: filename,
-      type: `image/${ext === "jpg" ? "jpeg" : ext}`,
-    } as any);
-    return api.post("/api/v1/auth/upload-avatar", formData as any, {
-      "Content-Type": "multipart/form-data",
-    });
-  },
+  uploadAvatar: (image: string) =>
+    api.post<{ profilePicture: string }>("/api/v1/auth/upload-avatar", { image }),
 
   changePassword: (data: {
     currentPassword: string;

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { walletApi } from "../services/api";
 
 export const useWallet = (accessToken: string | null) => {
-  const { data, refetch, isLoading } = useQuery({
+  const { data, refetch, isLoading, isError } = useQuery({
     queryKey: ["wallet", accessToken],
     queryFn: ({ signal }) => walletApi.getWallets(signal),
     enabled: !!accessToken,
@@ -11,5 +11,5 @@ export const useWallet = (accessToken: string | null) => {
     placeholderData: (prev) => prev,
   });
 
-  return { data, refetch, isLoading };
+  return { data, refetch, isLoading, isError };
 };

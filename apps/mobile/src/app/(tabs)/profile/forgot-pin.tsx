@@ -1,140 +1,317 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
   ScrollView,
-  ActivityIndicator,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react-native";
-import { useAuth } from "@/context/AuthContext";
+import { ArrowLeft, LockKeyhole, Mail, MessageSquareText } from "lucide-react-native";
+import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
+import { OTPInput } from "@/components/ui/OTPInput";
 import { useToast } from "@/context/ToastContext";
-import { getApiUrl } from "@/services/api";
+import { ApiError, authApi } from "@/services/api";
+import { colors, radius, spacing, typography } from "@/constants/theme";
 
-const API_BASE = getApiUrl();
+type Step = "email" | "otp" | "reset";
 
-const Page = () => {
+export default function ForgotPinScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { accessToken } = useAuth();
   const { toast } = useToast();
-
+  const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
-  const [sending, setSending] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [token, setToken] = useState("");
+  const [newPin, setNewPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = async () => {
-    setSending(true);
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const requestCode = async () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError("Enter a valid email address.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
     try {
-      const res = await fetch(`${API_BASE}/api/v1/auth/forgot-pin`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.toLowerCase().trim() }),
+      await authApi.requestPinResetByEmail(normalizedEmail);
+      setStep("otp");
+      setOtp("");
+      toast("If an account exists, a reset code has been sent to your email.", {
+        title: "Check your email",
       });
-      const data = await res.json();
-      if (res.ok) {
-        toast("Check your email for PIN reset instructions", {
-          type: "info",
-          title: "Email Sent",
-        });
-        router.back();
-      } else {
-        toast(data.message || "Failed to send reset email", { type: "error" });
-      }
-    } catch {
-      toast("Network error. Please try again.", { type: "error" });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't request a reset code.");
     } finally {
-      setSending(false);
+      setBusy(false);
     }
   };
 
+  const verifyCode = async () => {
+    if (otp.length !== 6) {
+      setError("Enter the 6-digit code from your email.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    try {
+      const verified = await authApi.verifyPinEmailOtp(normalizedEmail, otp);
+      setToken(verified.token);
+      setStep("reset");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't verify that code.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resetPin = async () => {
+    if (!/^\d{4}$/.test(newPin) || !/^\d{4}$/.test(confirmPin)) {
+      setError("Enter and confirm a 4-digit PIN.");
+      return;
+    }
+    if (newPin !== confirmPin) {
+      setError("The PINs don't match.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    try {
+      await authApi.resetPinByEmail({
+        email: normalizedEmail,
+        token,
+        newPin,
+        confirmPin,
+      });
+      toast("Your transfer PIN has been reset.", { title: "PIN updated" });
+      router.back();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't reset your PIN.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const stepTitle =
+    step === "email" ? "Forgot PIN?" : step === "otp" ? "Check your email" : "Choose a new PIN";
+  const stepDescription =
+    step === "email"
+      ? "We’ll email you a one-time code to verify your account."
+      : step === "otp"
+        ? `Enter the 6-digit code sent to ${normalizedEmail}.`
+        : "Set a new 4-digit transfer PIN for your account.";
+
   return (
-    <View
-      style={{ flex: 1, backgroundColor: "#f8fafc", paddingTop: insets.top }}
+    <KeyboardAvoidingView
+      style={[styles.page, { paddingTop: insets.top }]}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 20 }}>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => (step === "email" ? router.back() : setStep(step === "reset" ? "otp" : "email"))}
+          style={styles.back}
         >
-          <ArrowLeft size={18} color="#475569" />
-          <Text style={{ fontSize: 13, fontWeight: "500", color: "#475569" }}>
-            Back
-          </Text>
-        </TouchableOpacity>
+          <ArrowLeft size={18} color={colors.textSecondary} />
+          <Text style={styles.backText}>{step === "email" ? "Back" : "Previous step"}</Text>
+        </Pressable>
 
-        <View
-          style={{
-            backgroundColor: "#fff",
-            borderRadius: 16,
-            borderWidth: 1,
-            borderColor: "#e2e8f0",
-            padding: 24,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 20,
-              fontWeight: "800",
-              color: "#0f172a",
-              marginBottom: 8,
-            }}
-          >
-            Forgot PIN
-          </Text>
-          <Text style={{ fontSize: 13, color: "#64748b", marginBottom: 24 }}>
-            Enter your email address and we’ll send you instructions to reset
-            your transfer PIN.
-          </Text>
+        <View style={styles.card}>
+          <View style={styles.icon}>
+            {step === "email" ? (
+              <Mail size={24} color={colors.primary} />
+            ) : step === "otp" ? (
+              <MessageSquareText size={24} color={colors.primary} />
+            ) : (
+              <LockKeyhole size={24} color={colors.primary} />
+            )}
+          </View>
+          <Text style={styles.title}>{stepTitle}</Text>
+          <Text style={styles.subtitle}>{stepDescription}</Text>
 
-          <View style={{ gap: 16 }}>
-            <View style={{ gap: 6 }}>
-              <Text
-                style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}
-              >
-                Email address
-              </Text>
-              <TextInput
-                style={{
-                  backgroundColor: "#f8fafc",
-                  borderWidth: 1,
-                  borderColor: "#e2e8f0",
-                  borderRadius: 14,
-                  paddingHorizontal: 16,
-                  paddingVertical: 12,
-                  fontSize: 15,
-                  color: "#0f172a",
-                }}
+          {step === "email" ? (
+            <View style={styles.fields}>
+              <FormField
+                label="Email address"
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={(value) => {
+                  setEmail(value);
+                  setError("");
+                }}
+                placeholder="you@example.com"
                 keyboardType="email-address"
                 autoCapitalize="none"
-                placeholder="you@example.com"
-                placeholderTextColor="#94a3b8"
+                autoComplete="email"
+                textContentType="emailAddress"
+              />
+              {error ? <Text style={styles.error}>{error}</Text> : null}
+              <Button
+                title="Send reset code"
+                onPress={() => void requestCode()}
+                loading={busy}
+                disabled={!email.trim() || busy}
               />
             </View>
+          ) : step === "otp" ? (
+            <View style={styles.fields}>
+              <OTPInput
+                value={otp}
+                onChangeText={(value) => {
+                  setOtp(value);
+                  setError("");
+                }}
+                error={error}
+              />
+              <Button
+                title="Verify code"
+                onPress={() => void verifyCode()}
+                loading={busy}
+                disabled={otp.length !== 6 || busy}
+              />
+              <Button
+                title="Resend code"
+                variant="ghost"
+                size="md"
+                onPress={() => void requestCode()}
+                loading={busy}
+                disabled={busy}
+              />
+            </View>
+          ) : (
+            <View style={styles.fields}>
+              <FormField
+                label="New PIN"
+                value={newPin}
+                onChangeText={(value) => {
+                  setNewPin(value.replace(/\D/g, "").slice(0, 4));
+                  setError("");
+                }}
+                placeholder="4 digits"
+                keyboardType="number-pad"
+                secureTextEntry
+                maxLength={4}
+                autoComplete="new-password"
+              />
+              <FormField
+                label="Confirm new PIN"
+                value={confirmPin}
+                onChangeText={(value) => {
+                  setConfirmPin(value.replace(/\D/g, "").slice(0, 4));
+                  setError("");
+                }}
+                placeholder="Enter PIN again"
+                keyboardType="number-pad"
+                secureTextEntry
+                maxLength={4}
+                autoComplete="new-password"
+              />
+              {error ? <Text style={styles.error}>{error}</Text> : null}
+              <Button
+                title="Reset PIN"
+                onPress={() => void resetPin()}
+                loading={busy}
+                disabled={newPin.length !== 4 || confirmPin.length !== 4 || busy}
+              />
+            </View>
+          )}
+        </View>
 
-            <TouchableOpacity
-              onPress={handleSubmit}
-              disabled={!email.trim() || sending}
-              style={{
-                backgroundColor: email.trim() ? "#4f46e5" : "#94a3b8",
-                borderRadius: 14,
-                paddingVertical: 14,
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ color: "#fff", fontSize: 14, fontWeight: "700" }}>
-                {sending ? "Sending..." : "Send Reset Instructions"}
-              </Text>
-            </TouchableOpacity>
+        <View style={styles.comingSoon}>
+          <MessageSquareText size={18} color={colors.muted2} />
+          <View style={styles.comingSoonText}>
+            <Text style={styles.comingSoonTitle}>Phone PIN reset</Text>
+            <Text style={styles.comingSoonSubtitle}>
+              Phone recovery is currently unavailable.
+            </Text>
           </View>
+          <Text style={styles.comingSoonBadge}>Coming soon</Text>
         </View>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
-};
+}
 
-export default Page;
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxxl, gap: spacing.lg },
+  back: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 40 },
+  backText: { fontFamily: typography.fontFamilyMedium, color: colors.textSecondary, fontSize: 13 },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.panel,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.xl,
+    gap: spacing.md,
+  },
+  icon: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: colors.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+    alignSelf: "center",
+    marginBottom: spacing.xs,
+  },
+  title: {
+    fontFamily: typography.headingFont,
+    fontSize: 22,
+    color: colors.text,
+    textAlign: "center",
+  },
+  subtitle: {
+    fontFamily: typography.fontFamily,
+    color: colors.muted,
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: "center",
+    marginBottom: spacing.sm,
+  },
+  fields: { gap: spacing.md },
+  error: {
+    color: colors.dangerText,
+    fontFamily: typography.fontFamilyMedium,
+    fontSize: 12,
+    textAlign: "center",
+  },
+  comingSoon: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    padding: spacing.lg,
+    opacity: 0.75,
+  },
+  comingSoonText: { flex: 1, gap: 2 },
+  comingSoonTitle: { fontFamily: typography.fontFamilySemibold, fontSize: 13, color: colors.textSecondary },
+  comingSoonSubtitle: { fontFamily: typography.fontFamily, fontSize: 11, color: colors.muted },
+  comingSoonBadge: {
+    fontFamily: typography.fontFamilySemibold,
+    fontSize: 10,
+    color: colors.muted,
+    backgroundColor: colors.borderLight,
+    borderRadius: radius.full,
+    overflow: "hidden",
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+});

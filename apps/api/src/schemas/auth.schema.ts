@@ -88,6 +88,36 @@ export const resetPinSchema = z
     path: ["confirmPin"],
   });
 
+export const forgotPinEmailSchema = z.object({
+  email: z.string().trim().email("Invalid email address").transform((email) => email.toLowerCase()),
+});
+
+export const verifyPinEmailOtpSchema = z.object({
+  email: z.string().trim().email("Invalid email address").transform((email) => email.toLowerCase()),
+  otp: z
+    .string()
+    .length(6, "OTP must be 6 digits")
+    .regex(/^\d{6}$/, "OTP must be numeric"),
+});
+
+export const resetPinEmailSchema = z
+  .object({
+    email: z.string().trim().email("Invalid email address").transform((email) => email.toLowerCase()),
+    token: z.string().min(1, "Reset token is required"),
+    newPin: z
+      .string()
+      .length(4, "PIN must be exactly 4 digits")
+      .regex(/^\d{4}$/, "PIN must contain only numbers")
+      .refine((pin) => !isWeakPin(pin), {
+        message: "PIN too simple, choose something stronger",
+      }),
+    confirmPin: z.string(),
+  })
+  .refine((data) => data.newPin === data.confirmPin, {
+    message: "PINs do not match",
+    path: ["confirmPin"],
+  });
+
 export const profileSchema = z
   .object({
     firstName: z.string().min(1, "First name cannot be empty").optional(),

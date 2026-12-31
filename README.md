@@ -60,7 +60,7 @@ graph TD
 
 ## Prerequisites
 
-- **Node.js** 20+ LTS
+- **Node.js** 24 LTS (Expo SDK 58 also supports 22.13+, 24.3+, and 26+)
 - **npm** 11+
 - **PostgreSQL** 15+ (or Neon account for serverless)
 

@@ -15,6 +15,9 @@ import {
   forgotPin,
   verifyPinOtp,
   resetPin,
+  forgotPinByEmail,
+  verifyPinEmailOtp,
+  resetPinByEmail,
   updateProfile,
   updateAddress,
   completeOnboarding,
@@ -33,6 +36,9 @@ import {
   forgotPinSchema,
   verifyPinOtpSchema,
   resetPinSchema,
+  forgotPinEmailSchema,
+  verifyPinEmailOtpSchema,
+  resetPinEmailSchema,
   profileSchema,
   addressSchema,
   changePasswordSchema,
@@ -156,6 +162,34 @@ router.post(
   rateLimit({ windowMs: 60_000, max: 3, keyBy: "ip" }),
   validate(resetPinSchema),
   resetPin,
+);
+router.post(
+  "/forgot-pin/email",
+  rateLimit({ windowMs: 60_000, max: 3, keyBy: "ip" }),
+  validate(forgotPinEmailSchema),
+  forgotPinByEmail,
+);
+router.post(
+  "/verify-pin-email-otp",
+  rateLimit({
+    windowMs: 60_000,
+    max: 5,
+    keyBy: "ip",
+    keyFn: (req) => {
+      const email = (req.body as { email?: string })?.email;
+      return typeof email === "string" && email.trim()
+        ? `otp-verify:pin-email:${email.trim().toLowerCase()}`
+        : undefined;
+    },
+  }),
+  validate(verifyPinEmailOtpSchema),
+  verifyPinEmailOtp,
+);
+router.post(
+  "/reset-pin/email",
+  rateLimit({ windowMs: 60_000, max: 3, keyBy: "ip" }),
+  validate(resetPinEmailSchema),
+  resetPinByEmail,
 );
 
 router.patch(

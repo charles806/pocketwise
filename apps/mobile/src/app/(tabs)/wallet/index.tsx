@@ -5,13 +5,12 @@ import { useWallet } from "@/hooks/useWallet";
 import { useAuth } from "@/context/AuthContext";
 import { BalanceCard } from "@/components/wallet/BalanceCard";
 import { WalletCards } from "@/components/wallet/WalletCard";
+import { SpendingOverview } from "@/components/wallet/SpendingOverview";
 import { RecentTransactions } from "@/components/wallet/RecentTransactions";
 import { EmergencyUnlockModal } from "@/components/wallet/EmergencyUnlockModal";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getApiUrl } from "@/services/api";
-
-const API_BASE = getApiUrl();
 
 const Wallet = () => {
   const router = useRouter();
@@ -22,7 +21,7 @@ const Wallet = () => {
 
   useEffect(() => {
     if (!accessToken) return;
-    fetch(`${API_BASE}/api/v1/wallet-split`, {
+    fetch(`${getApiUrl()}/api/v1/wallet-split`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     })
       .then((r) => r.json())
@@ -68,6 +67,7 @@ const Wallet = () => {
           splitConfig={splitConfig}
           onOpenEmergencyModal={() => setEmergencyModalVisible(true)}
         />
+        <SpendingOverview />
         <RecentTransactions />
       </ScrollView>
 

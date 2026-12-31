@@ -330,6 +330,40 @@ const resetPin = async (req: Request, res: Response) => {
   }
 };
 
+const forgotPinByEmail = async (req: Request, res: Response) => {
+  try {
+    const result = await authService.forgotPinByEmail(req.body.email);
+    sendSuccess(res, result.message, { success: result.success });
+  } catch (error) {
+    const message = getErrorMessage(error, "Error processing request");
+    const status = (error as any)?.statusCode || 500;
+    sendError(res, message, status);
+  }
+};
+
+const verifyPinEmailOtp = async (req: Request, res: Response) => {
+  try {
+    const result = await authService.verifyPinEmailOtp(req.body.email, req.body.otp);
+    sendSuccess(res, "OTP verified successfully", result);
+  } catch (error) {
+    const message = getErrorMessage(error, "Error verifying OTP");
+    const status = (error as any)?.statusCode || 500;
+    sendError(res, message, status);
+  }
+};
+
+const resetPinByEmail = async (req: Request, res: Response) => {
+  try {
+    const { email, token, newPin, confirmPin } = req.body;
+    const result = await authService.resetPinByEmail(email, token, newPin, confirmPin);
+    sendSuccess(res, result.message, { success: result.success });
+  } catch (error) {
+    const message = getErrorMessage(error, "Error resetting PIN");
+    const status = (error as any)?.statusCode || 500;
+    sendError(res, message, status);
+  }
+};
+
 const updateProfile = async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
@@ -468,6 +502,9 @@ export {
   forgotPin,
   verifyPinOtp,
   resetPin,
+  forgotPinByEmail,
+  verifyPinEmailOtp,
+  resetPinByEmail,
   updateProfile,
   updateAddress,
   completeOnboarding,

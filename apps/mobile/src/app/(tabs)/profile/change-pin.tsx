@@ -16,8 +16,6 @@ import { ArrowLeft, Eye, EyeOff, CheckCircle } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
 import { getApiUrl } from "@/services/api";
 
-const API_BASE = getApiUrl();
-
 const WEAK_PINS = new Set([
   "0000",
   "1111",
@@ -69,7 +67,7 @@ const Page = () => {
 
     setSaving(true);
     try {
-      const res = await fetch(`${API_BASE}/api/v1/auth/change-pin`, {
+      const res = await fetch(`${getApiUrl()}/api/v1/auth/change-pin`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

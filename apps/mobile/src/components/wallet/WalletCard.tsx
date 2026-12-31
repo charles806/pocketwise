@@ -1,12 +1,7 @@
 import { View, Text, Pressable } from "react-native";
 import { Lock } from "lucide-react-native";
 import { typography } from "@/constants/theme";
-
-export interface WalletData {
-  type: string;
-  balance: number;
-  percent: number;
-}
+import type { Wallet } from "@/types";
 
 interface WalletItemProps {
   label: string;
@@ -19,7 +14,7 @@ interface WalletItemProps {
 }
 
 interface WalletCardsProps {
-  wallets: WalletData[] | null;
+  wallets: Wallet[] | null;
   splitConfig?: {
     spendPercent: number;
     savingsPercent: number;
