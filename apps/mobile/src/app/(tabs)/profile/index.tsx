@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  Alert,
   Platform,
   Pressable,
   StyleSheet,
@@ -20,18 +19,16 @@ import {
   Check,
   Eye,
   EyeOff,
-  Loader,
   ArrowRight,
   LogOut,
+  Images,
 } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/context/ToastContext";
 import { Avatar } from "@/components/ui/Avatar";
-
-function formatNaira(amount: number) {
-  return `₦${(amount ?? 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { colors, radius, spacing, typography } from "@/constants/theme";
 
 const WALLET_COLORS: Record<string, string> = {
   spend: "#4f46e5",
@@ -91,6 +88,7 @@ const Page = () => {
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPw, setSavingPw] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [avatarPickerVisible, setAvatarPickerVisible] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -129,10 +127,21 @@ const Page = () => {
   const updateSplit = (key: string, val: number) => {
     const range = SPLIT_RANGES[key];
     if (!range) return;
-    setSplit((prev: any) => ({
-      ...prev,
-      [key]: Math.min(range.max, Math.max(range.min, val)),
-    }));
+    setSplit((prev) => {
+      const otherTotal = Object.entries(prev)
+        .filter(([entryKey]) => entryKey !== key)
+        .reduce((total, [, value]) => total + value, 0);
+      const max = Math.min(range.max, Math.max(0, 100 - otherTotal));
+      return { ...prev, [key]: Math.min(max, Math.max(range.min, val)) };
+    });
+  };
+
+  const getSplitMax = (key: keyof typeof split) => {
+    const range = SPLIT_RANGES[key];
+    const otherTotal = Object.entries(split)
+      .filter(([entryKey]) => entryKey !== key)
+      .reduce((total, [, value]) => total + value, 0);
+    return Math.min(range.max, Math.max(0, 100 - otherTotal));
   };
 
   const copyAccountNumber = async () => {
@@ -203,11 +212,7 @@ const Page = () => {
   };
 
   const handleChangeAvatar = () => {
-    Alert.alert("Update profile photo", "Choose where to get your photo.", [
-      { text: "Take photo", onPress: () => void pickAvatar("camera") },
-      { text: "Choose from library", onPress: () => void pickAvatar("library") },
-      { text: "Cancel", style: "cancel" },
-    ]);
+    setAvatarPickerVisible(true);
   };
 
   const pwAllFilled =
@@ -279,30 +284,41 @@ const Page = () => {
             @{user?.userName}
           </Text>
           {user?.accountNumber && (
-            <TouchableOpacity
-              onPress={copyAccountNumber}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 4,
-                marginTop: 4,
-              }}
-            >
+            <View style={styles.accountNumberWrap}>
               <Text
                 style={{
-                  fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
-                  fontSize: 12,
-                  color: "#94a3b8",
+                  fontFamily: "DMSans_600SemiBold",
+                  fontSize: 10,
+                  color: "#64748b",
+                  textTransform: "uppercase",
+                  letterSpacing: 0.6,
                 }}
               >
-                {user.accountNumber}
+                PocketWise account number
               </Text>
-              {copied ? (
-                <Check size={12} color="#059669" />
-              ) : (
-                <Copy size={12} color="#94a3b8" />
-              )}
-            </TouchableOpacity>
+              <TouchableOpacity
+                onPress={copyAccountNumber}
+                accessibilityRole="button"
+                accessibilityLabel={`Copy account number ${user.accountNumber}`}
+                style={styles.accountNumberButton}
+              >
+                <Text
+                  style={{
+                  fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
+                  fontSize: 13,
+                  color: "#334155",
+                  fontWeight: "600",
+                }}
+                >
+                  {user.accountNumber}
+                </Text>
+                {copied ? (
+                  <Check size={15} color="#059669" />
+                ) : (
+                  <Copy size={15} color="#64748b" />
+                )}
+              </TouchableOpacity>
+            </View>
           )}
           <View style={{ marginTop: 12 }}>
             <View
@@ -334,6 +350,18 @@ const Page = () => {
             >
               Tier {user?.kycTier ?? 1} — Basic access
             </Text>
+            <TouchableOpacity
+              accessibilityRole="link"
+              onPress={() => router.push("/profile/kyc")}
+              style={styles.kycProfileLink}
+            >
+              <Text style={styles.kycProfileLinkText}>
+                {user?.kycTier && user.kycTier >= 1
+                  ? "Verification settings"
+                  : "Complete your KYC"}
+              </Text>
+              <ArrowRight size={14} color="#4f46e5" />
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -599,7 +627,7 @@ const Page = () => {
             Transfer PIN
           </Text>
           <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 13, color: "#64748b", marginBottom: 16 }}>
-            Change your transfer PIN or reset it if you've forgotten it.
+            Change your transfer PIN or reset it if you&apos;ve forgotten it.
           </Text>
           <View style={{ gap: 8 }}>
             <TouchableOpacity
@@ -682,6 +710,8 @@ const Page = () => {
                 const labelKey = key.replace("Percent", "");
                 const label = WALLET_LABELS[labelKey];
                 const color = WALLET_COLORS[labelKey];
+                const max = getSplitMax(key);
+                const isZero = split[key] === 0;
                 return (
                   <View key={key}>
                     <View
@@ -703,27 +733,27 @@ const Page = () => {
                             width: 12,
                             height: 12,
                             borderRadius: 6,
-                            backgroundColor: color,
+                            backgroundColor: isZero ? "#cbd5e1" : color,
                           }}
                         />
                         <Text
                           style={{
                             fontFamily: "DMSans_500Medium",
                             fontSize: 13,
-                            color: "#334155",
+                            color: isZero ? "#94a3b8" : "#334155",
                           }}
                         >
                           {label}
                         </Text>
                       </View>
-                      <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color }}>
+                      <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color: isZero ? "#94a3b8" : color }}>
                         {split[key]}%
                       </Text>
                     </View>
                     <View
                       style={{
                         height: 8,
-                        backgroundColor: "#f1f5f9",
+                        backgroundColor: isZero ? "#e2e8f0" : "#f1f5f9",
                         borderRadius: 999,
                         overflow: "hidden",
                       }}
@@ -732,11 +762,14 @@ const Page = () => {
                         style={{
                           height: "100%",
                           borderRadius: 999,
-                          backgroundColor: color,
-                          width: `${((split[key] - SPLIT_RANGES[key].min) / (SPLIT_RANGES[key].max - SPLIT_RANGES[key].min)) * 100}%`,
+                          backgroundColor: isZero ? "#cbd5e1" : color,
+                          width: `${max > 0 ? (split[key] / max) * 100 : 0}%`,
                         }}
                       />
                     </View>
+                    <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 10, color: "#94a3b8", marginTop: 4 }}>
+                      {isZero ? "Not allocated" : `Up to ${max}% available`}
+                    </Text>
                     <View
                       style={{
                         flexDirection: "row",
@@ -745,6 +778,7 @@ const Page = () => {
                       }}
                     >
                       <TouchableOpacity
+                        disabled={split[key] <= SPLIT_RANGES[key].min}
                         onPress={() => updateSplit(key, split[key] - 5)}
                         style={{
                           width: 24,
@@ -753,6 +787,7 @@ const Page = () => {
                           backgroundColor: "#f1f5f9",
                           alignItems: "center",
                           justifyContent: "center",
+                          opacity: split[key] <= SPLIT_RANGES[key].min ? 0.4 : 1,
                         }}
                       >
                         <Text
@@ -766,6 +801,7 @@ const Page = () => {
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
+                        disabled={split[key] >= max}
                         onPress={() => updateSplit(key, split[key] + 5)}
                         style={{
                           width: 24,
@@ -774,6 +810,7 @@ const Page = () => {
                           backgroundColor: "#f1f5f9",
                           alignItems: "center",
                           justifyContent: "center",
+                          opacity: split[key] >= max ? 0.4 : 1,
                         }}
                       >
                         <Text
@@ -885,6 +922,62 @@ const Page = () => {
           </TouchableOpacity>
         </View>
       </ScrollView>
+      <BottomSheet
+        visible={avatarPickerVisible}
+        onClose={() => setAvatarPickerVisible(false)}
+      >
+        <View style={styles.avatarPicker}>
+          <Text style={styles.avatarPickerTitle}>Update profile photo</Text>
+          <Text style={styles.avatarPickerSubtitle}>
+            Choose where you would like to get your photo.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setAvatarPickerVisible(false);
+              void pickAvatar("camera");
+            }}
+            style={styles.avatarPickerOption}
+          >
+            <View style={styles.avatarPickerIcon}>
+              <Camera size={19} color={colors.primary} />
+            </View>
+            <View style={styles.avatarPickerOptionText}>
+              <Text style={styles.avatarPickerOptionTitle}>Take a photo</Text>
+              <Text style={styles.avatarPickerOptionSubtitle}>
+                Use your camera
+              </Text>
+            </View>
+            <ArrowRight size={17} color={colors.muted2} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setAvatarPickerVisible(false);
+              void pickAvatar("library");
+            }}
+            style={styles.avatarPickerOption}
+          >
+            <View style={styles.avatarPickerIcon}>
+              <Images size={19} color={colors.primary} />
+            </View>
+            <View style={styles.avatarPickerOptionText}>
+              <Text style={styles.avatarPickerOptionTitle}>Choose from library</Text>
+              <Text style={styles.avatarPickerOptionSubtitle}>
+                Select an existing photo
+              </Text>
+            </View>
+            <ArrowRight size={17} color={colors.muted2} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setAvatarPickerVisible(false)}
+            style={styles.avatarPickerCancel}
+          >
+            <Text style={styles.avatarPickerCancelText}>Cancel</Text>
+          </Pressable>
+        </View>
+      </BottomSheet>
     </View>
   );
 };
@@ -892,6 +985,85 @@ const Page = () => {
 export default Page;
 
 const styles = StyleSheet.create({
+  avatarPicker: { gap: spacing.md, paddingBottom: spacing.sm },
+  avatarPickerTitle: {
+    fontFamily: typography.fontFamilyBold,
+    fontSize: 19,
+    color: colors.text,
+  },
+  avatarPickerSubtitle: {
+    fontFamily: typography.fontFamily,
+    fontSize: 13,
+    color: colors.muted,
+    marginBottom: spacing.xs,
+  },
+  avatarPickerOption: {
+    minHeight: 66,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    backgroundColor: colors.surface,
+  },
+  avatarPickerIcon: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.md,
+    backgroundColor: colors.primaryLight,
+  },
+  avatarPickerOptionText: { flex: 1, gap: 2 },
+  avatarPickerOptionTitle: {
+    fontFamily: typography.fontFamilySemibold,
+    fontSize: 14,
+    color: colors.text,
+  },
+  avatarPickerOptionSubtitle: {
+    fontFamily: typography.fontFamily,
+    fontSize: 12,
+    color: colors.muted,
+  },
+  avatarPickerCancel: {
+    minHeight: 46,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: spacing.xs,
+    borderRadius: radius.md,
+    backgroundColor: "#f1f5f9",
+  },
+  avatarPickerCancelText: {
+    fontFamily: typography.fontFamilySemibold,
+    fontSize: 14,
+    color: colors.textSecondary,
+  },
+  accountNumberWrap: { alignItems: "center", gap: 5, marginTop: 12 },
+  accountNumberButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    backgroundColor: "#f8fafc",
+  },
+  kycProfileLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    padding: 8,
+  },
+  kycProfileLinkText: {
+    fontFamily: "DMSans_600SemiBold",
+    color: "#4f46e5",
+    fontSize: 12,
+  },
   avatarAction: {
     position: "absolute",
     right: 0,

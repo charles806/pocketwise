@@ -14,13 +14,13 @@ export const walletSplitConfigSchema = z
 
     emergencyPercent: z
       .number()
-      .min(0.01, "Emergency cannot be zero")
-      .max(10, "Emergency cannot exceed 10%"),
+      .min(0, "Emergency cannot be negative")
+      .max(100, "Emergency cannot exceed 100%"),
 
     flexPercent: z
       .number()
       .min(0, "Flex cannot be negative")
-      .max(10, "Flex cannot exceed 10%"),
+      .max(100, "Flex cannot exceed 100%"),
   })
   .superRefine((data, ctx) => {
     const total =

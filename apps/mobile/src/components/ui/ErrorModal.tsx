@@ -1,8 +1,8 @@
-import { View, Text, Modal } from "react-native";
+import { Modal, StyleSheet, Text, View } from "react-native";
 import { AlertTriangle } from "lucide-react-native";
 import { SlideUpContainer } from "@/components/SlideUpContainer";
 import { Button } from "@/components/ui/Button";
-import { colors, typography } from "@/constants/theme";
+import { colors, radius, spacing, typography } from "@/constants/theme";
 
 interface ErrorModalProps {
   visible: boolean;
@@ -24,60 +24,30 @@ export function ErrorModal({
   closeLabel = "Contact Support",
 }: ErrorModalProps) {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: colors.overlay,
-          justifyContent: "flex-end",
-        }}
-      >
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      <View style={styles.overlay}>
         <SlideUpContainer>
-          <View
-            style={{
-              backgroundColor: colors.surface,
-              borderTopLeftRadius: 28,
-              borderTopRightRadius: 28,
-            }}
-          >
-            <View style={{ padding: 24, paddingBottom: 8 }}>
-              <View
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 18,
-                  backgroundColor: colors.dangerLight,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginBottom: 16,
-                }}
-              >
+          <View style={styles.sheet}>
+            <View style={styles.handle} />
+            <View style={styles.content}>
+              <View style={styles.icon}>
                 <AlertTriangle size={24} color={colors.danger} />
               </View>
-              <Text
-                style={{
-                  fontSize: 17,
-                  fontWeight: "800",
-                  color: colors.text,
-                  fontFamily: typography.fontFamilyBold,
-                }}
-              >
+              <Text style={styles.title} maxFontSizeMultiplier={1.2}>
                 {title}
               </Text>
-              <Text
-                style={{
-                  fontSize: 13,
-                  color: colors.textSecondary,
-                  marginTop: 6,
-                  lineHeight: 19,
-                  fontFamily: typography.fontFamily,
-                }}
-              >
+              <Text style={styles.message} maxFontSizeMultiplier={1.2}>
                 {message}
               </Text>
             </View>
 
-            <View style={{ padding: 24, gap: 10 }}>
+            <View style={styles.actions}>
               {onRetry ? (
                 <Button title={retryLabel} onPress={onRetry} />
               ) : null}
@@ -91,3 +61,61 @@ export function ErrorModal({
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+    justifyContent: "flex-end",
+  },
+  sheet: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+    paddingBottom: spacing.xl,
+  },
+  handle: {
+    width: 42,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.border,
+    alignSelf: "center",
+    marginTop: spacing.md,
+  },
+  content: {
+    alignItems: "center",
+    paddingHorizontal: spacing.xxl,
+    paddingTop: spacing.xl,
+    gap: spacing.sm,
+  },
+  icon: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.lg,
+    backgroundColor: colors.dangerLight,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.xs,
+  },
+  title: {
+    fontSize: 18,
+    color: colors.text,
+    fontFamily: typography.fontFamilyBold,
+    textAlign: "center",
+    lineHeight: 24,
+  },
+  message: {
+    maxWidth: 360,
+    fontSize: 14,
+    color: colors.textSecondary,
+    marginTop: spacing.xs,
+    lineHeight: 21,
+    fontFamily: typography.fontFamily,
+    textAlign: "center",
+  },
+  actions: {
+    paddingHorizontal: spacing.xxl,
+    paddingTop: spacing.xl,
+    gap: spacing.sm,
+  },
+});

@@ -197,8 +197,8 @@ export const useProfile = () => {
     SPLIT_RANGES: {
       spendPercent: { min: 50, max: 75 },
       savingsPercent: { min: 10, max: 30 },
-      emergencyPercent: { min: 0, max: 10 },
-      flexPercent: { min: 0, max: 10 },
+      emergencyPercent: { min: 0, max: 100 },
+      flexPercent: { min: 0, max: 100 },
     } as Record<string, { min: number; max: number }>,
   };
 };

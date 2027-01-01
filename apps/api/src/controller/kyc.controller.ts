@@ -41,6 +41,7 @@ export const verifyKyc = async (req: Request, res: Response) => {
       dateOfBirth,
       gender,
     });
+    await KycService.markSubmitted(userId, 1);
 
     // Poll Anchor (a few seconds) for the verification result. If approved,
     // provision the deposit account + account number and surface them so the

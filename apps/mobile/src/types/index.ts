@@ -159,4 +159,5 @@ export interface KycStatus {
   bankName: string | null;
   accountName: string | null;
   showAccountModal: boolean;
+  verificationStatus: "not_started" | "pending" | "verified";
 }

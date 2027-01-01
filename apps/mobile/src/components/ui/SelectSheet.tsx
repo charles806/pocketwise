@@ -1,8 +1,15 @@
-import React, { useState } from "react";
-import { View, Text, Pressable, StyleSheet, ScrollView } from "react-native";
-import { Check, ChevronRight } from "lucide-react-native";
+import React, { useMemo, useState } from "react";
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  ScrollView,
+  TextInput,
+} from "react-native";
+import { Check, ChevronRight, Search } from "lucide-react-native";
 import { BottomSheet } from "./BottomSheet";
-import { typography } from "@/constants/theme";
+import { colors, radius, spacing, typography } from "@/constants/theme";
 
 interface SelectOption {
   label: string;
@@ -16,6 +23,8 @@ interface SelectSheetProps {
   value?: string;
   onSelect: (value: string) => void;
   placeholder?: string;
+  searchable?: boolean;
+  searchPlaceholder?: string;
 }
 
 export function SelectSheet({
@@ -24,13 +33,30 @@ export function SelectSheet({
   value,
   onSelect,
   placeholder = "Select an option",
+  searchable = false,
+  searchPlaceholder = "Search",
 }: SelectSheetProps) {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
   const selected = options.find((o) => o.value === value);
+  const filteredOptions = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return query
+      ? options.filter((option) =>
+          option.label.toLowerCase().includes(query),
+        )
+      : options;
+  }, [options, search]);
 
   return (
     <>
-      <Pressable style={styles.picker} onPress={() => setOpen(true)}>
+      <Pressable
+        style={styles.picker}
+        onPress={() => {
+          setSearch("");
+          setOpen(true);
+        }}
+      >
         <Text
           style={[styles.pickerText, !selected && styles.pickerPlaceholder]}
         >
@@ -40,11 +66,27 @@ export function SelectSheet({
       </Pressable>
       <BottomSheet visible={open} onClose={() => setOpen(false)}>
         <Text style={styles.sheetTitle}>{title}</Text>
+        {searchable ? (
+          <View style={styles.searchWrap}>
+            <Search size={18} color={colors.muted} />
+            <TextInput
+              value={search}
+              onChangeText={setSearch}
+              placeholder={searchPlaceholder}
+              placeholderTextColor={colors.muted2}
+              style={styles.searchInput}
+              autoCapitalize="none"
+              autoCorrect={false}
+              accessibilityLabel={searchPlaceholder}
+            />
+          </View>
+        ) : null}
         <ScrollView
           style={{ maxHeight: 400 }}
           contentContainerStyle={{ paddingBottom: 12 }}
+          keyboardShouldPersistTaps="handled"
         >
-          {options.map((opt) => (
+          {filteredOptions.map((opt) => (
             <Pressable
               key={opt.value}
               style={[
@@ -55,6 +97,7 @@ export function SelectSheet({
               disabled={opt.disabled}
               onPress={() => {
                 onSelect(opt.value);
+                setSearch("");
                 setOpen(false);
               }}
             >
@@ -72,6 +115,9 @@ export function SelectSheet({
               ) : null}
             </Pressable>
           ))}
+          {filteredOptions.length === 0 ? (
+            <Text style={styles.emptyText}>No matching options.</Text>
+          ) : null}
         </ScrollView>
       </BottomSheet>
     </>
@@ -102,6 +148,31 @@ const styles = StyleSheet.create({
     color: "#0f172a",
     fontFamily: "PlusJakartaSans_700Bold",
     marginBottom: 12,
+  },
+  searchWrap: {
+    minHeight: 46,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.md,
+    backgroundColor: colors.inputBg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+  },
+  searchInput: {
+    flex: 1,
+    paddingVertical: spacing.sm,
+    color: colors.text,
+    fontSize: 14,
+    fontFamily: typography.fontFamily,
+  },
+  emptyText: {
+    padding: spacing.lg,
+    textAlign: "center",
+    color: colors.muted,
+    fontFamily: typography.fontFamily,
   },
   option: {
     flexDirection: "row",

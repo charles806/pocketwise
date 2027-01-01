@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from "react";
 import { Animated, Text, View, StyleSheet, SafeAreaView } from "react-native";
 import type { BaseToastProps } from "react-native-toast-message";
+import { typography } from "@/constants/theme";
 
 type ToastType = "info" | "warning" | "error";
 
@@ -66,8 +67,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               },
             ]}
           >
-            {toast.text1 ? <Text style={styles.title}>{toast.text1}</Text> : null}
-            {toast.text2 ? <Text style={styles.message}>{toast.text2}</Text> : null}
+            {toast.text1 ? (
+              <Text style={styles.title} maxFontSizeMultiplier={1.2}>
+                {toast.text1}
+              </Text>
+            ) : null}
+            {toast.text2 ? (
+              <Text style={styles.message} maxFontSizeMultiplier={1.2}>
+                {toast.text2}
+              </Text>
+            ) : null}
           </Animated.View>
         </SafeAreaView>
       )}
@@ -93,27 +102,32 @@ const styles = StyleSheet.create({
     zIndex: 999,
   },
   toast: {
-    width: "62%",
+    width: "88%",
+    maxWidth: 420,
     backgroundColor: "#fff",
-    borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    borderRadius: 18,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
     shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.28,
     shadowRadius: 7,
     elevation: 5,
   },
   title: {
-    fontWeight: "700",
-    fontSize: 16,
+    fontFamily: typography.fontFamilyBold,
+    fontSize: 14,
     color: "#0f172a",
-    marginBottom: 4,
+    marginBottom: 3,
+    textAlign: "left",
   },
   message: {
+    fontFamily: typography.fontFamily,
     color: "#475569",
-    fontSize: 16,
-    lineHeight: 20,
-    textAlign: "center",
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: "left",
   },
 });
 
@@ -121,36 +135,38 @@ const libraryToastStyles = StyleSheet.create({
   toast: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    width: "62%",
-    minHeight: 44,
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    justifyContent: "center",
+    gap: 12,
+    width: "88%",
+    maxWidth: 420,
+    minHeight: 58,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    justifyContent: "flex-start",
     backgroundColor: "#ffffff",
-    borderRadius: 999,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#6060603b",
+    borderColor: "#e2e8f0",
   },
   dot: {
-    width: 20,
-    height: 20,
+    width: 8,
+    height: 8,
     borderRadius: 999,
     flexShrink: 0,
   },
-  content: { flexShrink: 1 },
+  content: { flex: 1, flexShrink: 1 },
   title: {
+    fontFamily: typography.fontFamilyBold,
     fontSize: 14,
-    lineHeight: 18,
-    fontWeight: "700",
+    lineHeight: 19,
     color: "#0f172a",
-    textAlign: "center",
+    textAlign: "left",
   },
   message: {
-    fontSize: 15,
+    fontFamily: typography.fontFamily,
+    fontSize: 13,
     lineHeight: 19,
     color: "#475569",
-    textAlign: "center",
+    textAlign: "left",
   },
 });
 
@@ -159,8 +175,16 @@ function LibraryToast({ type, text1, text2 }: BaseToastProps & { type: ToastType
     <View style={libraryToastStyles.toast}>
       <View style={[libraryToastStyles.dot, { backgroundColor: COLORS[type] }]} />
       <View style={libraryToastStyles.content}>
-        {text1 ? <Text style={libraryToastStyles.title}>{text1}</Text> : null}
-        {text2 ? <Text style={libraryToastStyles.message}>{text2}</Text> : null}
+        {text1 ? (
+          <Text style={libraryToastStyles.title} maxFontSizeMultiplier={1.2}>
+            {text1}
+          </Text>
+        ) : null}
+        {text2 ? (
+          <Text style={libraryToastStyles.message} maxFontSizeMultiplier={1.2}>
+            {text2}
+          </Text>
+        ) : null}
       </View>
     </View>
   );

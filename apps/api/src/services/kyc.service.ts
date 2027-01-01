@@ -23,6 +23,47 @@ export interface KycPendingResult {
 }
 
 export const KycService = {
+  async markSubmitted(userId: string, tier: number) {
+    const record = await prisma.kycRecord.findFirst({
+      where: { userId, tier },
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+    });
+
+    if (!record) {
+      await prisma.kycRecord.create({
+        data: { userId, tier },
+      });
+    }
+  },
+
+  async markVerified(userId: string, tier: number) {
+    const verifiedRecord = await prisma.kycRecord.findFirst({
+      where: { userId, tier, verifiedAt: { not: null } },
+      select: { id: true },
+    });
+
+    if (verifiedRecord) return;
+
+    const pendingRecord = await prisma.kycRecord.findFirst({
+      where: { userId, tier, verifiedAt: null },
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+    });
+
+    if (pendingRecord) {
+      await prisma.kycRecord.update({
+        where: { id: pendingRecord.id },
+        data: { verifiedAt: new Date() },
+      });
+      return;
+    }
+
+    await prisma.kycRecord.create({
+      data: { userId, tier, verifiedAt: new Date() },
+    });
+  },
+
   /**
    * Polls Anchor until the customer's KYC verification is approved, then
    * provisions a deposit account + account number and persists everything.
@@ -81,6 +122,7 @@ export const KycService = {
         ...(accountName ? { accountName } : {}),
       },
     });
+    await KycService.markVerified(userId, 1);
 
     await cache.del(CACHE_KEYS.userProfile(userId));
 
@@ -123,6 +165,7 @@ export const KycService = {
         kycTier: 2,
       },
     });
+    await KycService.markVerified(userId, 2);
 
     await cache.del(CACHE_KEYS.userProfile(userId));
 
@@ -141,6 +184,12 @@ export const KycService = {
         bankName: true,
         accountName: true,
         showAccountModal: true,
+        kycRecords: {
+          where: { tier: 1 },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { verifiedAt: true },
+        },
       },
     });
 
@@ -154,6 +203,12 @@ export const KycService = {
       bankName: user.bankName,
       accountName: user.accountName,
       showAccountModal: user.showAccountModal,
+      verificationStatus:
+        user.kycTier >= 1
+          ? "verified"
+          : user.kycRecords.length > 0
+            ? "pending"
+            : "not_started",
     };
   },
 

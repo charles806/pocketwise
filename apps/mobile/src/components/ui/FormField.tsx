@@ -10,6 +10,7 @@ import { colors, radius, typography } from "@/constants/theme";
 
 interface FormFieldProps extends TextInputProps {
   label?: string;
+  labelAccessory?: ReactNode;
   error?: string;
   hint?: string;
   left?: ReactNode;
@@ -22,6 +23,7 @@ export type { FormFieldProps };
 
 export function FormField({
   label,
+  labelAccessory,
   error,
   hint,
   left,
@@ -35,7 +37,17 @@ export function FormField({
   const hasError = Boolean(error);
   return (
     <View style={[{ gap: 6 }, containerStyle]}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label || labelAccessory ? (
+        <View
+          style={[
+            styles.labelRow,
+            labelAccessory ? styles.labelRowWithAccessory : null,
+          ]}
+        >
+          {label ? <Text style={styles.label}>{label}</Text> : <View />}
+          {labelAccessory}
+        </View>
+      ) : null}
       <View
         style={[
           styles.inputWrap,
@@ -72,6 +84,13 @@ const styles = StyleSheet.create({
     color: "#334155",
     fontFamily: typography.fontFamilySemibold,
   },
+  labelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  labelRowWithAccessory: { minHeight: 28 },
   inputWrap: {
     flexDirection: "row",
     alignItems: "center",

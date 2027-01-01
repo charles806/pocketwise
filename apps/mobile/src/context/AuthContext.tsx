@@ -47,13 +47,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const getToken = useCallback(async () => accessToken, [accessToken]);
 
-  const onRefreshFailed = useCallback(async () => {
+  const clearLocalSession = useCallback(async () => {
     setUser(null);
     setAccessToken(null);
     await clearTokens();
     await secureStorage.deleteItemAsync(LAST_ACTIVE_KEY);
     router.replace("/login");
   }, [router]);
+
+  const onRefreshFailed = useCallback(async () => {
+    await clearLocalSession();
+  }, [clearLocalSession]);
 
   const logout = useCallback(async () => {
     let refreshToken: string | null = null;
@@ -64,13 +68,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const message = error instanceof Error ? error.message : "Logout failed";
       console.warn(`[logout] server-side logout error: ${message}`);
     } finally {
-      setUser(null);
-      setAccessToken(null);
-      await clearTokens();
-      await secureStorage.deleteItemAsync(LAST_ACTIVE_KEY);
-      router.replace("/login");
+      await clearLocalSession();
     }
-  }, [router]);
+  }, [clearLocalSession]);
 
   useEffect(() => {
     configureAuth({
@@ -106,17 +106,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         getProfile: authApi.getProfile,
         setAccessToken,
         setProfile: setUser,
-        logout,
+        clearLocalSession,
         setLoading: setIsLoading,
       });
 
     const queuedRefresh = refreshSessionQueue.current.then(refresh, refresh);
     refreshSessionQueue.current = queuedRefresh;
     return queuedRefresh;
-  }, [logout]);
+  }, [clearLocalSession]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- async auth bootstrap
     refreshSession();
   }, [refreshSession]);
 

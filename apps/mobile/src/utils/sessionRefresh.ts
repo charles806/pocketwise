@@ -12,7 +12,7 @@ interface RefreshSessionOptions<Profile extends RefreshedProfile> {
   getProfile: () => Promise<Profile | null>;
   setAccessToken: (accessToken: string) => void;
   setProfile: (profile: Profile) => void;
-  logout: () => Promise<void>;
+  clearLocalSession: () => Promise<void>;
   setLoading: (loading: boolean) => void;
 }
 
@@ -26,7 +26,7 @@ export async function refreshSession<Profile extends RefreshedProfile>(
     getProfile,
     setAccessToken,
     setProfile,
-    logout,
+    clearLocalSession,
     setLoading,
   } = options;
 
@@ -36,7 +36,7 @@ export async function refreshSession<Profile extends RefreshedProfile>(
 
     const response = await refresh(refreshToken);
     if (!response.accessToken) {
-      await logout();
+      await clearLocalSession();
       return null;
     }
 
@@ -47,8 +47,17 @@ export async function refreshSession<Profile extends RefreshedProfile>(
 
     setProfile(profile);
     return profile;
-  } catch {
-    await logout();
+  } catch (error) {
+    const status =
+      typeof error === "object" &&
+      error !== null &&
+      "status" in error &&
+      typeof error.status === "number"
+        ? error.status
+        : undefined;
+    if (status === 401 || status === 403) {
+      await clearLocalSession();
+    }
     return null;
   } finally {
     setLoading(false);

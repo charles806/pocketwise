@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
 import {
+  ActivityIndicator,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,16 +16,20 @@ import * as Clipboard from "expo-clipboard";
 import { Check, CheckCircle, Copy, Eye, EyeOff } from "lucide-react-native";
 import { getReasonLabel } from "@repo/ui/transfer-reasons";
 import { Avatar } from "@/components/ui/Avatar";
+import { AmountMagnitudeHint } from "@/components/ui/AmountMagnitudeHint";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FormField } from "@/components/ui/FormField";
 import { ListItem } from "@/components/ui/ListItem";
-import { ReasonChipPicker } from "@/components/ui/ReasonChipPicker";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { TransferReasonPicker } from "@/components/ui/TransferReasonPicker";
 import { Section } from "@/components/ui/Section";
 import { colors, radius, spacing, typography } from "@/constants/theme";
 import { transferOptions } from "@/constants/transferOptions";
 import { ApiError, authApi, transfersApi, walletApi } from "@/services/api";
+import { useAuth } from "@/context/AuthContext";
+import { getAmountMagnitude } from "@/utils/amountMagnitude";
 import { formatNaira } from "@/utils/format";
 
 type Step = "lookup" | "transfer" | "success";
@@ -63,6 +70,8 @@ const LOOKUP_TABS: {
 export default function TransferDestination() {
   const { method } = useLocalSearchParams<{ method: string }>();
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
   const option = transferOptions.find((entry) => entry.method === method);
   const isP2p = option?.method === "p2p";
 
@@ -76,6 +85,7 @@ export default function TransferDestination() {
   const [note, setNote] = useState("");
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
+  const [pinSheetVisible, setPinSheetVisible] = useState(false);
   const [reference, setReference] = useState("");
   const [copied, setCopied] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
@@ -119,7 +129,21 @@ export default function TransferDestination() {
 
   const activeTabConfig =
     LOOKUP_TABS.find((tab) => tab.type === activeTab) ?? LOOKUP_TABS[0];
-  const numericAmount = Number(amount) || 0;
+  const numericAmount = Number(amount.replace(/,/g, "")) || 0;
+  const amountMagnitude = getAmountMagnitude(numericAmount);
+
+  const openPinSheet = () => {
+    if (!(numericAmount > 0)) {
+      setFormError("Enter an amount greater than ₦0.");
+      return;
+    }
+    if (!reasonId) {
+      setFormError("Choose a reason for this transfer.");
+      return;
+    }
+    setFormError("");
+    setPinSheetVisible(true);
+  };
 
   const selectRecipient = (next: Recipient) => {
     setRecipient(next);
@@ -152,24 +176,16 @@ export default function TransferDestination() {
   const handleAmountChange = (text: string) => {
     const cleaned = text.replace(/[^\d.]/g, "");
     const [whole, ...fraction] = cleaned.split(".");
-    setAmount(
-      fraction.length > 0 ? `${whole}.${fraction.join("").slice(0, 2)}` : whole,
-    );
+    const digits = (whole ?? "").replace(/^0+(?=\d)/, "");
+    const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    setAmount(fraction.length > 0 ? `${grouped}.${fraction.join("").slice(0, 2)}` : grouped);
     setFormError("");
   };
 
   const handleSend = async () => {
     if (!recipient) return;
-    if (!(numericAmount > 0)) {
-      setFormError("Enter an amount greater than ₦0");
-      return;
-    }
-    if (!reasonId) {
-      setFormError("Select a reason for this transfer");
-      return;
-    }
     if (!/^\d{4}$/.test(pin)) {
-      setFormError("Enter your 4-digit transfer PIN");
+      setFormError("Enter your 4-digit transfer PIN.");
       return;
     }
 
@@ -184,7 +200,13 @@ export default function TransferDestination() {
         pin,
       });
       setReference(result.reference);
+      setPinSheetVisible(false);
       setStep("success");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["wallet"] }),
+        queryClient.invalidateQueries({ queryKey: ["transactions", user?.id] }),
+        queryClient.invalidateQueries({ queryKey: ["spending-overview", user?.id] }),
+      ]);
     } catch (err) {
       setFormError(
         err instanceof ApiError
@@ -206,6 +228,7 @@ export default function TransferDestination() {
     setNote("");
     setPin("");
     setShowPin(false);
+    setPinSheetVisible(false);
     setReference("");
     setCopied(false);
     setLookupError("");
@@ -219,6 +242,7 @@ export default function TransferDestination() {
   };
 
   return (
+    <View style={styles.page}>
     <ScrollView
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
@@ -336,57 +360,38 @@ export default function TransferDestination() {
           </Card>
 
           <Card style={styles.formCard}>
-            <FormField
-              label="Amount"
-              left={<Text style={styles.currency}>₦</Text>}
-              value={amount}
-              onChangeText={handleAmountChange}
-              placeholder="0.00"
-              keyboardType="numeric"
-            />
+            <View style={styles.amountFieldWrap}>
+              <FormField
+                label="Amount"
+                labelAccessory={
+                  amountMagnitude ? (
+                    <AmountMagnitudeHint magnitude={amountMagnitude} />
+                  ) : null
+                }
+                left={<Text style={styles.currency}>₦</Text>}
+                value={amount}
+                onChangeText={handleAmountChange}
+                placeholder="0.00"
+                keyboardType="decimal-pad"
+              />
+            </View>
 
-            <ReasonChipPicker
+            <TransferReasonPicker
               value={reasonId}
-              onChange={(id) => {
+              onSelect={(id) => {
                 setReasonId(id);
                 setFormError("");
               }}
-              onNoteChange={setNote}
-              disabled={sending}
             />
 
-            <View style={styles.pinField}>
-              <Text style={styles.pinLabel}>Transfer PIN</Text>
-              <View style={styles.pinWrap}>
-                <TextInput
-                  value={pin}
-                  onChangeText={(text) => {
-                    setPin(text.replace(/\D/g, "").slice(0, 4));
-                    setFormError("");
-                  }}
-                  secureTextEntry={!showPin}
-                  keyboardType="number-pad"
-                  maxLength={4}
-                  placeholder="••••"
-                  placeholderTextColor={colors.muted2}
-                  style={styles.pinInput}
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={showPin ? "Hide PIN" : "Show PIN"}
-                  hitSlop={8}
-                  onPress={() => setShowPin((value) => !value)}
-                  style={styles.eyeButton}
-                >
-                  {showPin ? (
-                    <EyeOff size={20} color={colors.muted2} />
-                  ) : (
-                    <Eye size={20} color={colors.muted2} />
-                  )}
-                </Pressable>
-              </View>
-            </View>
-
+            <FormField
+              label="Remark (optional)"
+              value={note}
+              onChangeText={setNote}
+              placeholder="Add a remark"
+              multiline
+              maxLength={200}
+            />
             {formError ? <ErrorBanner message={formError} /> : null}
 
             <View style={styles.actions}>
@@ -402,13 +407,11 @@ export default function TransferDestination() {
               <Button
                 title={
                   numericAmount > 0
-                    ? `Send ${formatNaira(numericAmount)}`
-                    : "Send"
+                    ? "Continue"
+                    : "Enter amount"
                 }
-                loading={sending}
-                disabled={numericAmount <= 0 || sending}
                 onPress={() => {
-                  void handleSend();
+                  openPinSheet();
                 }}
                 style={styles.flex}
               />
@@ -461,7 +464,7 @@ export default function TransferDestination() {
               value={getReasonLabel(reasonId) ?? reasonId}
             />
             {note.trim() ? (
-              <DetailRow label="Note" value={note.trim()} />
+              <DetailRow label="Remark" value={note.trim()} />
             ) : null}
           </View>
 
@@ -484,6 +487,66 @@ export default function TransferDestination() {
         </Card>
       )}
     </ScrollView>
+    <BottomSheet
+      visible={pinSheetVisible}
+      onClose={() => {
+        setPinSheetVisible(false);
+        setFormError("");
+      }}
+    >
+      <View style={styles.pinSheet}>
+        <Text style={styles.pinSheetTitle}>Confirm transfer</Text>
+        <Text style={styles.pinSheetSubtitle}>
+          {formatNaira(numericAmount)} to {recipient?.firstName} {recipient?.lastName}
+        </Text>
+        <View style={styles.pinField}>
+          <Text style={styles.pinLabel}>Transfer PIN</Text>
+          <View style={styles.pinWrap}>
+            <TextInput
+              value={pin}
+              onChangeText={(text) => {
+                setPin(text.replace(/\D/g, "").slice(0, 4));
+                setFormError("");
+              }}
+              secureTextEntry={!showPin}
+              keyboardType="number-pad"
+              maxLength={4}
+              placeholder="••••"
+              placeholderTextColor={colors.muted2}
+              style={styles.pinInput}
+              autoFocus
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={showPin ? "Hide PIN" : "Show PIN"}
+              hitSlop={8}
+              onPress={() => setShowPin((value) => !value)}
+              style={styles.eyeButton}
+            >
+              {showPin ? (
+                <EyeOff size={20} color={colors.muted2} />
+              ) : (
+                <Eye size={20} color={colors.muted2} />
+              )}
+            </Pressable>
+          </View>
+        </View>
+        {formError ? <ErrorBanner message={formError} /> : null}
+        <Button
+          title="Confirm and send"
+          loading={sending}
+          disabled={pin.length !== 4 || sending}
+          onPress={() => void handleSend()}
+        />
+      </View>
+    </BottomSheet>
+    <Modal visible={sending} transparent animationType="fade" statusBarTranslucent>
+      <View style={styles.loadingOverlay}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={styles.loadingText}>Sending your transfer…</Text>
+      </View>
+    </Modal>
+    </View>
   );
 }
 
@@ -505,6 +568,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.background },
   content: {
     alignSelf: "center",
     width: "100%",
@@ -531,6 +595,7 @@ const styles = StyleSheet.create({
   },
   listCard: { paddingHorizontal: 0, gap: 0 },
   formCard: { padding: spacing.lg, gap: spacing.lg },
+  amountFieldWrap: { gap: spacing.sm },
   tabRow: {
     flexDirection: "row",
     gap: spacing.xs,
@@ -580,6 +645,19 @@ const styles = StyleSheet.create({
     marginRight: spacing.xs,
   },
   pinField: { gap: 6 },
+  pinSheet: { gap: spacing.lg, paddingBottom: spacing.sm },
+  pinSheetTitle: {
+    fontFamily: typography.headingFontBold,
+    fontSize: 19,
+    color: colors.text,
+    textAlign: "center",
+  },
+  pinSheetSubtitle: {
+    fontFamily: typography.fontFamily,
+    color: colors.muted,
+    textAlign: "center",
+    fontSize: 13,
+  },
   pinLabel: {
     fontSize: 12,
     fontWeight: "600",
@@ -671,5 +749,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
+  },
+  loadingOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(255,255,255,0.92)",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.md,
+  },
+  loadingText: {
+    fontFamily: typography.fontFamilySemibold,
+    color: colors.textSecondary,
+    fontSize: 14,
   },
 });

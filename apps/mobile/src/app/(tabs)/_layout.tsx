@@ -7,7 +7,11 @@ import { WalletHeader } from "@/components/wallet/Header";
 import { dashboardTabs } from "@/constants/navigation";
 import { breakpoints, colors, spacing, typography } from "@/constants/theme";
 
-const standaloneScreens = ["profile/change-pin", "profile/forgot-pin"];
+const standaloneScreens = [
+  "profile/change-pin",
+  "profile/forgot-pin",
+  "profile/kyc",
+];
 const iconSize = 20;
 const labelLineHeight = 15;
 

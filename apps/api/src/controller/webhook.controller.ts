@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { sendError, sendSuccess } from "../utils/response.js";
 import { webhookService } from "../services/webhook.service.js";
+import { KycService } from "../services/kyc.service.js";
 import { createDepositAccount, getDepositAccount, getAccountNumber } from "../lib/baas.js";
 import prisma from "../lib/prisma.js";
 import { cache, CACHE_KEYS } from "../lib/cache.js";
@@ -309,6 +310,7 @@ export const webhook = async (req: Request, res: Response) => {
               where: { id: user.id },
               data: { kycTier: 1 },
             });
+            await KycService.markVerified(user.id, 1);
             await cache.del(CACHE_KEYS.userProfile(user.id));
             console.log(`[Webhook] Updated kycTier to 1 for user ${user.id}`);
           }
@@ -318,6 +320,7 @@ export const webhook = async (req: Request, res: Response) => {
               where: { id: user.id },
               data: { kycTier: 2 },
             });
+            await KycService.markVerified(user.id, 2);
             await cache.del(CACHE_KEYS.userProfile(user.id));
             console.log(`[Webhook] Updated kycTier to 2 for user ${user.id}`);
           }

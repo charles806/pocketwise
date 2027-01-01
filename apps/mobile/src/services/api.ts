@@ -2,6 +2,7 @@ import { Platform } from "react-native";
 import { getAccessToken, getRefreshToken, setTokens } from "@/utils/secureStorage";
 import type {
   Bank,
+  KycStatus,
   Notification,
   Transaction,
   TransactionFilter,
@@ -463,11 +464,13 @@ export const transfersApi = {
 // ─── KYC ────────────────────────────────────────────────────
 
 export const kycApi = {
+  getStatus: () => api.get<KycStatus>("/api/v1/kyc/status"),
+
   verify: (data: {
     bvn: string;
     dateOfBirth: string;
-    gender: string;
-  }) => api.post("/api/v1/kyc/verify", data),
+    gender: "Male" | "Female";
+  }) => api.post<KycStatus | null>("/api/v1/kyc/verify", data),
 };
 
 // ─── Profile ────────────────────────────────────────────────
